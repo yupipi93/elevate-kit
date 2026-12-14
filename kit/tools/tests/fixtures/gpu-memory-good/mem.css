@@ -1,0 +1,17 @@
+body { margin: 0; font: 17px/1.5 system-ui, sans-serif; background: #F4F1E8; color: #13241A; }
+.nav { position: fixed; top: 0; right: 0; padding: 1rem; z-index: 5; }
+.fall { height: 400vh; }
+.stage { position: sticky; top: 0; height: 100vh; overflow: clip; }
+.after { height: 100vh; padding: 2rem; }
+h1 { position: absolute; left: 2rem; top: 40vh; margin: 0; }
+.strip, .leaf, .sun { position: absolute; will-change: transform; }
+.strip { left: -5vw; width: 110vw; top: 0; height: 150vh; }
+.strip.lo { top: 150vh; }
+.leaf { width: 90vw; aspect-ratio: 1; }
+.l1 { left: -30vw; top: 0; rotate: 30deg; }
+.l2 { right: -30vw; top: 20vh; rotate: -150deg; }
+.l3 { left: 10vw; top: 50vh; rotate: 12deg; }
+.sun { left: 35vw; top: 25vh; width: 30vw; aspect-ratio: 1; }
+/* the fix: the art is drawn once into a canvas of small fixed pixel size (mem.js) */
+canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+@media (prefers-reduced-motion: reduce) { .strip, .leaf, .sun { transform: none !important; } }

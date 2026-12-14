@@ -134,8 +134,21 @@ capture of it was clean (14 Dec 2026).
 4. A spot of light that follows something is a canvas drawn when it moves, or a gradient element
    moved by transform, never a mask whose centre is a custom property.
 
-`check.py live` measures all three (`live.gpu-effects` and `live.filter-churn` fail,
-`live.gpu-layer-size` warns). Before shipping, scroll the page once on a real machine with a real GPU.
+5. Keep the composited area of a scene small. Big moving art (a forest strip, a leaf a screen
+   wide, a sun that scales) goes in a `<canvas>` of small fixed pixel size (the picture's own
+   size, at most about 1024 a side) with its large size set in CSS, drawn once by script and
+   redrawn when the colour mode changes; the CSS picture stays for no script and reduced motion.
+   Never animate `scale` on content Chrome must re-raster: put it in a canvas, or draw it at its
+   largest size with `will-change: transform` and only scale it down. Reason: every painted layer is tiled
+   at its on-screen size, 4 bytes a pixel, 4 times that on a 2x screen; a canvas is one texture of
+   its own size whatever its transform. Selva's fall measured about 320 MB, and even with rules 1
+   to 4 kept, every leaf layer vanished in rectangles for a few frames at a time on an
+   Apple Silicon Mac: Chrome evicts tiles over its budget.
+
+`check.py live` measures all of it (`live.gpu-effects`, `live.filter-churn` and `live.gpu-memory`
+fail, `live.gpu-layer-size` warns; `live.gpu-memory` reads Chrome's layer tree on a 1920 by 1080
+window at 2x, warns over 128 MB and fails over 256 MB at one scroll position). Before shipping,
+scroll the page once on a real machine with a real GPU.
 
 ## The details list
 

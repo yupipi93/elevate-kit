@@ -86,6 +86,9 @@
         ctx.restore();
       }
       return {
+        // a soft patch of light over the whole screen: drawn at 1.5 device pixels per CSS pixel on
+        // a 2x screen, not 2 (about 18 MB of texture instead of 32; check.py live.gpu-memory)
+        res: Math.min(1, 1.5 / Math.min(2, window.devicePixelRatio || 1)),
         resize: function (w, h, first) {
           W = w; H = h;
           phone = !!(E.env && E.env.phone);
@@ -194,6 +197,99 @@
       c.fillRect(0, 0, w, h);
       c.globalCompositeOperation = 'source-over';
     }
+    // The fall's big moving pictures, each in a canvas of small fixed pixel size that the GPU only
+    // scales. As CSS backgrounds every strip was a layer of about 4150 by 3240 device pixels on a
+    // 2x screen, the veil leaves and the scaled sun as large again: about 320 MB for one scene
+    // (check.py live.gpu-memory), more than Chrome keeps, so tiles were evicted and every leaf layer vanished for a few
+    // frames at a time (14 Dec 2026). A canvas is one texture of its own size whatever its
+    // transform or scale. The CSS backgrounds stay for no script and reduced motion, and are
+    // switched off (.has-flats) only once every canvas is drawn. Now about 120 MB.
+    if (descent && document.createElement('canvas').getContext) (function flats() {
+      var forest = descent.querySelectorAll('.layer:not(.lo)'), veil = descent.querySelectorAll('.veil span');
+      var pics = {}, items = [], drawnMode = '';
+      function mode() { return root.getAttribute('data-el-mode') === 'dark' ? 'dark' : 'light'; }
+      function pic(src) {
+        if (!pics[src]) {
+          var im = new Image();
+          pics[src] = new Promise(function (ok, no) { im.onload = function () { ok(im); }; im.onerror = no; });
+          im.src = src;
+        }
+        return pics[src];
+      }
+      function canvas(host, cls) {
+        var c = document.createElement('canvas');
+        c.className = 'flat' + (cls ? ' ' + cls : '');
+        c.setAttribute('aria-hidden', 'true');
+        host.appendChild(c);
+        return c;
+      }
+      // a forest strip: the picture repeated down 300vh, as the old pair of pieces showed it (the
+      // lower piece, .lo, moved exactly as the upper one: one canvas in the upper does both)
+      Array.prototype.forEach.call(forest, function (el) {
+        var kind = /\bfar\b/.test(el.className) ? 'far' : /\bmid\b/.test(el.className) ? 'mid' : 'near';
+        items.push({ c: canvas(el, 'strip'), src: function (m) { return 'assets/layer-' + kind + '-' + m + '.webp'; },
+          draw: function (c, im) {
+            var w = el.clientWidth, h = el.clientHeight * 2;
+            if (!w || !h) return;
+            var pw = im.naturalWidth, ph = im.naturalHeight;
+            var H = Math.min(4096, Math.round(h * pw / w));
+            c.width = pw; c.height = H;
+            var k = H / (h * pw / w), x = c.getContext('2d');
+            for (var y = 0; y < H; y += ph * k) x.drawImage(im, 0, y, pw, ph * k);
+          } });
+      });
+      function square(el, max) {
+        var d = Math.min(2, window.devicePixelRatio || 1);
+        return Math.max(64, Math.min(max, Math.ceil(el.clientWidth * d)));
+      }
+      Array.prototype.forEach.call(veil, function (el) {
+        var n = { v1: 1, v2: 8, v3: 4 }[el.className.split(' ')[0]];
+        items.push({ c: canvas(el), src: function (m) { return 'assets/veil-' + n + '-' + m + '.svg'; },
+          draw: function (c, im) {
+            var s = square(el, 1024);
+            c.width = c.height = s;
+            c.getContext('2d').drawImage(im, 0, 0, s, s);
+          } });
+      });
+      // the sun: its glow and its picture with leaf holes, which turns as you fall; the engine scales
+      // .fleck from 3.1 down to .3, and a canvas is never re-rastered for that
+      if (fleck) {
+        items.push({ c: canvas(fleck, 'glow'), src: null, draw: function (c) {
+          var s = 512, rgb = getComputedStyle(fleck).getPropertyValue('--c-sun').trim() || '255, 240, 186';
+          c.width = c.height = s;
+          var x = c.getContext('2d'), g = x.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
+          g.addColorStop(0, 'rgba(' + rgb + ', .55)');
+          g.addColorStop(0.55, 'rgba(' + rgb + ', .18)');
+          g.addColorStop(1, 'rgba(' + rgb + ', 0)');
+          x.fillStyle = g;
+          x.fillRect(0, 0, s, s);
+        } });
+        items.push({ c: canvas(fleck, 'dap'), src: function (m) { return 'assets/dapple-' + m + '.svg'; },
+          draw: function (c, im) {
+            var s = 1024;
+            c.width = c.height = s;
+            c.getContext('2d').drawImage(im, 0, 0, s, s);
+          } });
+      }
+      function drawAll() {
+        var m = mode();
+        return Promise.all(items.map(function (it) { return it.src ? pic(it.src(m)) : Promise.resolve(null); }))
+          .then(function (ims) {
+            if (m !== mode()) return;
+            items.forEach(function (it, i) { it.draw(it.c, ims[i]); });
+            drawnMode = m;
+            descent.classList.add('has-flats');
+          }, function () { /* a picture failed: the CSS version stays */ });
+      }
+      drawAll();
+      new MutationObserver(function () { if (mode() !== drawnMode) drawAll(); })
+        .observe(root, { attributes: true, attributeFilter: ['data-el-mode'] });
+      var rz = 0;
+      E.on('resize', function () {
+        clearTimeout(rz);
+        rz = setTimeout(function () { if (drawnMode) drawAll(); }, 150);
+      });
+    })();
     var seed = descent && descent.querySelector('.seedling');
     var dP = 0, wP = 0, rP = 0, lP = 0, pP = 0, shown = '';
     function lightAt(p) {

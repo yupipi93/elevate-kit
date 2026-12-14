@@ -123,6 +123,13 @@ THRESHOLDS = {
     "gpu_layer_viewports": 2.5,       # an engine-moved element whose box with its children spans this much
     "gpu_churn_steps": 6,             # a filter or mask value that changes on this many consecutive steps
     "gpu_churn_mask_share": 0.125,    # masks, blends and changing masks count on elements covering this share of the screen
+    # GPU texture memory (live.gpu-memory): the walk reads Chrome's own layer tree on a 2x screen.
+    # Selva's descent held about 500 MB and every forest layer vanished for a few frames at a time on
+    # an Apple Silicon Mac (Chrome 158, 14 Dec 2026): tiles evicted and re-rastered.
+    "gpu_mem_fail_mb": 256,           # estimated texture memory at one scroll position, at 2x
+    "gpu_mem_warn_mb": 128,
+    "gpu_mem_step_viewports": 0.25,   # a quarter screen per step
+    "gpu_mem_max_steps": 240,
     # Reduced motion, phone, no JavaScript
     "reduced_max_change": 0.001,      # nothing may move: allows a stray pixel of caret or subpixel noise
     "reduced_text_ratio": 0.9,        # 90 % of the text seen with motion must be visible without it
@@ -156,6 +163,7 @@ THRESHOLDS = {
 
 DESKTOP = {"name": "desktop", "width": 1440, "height": 900, "scale": 1, "mobile": False}
 PHONE = {"name": "phone", "width": 390, "height": 844, "scale": 2, "mobile": True}
+RETINA = {"name": "retina", "width": 1920, "height": 1080, "scale": 2, "mobile": False}  # the window that blinked
 PHONE_UA = ("Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 "
             "(KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36")
 LONG_DASH = chr(0x2014)  # built, so this file never contains the character it hunts
@@ -2673,6 +2681,8 @@ JS_GPU = r"""(async (stepFrac, maxSteps, bigK, layerK, maskK) => {
           // a child the engine moves is a layer of its own, measured on its own
           const owner = d.parentElement && d.parentElement.closest('[data-el-anim], [data-el-depth]');
           if (engine(d) || owner !== e) continue;
+          // a canvas is one texture of its own pixel size whatever its box (live.gpu-memory counts it)
+          if (d.tagName === 'CANVAS' || d.closest('canvas')) continue;
           const q = d.getBoundingClientRect();
           if (q.width < 1 || q.height < 1) continue;
           x0 = Math.min(x0, q.left); y0 = Math.min(y0, q.top); x1 = Math.max(x1, q.right); y1 = Math.max(y1, q.bottom);
@@ -2739,6 +2749,150 @@ JS_HITS = r"""(() => {
   }
   return {targets: n, covered: out};
 })()"""
+
+
+def _layer_box(L):
+    """A layer's on-screen bounding box and its area scale, from LayerTree's offset and 4x4
+    (column-major) transform, which Chrome reports in screen space (CSS px, scroll included)."""
+    m = L.get("transform") or [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]
+    x0, y0 = L.get("offsetX", 0), L.get("offsetY", 0)
+    xs, ys = [], []
+    for x, y in ((x0, y0), (x0 + L["width"], y0), (x0, y0 + L["height"]), (x0 + L["width"], y0 + L["height"])):
+        w = m[3] * x + m[7] * y + m[15] or 1.0
+        xs.append((m[0] * x + m[4] * y + m[12]) / w)
+        ys.append((m[1] * x + m[5] * y + m[13]) / w)
+    return min(xs), min(ys), max(xs), max(ys), abs(m[0] * m[5] - m[1] * m[4])
+
+
+def layer_texture(L, vw, vh, scale, intrinsic=None):
+    """Estimated texture bytes Chrome needs to draw one layer at this scroll position.
+    A layer that paints content is tiled: the part on screen is rastered at the screen scale
+    (its own transform scale times the device scale), 4 bytes a pixel. A canvas (or a directly
+    composited raster image) is one texture of its own pixel size, whatever its on-screen size."""
+    if not L.get("drawsContent") or L.get("invisible") or L["width"] < 1 or L["height"] < 1:
+        return 0
+    x0, y0, x1, y1, det = _layer_box(L)
+    bw, bh = x1 - x0, y1 - y0
+    if bw <= 0 or bh <= 0:
+        return 0
+    iw = max(0, min(x1, vw) - max(x0, 0))
+    ih = max(0, min(y1, vh) - max(y0, 0))
+    if iw * ih <= 0:
+        return 0
+    if intrinsic:
+        return intrinsic[0] * intrinsic[1] * 4
+    frac = iw * ih / (bw * bh)
+    return int(frac * L["width"] * L["height"] * max(det, 1e-6) * scale * scale * 4)
+
+
+# Called on a layer's node once: registers it for the per-step opacity read and returns
+# [width, height] of the texture a canvas or a raster image is composited from, or "solid" for a
+# box that paints one plain colour and nothing else (Chrome draws solid tiles with no texture):
+# an empty element, or the document when the page background is a plain colour.
+JS_NODE_PIXELS = r"""function (i) {
+  (window.__elevateGpuNodes = window.__elevateGpuNodes || [])[i] = this;
+  const plain = (s) => s.backgroundImage === 'none' && s.boxShadow === 'none' &&
+    s.borderRadius === '0px' && s.borderStyle === 'none' && s.outlineStyle === 'none';
+  if (this.nodeType === 9) return plain(getComputedStyle(this.documentElement)) && plain(getComputedStyle(this.body)) ? 'solid' : null;
+  if (this.tagName === 'CANVAS') return [this.width, this.height];
+  if (this.tagName === 'IMG' && !/\.svg(\?|#|$)/i.test(this.currentSrc || this.src)) return [this.naturalWidth, this.naturalHeight];
+  const pseudo = (p) => { const s = getComputedStyle(this, p); return s.content === 'none' || s.content === 'normal'; };
+  if (!this.children.length && !this.textContent.trim() && !/^(IMG|SVG|VIDEO|CANVAS|IFRAME|svg)$/.test(this.tagName) &&
+      plain(getComputedStyle(this)) && pseudo('::before') && pseudo('::after')) return 'solid';
+  return null;
+}"""
+
+# Per step: which registered nodes are drawn at all (Chrome skips a layer at opacity 0, its own
+# or an ancestor's, and one that is visibility: hidden).
+JS_NODES_DRAWN = r"""(window.__elevateGpuNodes || []).map((e) => {
+  if (!e || e.nodeType !== 1) return 1;
+  if (!e.isConnected || getComputedStyle(e).visibility === 'hidden') return 0;
+  for (let n = e; n && n.nodeType === 1; n = n.parentElement) if (parseFloat(getComputedStyle(n).opacity) < 0.004) return 0;
+  return 1;
+})"""
+
+
+def gpu_memory_walk(b, dev, step_viewports, max_steps, settle_frames=3, top_n=5, span=None, log=None):
+    """Scroll the page loaded in b (already at dev) in steps; at each one read Chrome's layer tree
+    and sum layer_texture over every layer drawn. Returns the peak, where it is and its largest
+    layers by selector. An estimate, high rather than low: a transparent stretch inside a painted
+    layer is counted as if it held content."""
+    vw, vh, scale = dev["width"], dev["height"], dev["scale"]
+    b.call("DOM.enable")
+    b.call("DOM.getDocument", depth=0)
+    nodes = {}  # backendNodeId -> [name, pixels, index]
+
+    def describe(nid):
+        if nid not in nodes:
+            name, px, idx = "", None, len(nodes)
+            try:
+                d = b.call("DOM.describeNode", backendNodeId=nid)["node"]
+                a = d.get("attributes", [])
+                at = dict(zip(a[0::2], a[1::2]))
+                name = d.get("localName") or d.get("nodeName", "").lower()
+                if at.get("id"):
+                    name += "#" + at["id"]
+                if at.get("class", "").strip():
+                    name += "." + ".".join(at["class"].split()[:3])
+                if d.get("nodeType") in (1, 9):
+                    obj = b.call("DOM.resolveNode", backendNodeId=nid)["object"]["objectId"]
+                    r = b.call("Runtime.callFunctionOn", objectId=obj, functionDeclaration=JS_NODE_PIXELS,
+                               arguments=[{"value": idx}], returnByValue=True)
+                    v = r.get("result", {}).get("value")
+                    px = v if v == "solid" else tuple(v) if v and v[0] and v[1] else None
+                    b.call("Runtime.releaseObject", objectId=obj)
+            except BrowserError:
+                pass
+            nodes[nid] = [name or "(node %d)" % nid, px, idx]
+        return nodes[nid]
+
+    H = b.eval("document.documentElement.scrollHeight")
+    step = max(40, int(vh * step_viewports))
+    n = min(max_steps, int(math.ceil(max(0, H - vh) / float(step))) + 1)
+    b.call("LayerTree.enable")
+    layers, peak, series = [], {"bytes": -1}, []
+    try:
+        for i in range(n):
+            y = min(H - vh, i * step)
+            if span and not span[0] <= y <= span[1]:
+                continue
+            del b.pending[:]
+            b.scroll_to(y)
+            b.wait_frames(settle_frames, 0)
+            b.pump(0.1)
+            evs = [m for m in b.pending if m["method"] == "LayerTree.layerTreeDidChange" and m.get("params", {}).get("layers")]
+            if evs:
+                layers = evs[-1]["params"]["layers"]
+            info = [describe(L["backendNodeId"]) if L.get("backendNodeId") else None for L in layers]
+            drawn = b.eval(JS_NODES_DRAWN) or []
+            total, parts = 0, {}
+            for L, nd in zip(layers, info):
+                if nd:
+                    name, px, idx = nd
+                    if idx < len(drawn) and not drawn[idx]:
+                        continue
+                else:
+                    name, px = "(pseudo-element or anonymous) %dx%d" % (L["width"], L["height"]), None
+                t = 0 if px == "solid" else layer_texture(L, vw, vh, scale, px)
+                if t:
+                    total += t
+                    parts[name] = parts.get(name, 0) + t
+                    if log is not None:
+                        log.append((y, name, L["width"], L["height"], [round(v) for v in _layer_box(L)[:4]], round(t / 1048576.0, 1)))
+            series.append((y, total))
+            if total > peak["bytes"]:
+                top = sorted(parts.items(), key=lambda kv: -kv[1])[:top_n]
+                peak = {"bytes": total, "y": y, "top": top}
+    finally:
+        try:
+            b.call("LayerTree.disable")
+        except BrowserError:
+            pass
+    mb = 1024.0 * 1024.0
+    return {"steps": n, "peak_mb": round(max(0, peak["bytes"]) / mb, 1), "peak_y": peak.get("y", 0),
+            "peak_viewports": round(peak.get("y", 0) / float(vh), 2),
+            "top": [(k, round(v / mb, 1)) for k, v in peak.get("top", [])],
+            "series_mb": [(y, round(v / mb, 1)) for y, v in series]}
 
 
 class Live:
@@ -3318,6 +3472,39 @@ class Live:
                  fix="animate opacity instead: a fixed-filter copy under the plain one, crossfaded (data-el-anim blur, "
                      "brightness and saturate change the filter on every frame); " + why + " (playbook/05-craft.md rule C5)",
                  details=churn[:20])
+        self.check_gpu_memory(why)
+
+    def check_gpu_memory(self, why):
+        """Chrome's own layer tree on a 2x screen of 1920 by 1080, walked a quarter screen at a time:
+        the texture memory one scroll position needs (live.gpu-memory)."""
+        b, t, dev = self.b, THRESHOLDS, RETINA
+        self.log("gpu: texture memory at 2x")
+        open_page(b, self.target, dev)
+        b.wait_load(15)
+        fonts_ready(b)
+        b.settle(1500)
+        m = gpu_memory_walk(b, dev, t["gpu_mem_step_viewports"], t["gpu_mem_max_steps"])
+        mb = m["peak_mb"]
+        status = "fail" if mb > t["gpu_mem_fail_mb"] else "warn" if mb > t["gpu_mem_warn_mb"] else "pass"
+        top = ", ".join("%s %.0f MB" % kv for kv in m["top"])
+        self.add("live.gpu-memory", status,
+                 "about %.0f MB of GPU texture at scroll %d px (%.2f screens) on a %dx%d window at %gx; largest: %s"
+                 % (mb, m["peak_y"], m["peak_viewports"], dev["width"], dev["height"], dev["scale"], top),
+                 measured={"peak_mb": mb, "scroll_y": m["peak_y"], "largest": m["top"], "steps": m["steps"]},
+                 threshold="<= %d MB (over %d MB warns): the layers drawn at one scroll position, each tiled at its "
+                           "on-screen size at 2x, a canvas or raster image at its own pixel size"
+                           % (t["gpu_mem_fail_mb"], t["gpu_mem_warn_mb"]),
+                 fix="draw big moving art into a canvas of small fixed pixel size (the GPU only scales it), keep "
+                     "layers no larger than the motion shows, never animate scale on content Chrome must "
+                     "re-raster; over budget Chrome evicts tiles and whole layers vanish for a few frames, "
+                     + why + " (playbook/05-craft.md rule C5)",
+                 details=m["top"])
+        if any(self.want(g) for g in ("hit",)):
+            open_page(b, self.target, DESKTOP)
+            b.wait_load(10)
+            fonts_ready(b)
+            b.sim_clock()
+            b.settle(1000)
 
     # reduced motion ---------------------------------------------------------
 

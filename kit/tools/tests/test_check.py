@@ -468,7 +468,8 @@ class LintTest(unittest.TestCase):
             shutil.rmtree(tmp)
 
     def test_alive_and_controls_pass_lint(self):
-        for name in ("alive", "static", "reduced-fail", "overflow", "loop-only", "craft-good", "craft-bad", "dead-screens", "gpu-good", "gpu-bad"):
+        for name in ("alive", "static", "reduced-fail", "overflow", "loop-only", "craft-good", "craft-bad", "dead-screens", "gpu-good", "gpu-bad",
+                     "gpu-memory-good", "gpu-memory-bad"):
             checks = check.lint(os.path.join(FIX, name))
             self.assertEqual(failed_ids(checks), set(), name)
 
@@ -806,6 +807,23 @@ class BrowserTest(unittest.TestCase):
         for cid in ids:
             self.assertEqual(good[cid]["status"], "pass", (cid, good[cid]["summary"]))
         self.assertEqual(code, 0)
+
+    def test_gpu_memory_counts_tiles_and_canvas_textures(self):
+        """Selva's descent kept blinking on an Apple Silicon Mac after every mask was gone: about
+        320 MB of tiles at one scroll position on a 2x screen. Seven moving strips, three turned
+        leaves a screen wide and a sun scaled from 3, all painted, fail and are named; the control,
+        the same layers and moves with the art in canvases of 512 pixels, passes."""
+        code, out = run_main("live", os.path.join(FIX, "gpu-memory-bad"), "--json", "--only", "gpu")
+        bad = by_id(json.loads(out))["live.gpu-memory"]
+        self.assertEqual((code, bad["status"]), (1, "fail"), bad["summary"])
+        self.assertGreater(bad["measured"]["peak_mb"], check.THRESHOLDS["gpu_mem_fail_mb"])
+        self.assertIn("div.strip", bad["summary"])
+        self.assertEqual(len(bad["measured"]["largest"]), 5)
+        code, out = run_main("live", os.path.join(FIX, "gpu-memory-good"), "--json", "--only", "gpu")
+        good = by_id(json.loads(out))
+        self.assertEqual(good["live.gpu-memory"]["status"], "pass", good["live.gpu-memory"]["summary"])
+        self.assertLess(good["live.gpu-memory"]["measured"]["peak_mb"], check.THRESHOLDS["gpu_mem_warn_mb"])
+        self.assertEqual(code, 0, [c["summary"] for c in good.values() if c["status"] == "fail"])
 
     def test_hit_check_finds_controls_under_invisible_layers(self):
         """An opacity-0 layer over the hero buttons and a transparent sheet over a later link fail;

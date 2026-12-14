@@ -60,6 +60,7 @@ Do what `fix:` says, then run again. Never edit the tool or its thresholds to pa
 | `live.console` | No console error | Read the `[Elevate]` line: it names the element and the fix |
 | `live.pacing` | Median 50 fps, under 5 % long frames (warns on slow machines) | Too many agents, a blur over a moving canvas |
 | `live.gpu-effects`, `live.filter-churn`, `live.gpu-layer-size` (warn) | No mask, blend or backdrop filter on a moving or oversized element; no filter or mask value changing while scrolling; no moving layer over 2.5 screens | A masked strip moved by `data-el-anim`, `blur` or `brightness` in `data-el-anim`: it blinks on real GPUs only (`05-craft.md` C5) |
+| `live.gpu-memory` | GPU texture at any scroll position, on a 1920 by 1080 window at 2x, at most 256 MB (over 128 warns); names the scroll position and the five largest layers | Big moving pictures as CSS backgrounds, a scale animation on painted content: put the art in a canvas of small fixed pixel size (`05-craft.md` C5) |
 | `live.reduced-content`, `live.reduced-still` | With reduced motion all text shows and nothing moves | `var(--p)` without `, 1`; own CSS animation without a guard |
 | `live.phone-overflow`, `live.phone-taps`, `live.phone-text` | No sideways scroll at 390 px, targets 24 px, text readable | A fixed width, a stage taller than the screen |
 | `live.nojs-content` | 90 % of the text shows without JavaScript | Content created in JS or inside `data-el-art` |

@@ -405,11 +405,27 @@ html.el-js:not(.el-reduced) .ground.lit-spot { display: block; }
   rotate: calc(var(--p, 1) * 90deg); will-change: transform;
 }
 :root[data-el-mode="dark"] .fleck::after { background-image: url(../assets/dapple-dark.svg); }
+/* With script and motion the same pictures are drawn by js/selva.js into canvases of small fixed
+   pixel size, which the GPU only scales (C5): as backgrounds, the strips, the veil leaves and the
+   scaled sun were tiled at their full on-screen size, about 320 MB on a 2x screen, and Chrome
+   evicted tiles mid-scroll so every leaf layer vanished for a few frames at a time. .has-flats is
+   set only once every canvas is drawn; without it the CSS backgrounds above show. */
+.descent .flat { display: none; }
+html:not(.el-reduced) .descent.has-flats .flat { display: block; position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+html:not(.el-reduced) .descent.has-flats .flat.strip { height: 200%; }
+html:not(.el-reduced) .descent.has-flats .flat.glow { left: -40%; top: -40%; width: 180%; height: 180%; }
+html:not(.el-reduced) .descent.has-flats .flat.dap { rotate: calc(var(--p, 1) * 90deg); }
+html:not(.el-reduced) .descent.has-flats .layer, html:not(.el-reduced) .descent.has-flats .veil span { background: none; }
+html:not(.el-reduced) .descent.has-flats .layer.lo { display: none; }
+html:not(.el-reduced) .descent.has-flats .fleck::before, html:not(.el-reduced) .descent.has-flats .fleck::after { content: none; }
 .gauge {
   position: absolute; left: calc(var(--edge) - .06em); top: 7vh;
   display: flex; align-items: flex-start;
   font-family: var(--display); color: var(--el-ink); line-height: .8;
   pointer-events: none;
+  /* its own layer, the size of the number: otherwise Chrome paints it into a layer the size of the
+     screen, above the moving strips (C5) */
+  will-change: transform;
 }
 .gauge-num { font-size: min(44vh, 30vw); letter-spacing: -.05em; }
 .gauge-pc { font-size: min(15vh, 10vw); font-style: italic; margin: .25em 0 0 .08em; }
@@ -705,7 +721,9 @@ html.el-js:not(.el-reduced) .s3 { animation-delay: -6s; }
   background: linear-gradient(90deg, #2A4C32, #5E8F5F); rotate: 4deg; transform-origin: 50% 0;
   opacity: calc(clamp(0, calc((var(--p, 1) - .298) * 300), 1) * clamp(0, calc((.38 - var(--p, 1)) * 14), 1)); }
 /* the flooded world is the leaf: its face, crisp and huge, centred where the leaf grew */
-.leafworld { position: absolute; z-index: 3; left: calc(93vw - min(33vh, 21vw)); top: 50%; width: 180vmax; aspect-ratio: 1; margin: -90vmax 0 0 -90vmax; pointer-events: none; }
+/* drawn at its largest size (225vmax, the old 180vmax at scale 1.25) and only ever scaled down,
+   on a layer of its own: Chrome rasters it once instead of again at every scale of the turn (C5) */
+.leafworld { position: absolute; z-index: 3; left: calc(93vw - min(33vh, 21vw)); top: 50%; width: 225vmax; aspect-ratio: 1; margin: -112.5vmax 0 0 -112.5vmax; pointer-events: none; will-change: transform; }
 .leafworld span { position: absolute; inset: 0; background: url(../assets/leaf-orb-face.svg) center / contain no-repeat; opacity: .74; }
 /* the watering day, performed on it */
 .heldzz { --ar: .75; --root: 50% 74%; left: 56vw; bottom: -3vh; height: 70vh; }
