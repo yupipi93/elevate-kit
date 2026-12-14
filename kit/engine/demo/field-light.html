@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Elevate demo: field light</title>
+<link rel="stylesheet" href="../elevate.css">
+<link rel="stylesheet" href="demo.css">
+<script src="../elevate.js"></script>
+<script src="../elevate-fields.js" defer></script>
+<script src="demo.js" defer></script>
+</head>
+<body>
+<header class="nav"><a href="index.html">Elevate demos</a><span class="here">Field: Light</span><button data-el-mode-toggle></button></header>
+<main>
+<section class="hero field-hero" id="field" data-el-field="light" data-el-grain="0.06">
+  <div class="field-copy">
+    <p class="kicker">Field: light</p>
+    <h1>Window light <em>through blinds</em></h1>
+    <p class="lede">Soft shadow bands that sway slowly and tilt with the scroll, with a warm patch of light. Paired here with grain, so flat colour feels like paper.</p>
+  </div>
+  <div class="field-controls">
+    <div class="row" role="group" aria-label="Angle"><span class="small">Angle</span><button class="chip" type="button" aria-pressed="true" data-demo-set="angle: -32" data-demo-target="#field">-32</button><button class="chip" type="button" aria-pressed="false" data-demo-set="angle: -60" data-demo-target="#field">-60</button><button class="chip" type="button" aria-pressed="false" data-demo-set="angle: 20" data-demo-target="#field">20</button></div>
+  </div>
+</section>
+<section class="end">
+  <h3>How</h3>
+  <p class="lede"><code>&lt;section data-el-field="light" data-el-grain="0.06"&gt;</code>. One soft, slow layer shared by the calm screens.</p>
+  <p><a href="art.html">Next</a></p>
+</section>
+</main>
+</body>
+</html>

@@ -1,0 +1,342 @@
+<!doctype html>
+<!--
+  Elevate 2 home page. Built with the kit it gives away: the engine and fonts are loaded from /kit/,
+  the same files an agent downloads. build/build.py fills the names in double braces.
+  Brief, concepts and storyboard: site/_work/ (not published).
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Elevate: one line that makes any AI agent build a website that performs</title>
+<meta name="description" content="Elevate is a free kit for AI agents. Paste one line into yours: it reads your site, designs three ideas, builds the best, has it judged by fresh eyes and reworks it until it performs.">
+<meta name="theme-color" content="#F2EEE5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#13140F" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="stylesheet" href="/fonts.css?v={{release}}">
+<link rel="stylesheet" href="/kit/engine/elevate.css?v={{release}}">
+<link rel="stylesheet" href="/site.css?v={{release}}">
+<script src="/i18n.js?v={{release}}"></script>
+<script src="/kit/engine/elevate.js?v={{release}}"></script>
+<script src="/kit/engine/elevate-fields.js?v={{release}}" defer></script>
+<script src="/site.js?v={{release}}" defer></script>
+</head>
+<body>
+<a class="skip" href="#copy" data-i18n="skip">Skip to the prompt</a>
+
+<!-- The carrier: the blocks of a plain page. A grey template at frame 0, a lifted page at rest,
+     a wall, a city. The hand lifts them. -->
+<div class="tiles" data-el-field="tiles" data-el-fixed data-el-fade="false" aria-hidden="true"></div>
+<!-- The hand writes: the lines of a page appear where it passes, combed along its path, and fade. -->
+<div class="comb" data-el-field="glyphs" data-el-fixed data-el-color="transparent" data-el-hit-color="accent" data-el-rest-angle="0" data-el-pitch-x="18" data-el-pitch-y="22" data-el-len="14" data-el-width="2" data-el-radius="130" data-el-lane-width="120" data-el-lane-max="5" data-el-hit-release="1.6" data-el-swoosh="false" aria-hidden="true"></div>
+
+<header class="nav">
+  <a class="brand" href="#start" aria-label="Elevate, back to the top">
+    <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="15" width="18" height="5" rx="2.5"/><rect class="lifted" x="6" y="4" width="12" height="7" rx="2"/></svg>
+    <span>Elevate</span>
+  </a>
+  <nav class="nav-links" aria-label="Sections">
+    <a href="#crew" data-i18n="nav.how">How it works</a>
+    <a href="#road" data-i18n="nav.examples">Examples</a>
+    <a href="#get" data-i18n="nav.get">Get the kit</a>
+  </nav>
+  <a class="src" href="{{repo_url}}" rel="noopener"><svg class="src-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5M13.4 4.5l-2.8 15"/></svg><span class="src-label" data-i18n="nav.src">Source on GitHub</span></a>
+  <button type="button" class="lang" data-lang-toggle lang="es" aria-label="Ver en español">ES</button>
+  <button type="button" class="mode" data-el-mode-toggle></button>
+</header>
+
+<main>
+
+<!-- 0 Arrival: the stiff grey template is held, then lifts apart; it settles as a lifted page
+     floating beside the headline, and stays. -->
+<section class="hero" id="start" data-el-intro="assemble" data-el-seed="7">
+  <p class="tpl-title" aria-hidden="true" data-i18n="sheet.title">Welcome to our solutions</p>
+  <div class="hero-in">
+    <h1 class="keep" data-i18n="hero.title">Your page, <em>elevated</em>.</h1>
+    <p class="lede keep" data-i18n="hero.lede">A free kit for AI agents. Give yours one line: a crew of roles designs, builds and judges your website until it performs.</p>
+    <!-- The proof at rest: a real page built by the kit, floating and tilting toward the hand; it
+         turns every few seconds to the next of the four worlds. -->
+    <div class="hero-art" aria-hidden="true" data-w="0">
+      <div class="ha-tilt">
+        <div class="ha-sheet">
+          <div class="ha-bar"><i></i><i></i><i></i><span class="ha-url"><b class="u0">selva.shop</b><b class="u1">lumen.lamp</b><b class="u2">raiz14.org</b><b class="u3">marea.studio</b></span></div>
+          <div class="ha-faces">
+            <div class="ha-face hf-0 is-on"><img src="/img/art-selva.webp" width="860" height="670" alt=""><span class="ha-name">Selva</span></div>
+            <div class="ha-face hf-1"><img src="/img/art-lumen.webp" width="670" height="810" alt=""><span class="ha-name">Lumen</span></div>
+            <div class="ha-face hf-2"><img src="/img/art-raiz.webp" width="800" height="680" alt=""><span class="ha-name">Raíz</span></div>
+            <div class="ha-face hf-3"><img src="/img/art-estudio.webp" width="730" height="690" alt=""><span class="ha-name">Marea</span></div>
+          </div>
+          <i class="ha-light"></i>
+        </div>
+        <span class="ha-badge"><small data-i18n="ha.badge">judged</small><b class="s0">7.8</b><b class="s1">8.0</b><b class="s2">7.7</b><b class="s3">7.2</b></span>
+      </div>
+    </div>
+    <div class="prompt keep" id="copy">
+      <p class="prompt-label" id="prompt-label" data-i18n="prompt.label">Paste this line into any AI agent</p>
+      <div class="prompt-box">
+        <p class="prompt-text"><code class="prompt-line" id="prompt-line">{{prompt}}</code></p>
+        <button type="button" class="copy" data-copy="prompt-line" aria-describedby="prompt-label"><span data-i18n="copy">Copy the line</span></button>
+      </div>
+      <p class="prompt-note" data-i18n="prompt.note">Write your site after “Website:”, or leave it and the agent works on the project it is in.</p>
+      <p class="copy-status" role="status" aria-live="polite"></p>
+    </div>
+    <p class="hero-links"><a href="#road" data-i18n="hero.see">See four sites it built</a><a href="#crew" data-i18n="hero.how">What happens after you paste it</a><a href="{{repo_url}}" rel="noopener" data-i18n="hero.src">Read the code on GitHub</a></p>
+  </div>
+</section>
+
+<!-- 1 The same page: the blocks become a wall of identical pages; one lifts out, the wall breaks. -->
+<section class="same" id="same" data-el-scene data-el-length="3">
+  <div class="el-stage">
+    <div class="same-copy ground keep" data-el-wipe="left out .80 .97">
+      <p class="kicker" data-i18n="same.kicker">The page every agent builds</p>
+      <h2 data-el-reveal="words" data-i18n="same.title">Ask an agent for a website and you get <em>this page</em>.</h2>
+      <p class="same-p" data-el-anim="0: opacity 0, y 24 | 1: opacity 1, y 0" data-el-range=".2 .34" data-i18n="same.p">A hero, three cards, a footer. Tidy, and forgotten in a second, because everyone gets the same one.</p>
+      <p class="same-turn" data-el-anim="0: opacity 0, y 24 | 1: opacity 1, y 0" data-el-range=".52 .64" data-i18n="same.turn">Elevate lifts it out of the pile.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 2 The crew: one sheet is the stage. Each step of the automatic process changes it at full size. -->
+<section class="crew" id="crew" data-el-scene data-el-length="6" data-el-overlap=".5">
+  <div class="el-stage crew-stage">
+    <div class="crew-head keep">
+      <p class="kicker" data-i18n="crew.kicker">What happens after you paste it</p>
+      <h2 data-i18n="crew.title">One line in. <em>A crew</em> does the rest.</h2>
+    </div>
+    <ol class="caps keep">
+      <li class="cap cap-1"><h3><span class="cap-n" data-i18n="crew.n1">Step 1</span> <span data-i18n="crew.1.t">Intake</span></h3><p data-i18n="crew.1.p">Your line becomes a brief. Guesses are marked, never asked.</p></li>
+      <li class="cap cap-2"><h3><span class="cap-n" data-i18n="crew.n2">Step 2</span> <span data-i18n="crew.2.t">Three concepts</span></h3><p data-i18n="crew.2.p">Three creative directors work blind to each other. One wins.</p></li>
+      <li class="cap cap-3"><h3><span class="cap-n" data-i18n="crew.n3">Step 3</span> <span data-i18n="crew.3.t">Build</span></h3><p data-i18n="crew.3.p">A developer builds the winner on the engine, scene by scene.</p></li>
+      <li class="cap cap-4"><h3><span class="cap-n" data-i18n="crew.n4">Step 4</span> <span data-i18n="crew.4.t">Judged, then reworked</span></h3><p data-i18n="crew.4.p">Fresh eyes score the filmed page. Under 8, it goes back to work. Selva, for real: 6.2, then 7.8.</p></li>
+    </ol>
+    <div class="board" aria-hidden="true">
+      <div class="seals">
+        <span class="seal sl-1" data-i18n="role.1">Intake</span>
+        <span class="seal sl-2" data-i18n="role.2">Director</span>
+        <span class="seal sl-3" data-i18n="role.3">Developer</span>
+        <span class="seal sl-4" data-i18n="role.4">Reviewer</span>
+        <span class="seal sl-5" data-i18n="role.5">Auditor</span>
+        <span class="seal sl-6" data-i18n="role.6">Rework</span>
+      </div>
+      <div class="sheet">
+        <div class="sh-bar"><span class="sh-type"><span data-i18n="sheet.type">Website: a plant shop in Manchester</span></span></div>
+        <div class="sh-plain">
+          <span class="sh-title" data-i18n="sheet.title">Welcome to our solutions</span>
+          <i class="ln"></i><i class="ln short"></i><b class="sh-btn"></b>
+          <div class="sh-cards"><i></i><i></i><i></i></div>
+          <span class="tag tag-1" data-i18n="tag.1">subject: plants for flats</span>
+          <span class="tag tag-2" data-i18n="tag.2">sector: shop</span>
+          <span class="tag tag-3" data-i18n="tag.3">mood: calm [assumed]</span>
+        </div>
+        <div class="concepts">
+          <div class="cc cc-a"><img src="/img/art-lumen.webp" width="670" height="810" alt="" loading="lazy"><span data-i18n="cc.a">A: one night</span></div>
+          <div class="cc cc-b"><img src="/img/art-selva.webp" width="860" height="670" alt="" loading="lazy"><span data-i18n="cc.b">B: the canopy</span></div>
+          <div class="cc cc-c"><img src="/img/art-estudio.webp" width="730" height="690" alt="" loading="lazy"><span data-i18n="cc.c">C: the tide</span></div>
+        </div>
+        <div class="built"><img src="/img/ex-selva.webp" width="1200" height="750" alt="" loading="lazy"></div>
+        <svg class="pen" viewBox="0 0 100 62" preserveAspectRatio="none"><path d="M6 10 C14 4 30 5 34 13 C37 21 14 24 7 17"/><path d="M60 40 L92 40"/><path d="M60 44 L84 44"/><path d="M70 14 l6 6 m0 -6 l-6 6"/></svg>
+        <span class="note n-1" data-i18n="note.1">the moon is too small</span>
+        <span class="note n-2" data-i18n="note.2">copy cut on phone</span>
+      </div>
+      <div class="dial"><span class="d-round" data-i18n="badge.r1">Round 1</span><span class="d-score">6.0</span><small>/10</small></div>
+      <div class="film"><div class="film-run">
+        <img src="/img/film-1.webp" width="240" height="150" alt="" loading="lazy">
+        <img src="/img/film-2.webp" width="240" height="150" alt="" loading="lazy">
+        <img src="/img/film-3.webp" width="240" height="150" alt="" loading="lazy">
+        <img src="/img/film-4.webp" width="240" height="150" alt="" loading="lazy">
+        <img src="/img/film-5.webp" width="240" height="150" alt="" loading="lazy">
+        <img src="/img/film-6.webp" width="240" height="150" alt="" loading="lazy">
+      </div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 The road: four worlds side by side, one per example, then the plain page waiting. -->
+<section class="road" id="road" data-el-scene="horizontal" data-el-ratio="1.3" data-el-phone="pin">
+  <div class="el-track">
+    <div class="el-panel p-lead">
+      <p class="kicker" data-i18n="road.kicker">Built by the kit, one line each</p>
+      <h2 data-i18n="road.title">Four sites, <em>four worlds</em>.</h2>
+      <p class="road-p" data-i18n="road.p">Each one made by the same crew for a client invented to test it. Walk through; open any.</p>
+      <div class="lead-sheet" aria-hidden="true"><img src="/img/ex-selva.webp" width="1200" height="750" alt="" loading="lazy"><span class="ls-badge">7.8</span></div>
+      <svg class="ground g-flat" viewBox="0 0 400 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40 L400 40 L400 100 L0 100 Z"/></svg>
+    </div>
+
+    <article class="el-panel world w-selva" data-el-theme="selva" aria-labelledby="t-selva">
+      <svg class="edge" viewBox="0 0 40 100" preserveAspectRatio="none" aria-hidden="true"><path d="M40 0 C10 12 30 22 12 34 C-4 46 26 58 8 70 C-6 82 22 92 14 100 L40 100 Z"/></svg>
+      <a class="still arch" href="/examples/selva/" tabindex="-1" aria-hidden="true">
+        <img src="/img/art-selva.webp" width="860" height="670" alt="" loading="lazy">
+        <svg class="leaf lf-l" viewBox="0 0 100 200"><path d="M100 0 C30 30 0 90 10 200 L100 200 Z"/></svg>
+        <svg class="leaf lf-r" viewBox="0 0 100 200"><path d="M0 0 C70 30 100 90 90 200 L0 200 Z"/></svg>
+      </a>
+      <svg class="frond fr-1" viewBox="0 0 120 300" aria-hidden="true"><path d="M60 300 C58 200 40 120 10 20 C50 90 70 180 66 300 Z M58 230 C30 220 8 200 0 170 C26 186 44 196 60 212 Z M54 170 C28 160 12 140 6 112 C30 128 44 140 56 154 Z M64 200 C90 186 108 166 116 136 C92 154 78 168 62 182 Z M60 140 C84 126 98 104 104 78 C82 98 70 112 58 124 Z"/></svg>
+      <svg class="frond fr-2" viewBox="0 0 120 300" aria-hidden="true"><path d="M60 300 C58 200 40 120 10 20 C50 90 70 180 66 300 Z M58 230 C30 220 8 200 0 170 C26 186 44 196 60 212 Z M54 170 C28 160 12 140 6 112 C30 128 44 140 56 154 Z M64 200 C90 186 108 166 116 136 C92 154 78 168 62 182 Z M60 140 C84 126 98 104 104 78 C82 98 70 112 58 124 Z"/></svg>
+      <svg class="frond fr-3" viewBox="0 0 120 300" aria-hidden="true"><path d="M60 300 C58 200 40 120 10 20 C50 90 70 180 66 300 Z M58 230 C30 220 8 200 0 170 C26 186 44 196 60 212 Z M54 170 C28 160 12 140 6 112 C30 128 44 140 56 154 Z M64 200 C90 186 108 166 116 136 C92 154 78 168 62 182 Z M60 140 C84 126 98 104 104 78 C82 98 70 112 58 124 Z"/></svg>
+      <div class="w-copy">
+        <h3 id="t-selva" class="w-name">Selva</h3>
+        <p class="w-kind" data-i18n="selva.kind">A plant shop in Manchester</p>
+        <p class="w-line" data-i18n="selva.p">You sink from the canopy to the forest floor.</p>
+        <a class="w-open" href="/examples/selva/" data-i18n="selva.open">Open Selva</a>
+      </div>
+      <svg class="ground g-selva" viewBox="0 0 1200 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40 C60 10 110 34 160 22 C220 6 260 30 320 18 C380 4 420 36 480 24 C560 8 600 30 660 16 C720 2 780 34 840 20 C900 8 960 30 1020 18 C1080 6 1140 30 1200 40 L1200 100 L0 100 Z"/></svg>
+    </article>
+
+    <article class="el-panel world w-lumen" data-el-theme="lumen" aria-labelledby="t-lumen">
+      <svg class="edge" viewBox="0 0 40 100" preserveAspectRatio="none" aria-hidden="true"><path d="M40 0 L22 0 C30 30 4 50 22 100 L40 100 Z"/></svg>
+      <a class="still glow" href="/examples/lumen/" tabindex="-1" aria-hidden="true">
+        <img src="/img/art-lumen.webp" width="670" height="810" alt="" loading="lazy">
+      </a>
+      <div class="w-copy">
+        <h3 id="t-lumen" class="w-name">Lumen</h3>
+        <p class="w-kind" data-i18n="lumen.kind">A bedside lamp</p>
+        <p class="w-line" data-i18n="lumen.p">One night passes at the bedside, until the lamp makes its own sunrise.</p>
+        <a class="w-open" href="/examples/lumen/" data-i18n="lumen.open">Open Lumen</a>
+      </div>
+      <svg class="ground g-lumen" viewBox="0 0 800 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40 L300 40 L300 30 L520 30 L520 40 L800 40 L800 100 L0 100 Z"/></svg>
+    </article>
+
+    <article class="el-panel world w-raiz" data-el-theme="raiz" aria-labelledby="t-raiz">
+      <svg class="edge" viewBox="0 0 40 100" preserveAspectRatio="none" aria-hidden="true"><path d="M40 0 L14 0 L14 14 L26 14 L26 30 L8 30 L8 58 L22 58 L22 100 L40 100 Z"/></svg>
+      <div class="w-copy">
+        <h3 id="t-raiz" class="w-name">Raíz</h3>
+        <p class="w-kind" data-i18n="raiz.kind">A neighbourhood association</p>
+        <p class="w-line" data-i18n="raiz.p">Six in the afternoon, and the shutter of number 14 rolls up.</p>
+        <a class="w-open" href="/examples/raiz/" data-i18n="raiz.open">Open Raíz</a>
+      </div>
+      <a class="still shopfront" href="/examples/raiz/" tabindex="-1" aria-hidden="true">
+        <img src="/img/art-raiz.webp" width="800" height="680" alt="" loading="lazy">
+        <span class="shutter"></span>
+      </a>
+      <div class="bricks" aria-hidden="true"></div>
+      <svg class="ground g-raiz" viewBox="0 0 1200 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40 L1200 40 L1200 100 L0 100 Z M0 46 L1200 46 L1200 50 L0 50 Z"/></svg>
+    </article>
+
+    <article class="el-panel world w-marea" data-el-theme="marea" aria-labelledby="t-marea">
+      <svg class="edge" viewBox="0 0 40 100" preserveAspectRatio="none" aria-hidden="true"><path d="M40 0 C20 8 34 16 18 25 C2 34 30 42 14 50 C-2 58 28 66 12 75 C-2 84 26 92 16 100 L40 100 Z"/></svg>
+      <a class="still sun" href="/examples/estudio/" tabindex="-1" aria-hidden="true">
+        <img src="/img/art-estudio.webp" width="730" height="690" alt="" loading="lazy">
+      </a>
+      <div class="w-copy">
+        <h3 id="t-marea" class="w-name">Marea</h3>
+        <p class="w-kind" data-i18n="marea.kind">A brand studio</p>
+        <p class="w-line" data-i18n="marea.p">The tide comes in, and each client is a sea of its own colour.</p>
+        <a class="w-open" href="/examples/estudio/" data-i18n="marea.open">Open Marea</a>
+      </div>
+      <div class="tide" aria-hidden="true"></div>
+      <div class="tickets" aria-hidden="true"><i class="tk tk-1">Ola</i><i class="tk tk-2">Coral</i><i class="tk tk-3">Bruma</i><i class="tk tk-4">Arena</i><i class="tk tk-5">Faro</i><i class="tk tk-6">Alga</i><i class="tk tk-7">Sal</i></div>
+    </article>
+
+    <div class="el-panel p-exit paper-world" data-el-theme="base">
+      <div class="exit-copy">
+        <p class="kicker" data-i18n="exit.kicker">Next on the road</p>
+        <h2 data-i18n="exit.title">And then, <em>yours</em>.</h2>
+      </div>
+      <div class="tpl-page" aria-hidden="true">
+        <div class="pl-bar"><span class="pl-url"><span class="pl-type" data-i18n="plain.url">Website: your page</span></span></div>
+        <span class="pl-title" data-i18n="sheet.title">Welcome to our solutions</span>
+        <div class="pl-lines"><i class="ln"></i><i class="ln short"></i><b class="sh-btn"></b></div>
+        <div class="sh-cards"><i></i><i></i><i></i></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 Yours: the plain page grows into the whole screen and changes while it grows: its title is
+     re-set as the headline, a lime sun rises behind it, its cards slide apart. Then the kit is built
+     floor by floor into a tower, whose top floor is the end. -->
+<section class="yours" id="yours" data-el-scene data-el-length="6" data-el-overlap="1">
+  <div class="el-stage yours-stage">
+    <div class="lift">
+      <div class="plain">
+        <i class="lp-sun" aria-hidden="true"></i>
+        <div class="pl-bar" aria-hidden="true">
+          <span class="pl-url"><span class="pl-type" data-i18n="plain.url">Website: your page</span></span>
+          <span class="pl-nav"><b data-i18n="plain.brand">Your page</b><i data-i18n="plain.n1">Shop</i><i data-i18n="plain.n2">Story</i><i data-i18n="plain.n3">Visit</i></span>
+        </div>
+        <span class="pl-title" aria-hidden="true" data-i18n="sheet.title">Welcome to our solutions</span>
+        <div class="pl-lines" aria-hidden="true"><i class="ln"></i><i class="ln short"></i><b class="sh-btn"></b></div>
+        <div class="yours-copy keep">
+          <h2 class="yours-title" data-el-reveal="chars" data-el-range=".22 .36" data-i18n="yours.title">One line. <em>The rest runs by itself.</em></h2>
+          <p class="yours-lede" data-i18n="yours.lede">What the line hands your agent, part by part, into one page:</p>
+        </div>
+        <div class="sh-cards" aria-hidden="true">
+          <i class="c1"><img src="/img/art-selva.webp" width="860" height="670" alt="" loading="lazy"></i>
+          <i class="c2"><img src="/img/art-lumen.webp" width="670" height="810" alt="" loading="lazy"></i>
+          <i class="c3"><img src="/img/art-estudio.webp" width="730" height="690" alt="" loading="lazy"></i>
+        </div>
+      </div>
+      <ol class="tower">
+        <li class="floor f-1">
+          <div class="f-art f-engine" aria-hidden="true"><img src="/img/film-2.webp" width="240" height="150" alt=""><img src="/img/film-4.webp" width="240" height="150" alt=""><img src="/img/film-6.webp" width="240" height="150" alt=""></div>
+          <div class="f-text"><h3><span class="f-n">01</span> <span data-i18n="part.1.t">The engine</span></h3><p data-i18n="part.1.p">Scenes, a sideways walk, a flood of colour, fields that answer the hand.</p></div>
+        </li>
+        <li class="floor f-2">
+          <div class="f-art f-book" aria-hidden="true"><span class="pg"><b data-i18n="book.1">Shop</b><i class="sw-selva"></i><s></s><s></s></span><span class="pg"><b data-i18n="book.2">Association</b><i class="sw-raiz"></i><s></s><s></s></span><span class="pg"><b data-i18n="book.3">Studio</b><i class="sw-marea"></i><s></s><s></s></span></div>
+          <div class="f-text"><h3><span class="f-n">02</span> <span data-i18n="part.2.t">The playbook</span></h3><p data-i18n="part.2.p">Taste by sector: what a plant shop, a studio or an association should feel like.</p></div>
+        </li>
+        <li class="floor f-3">
+          <div class="f-art f-crew" aria-hidden="true"><i data-i18n="role.1">Intake</i><i data-i18n="role.2">Director</i><i data-i18n="role.3">Developer</i><i data-i18n="role.4">Reviewer</i><i data-i18n="role.5">Auditor</i><i data-i18n="role.6">Rework</i></div>
+          <div class="f-text"><h3><span class="f-n">03</span> <span data-i18n="part.3.t">The crew</span></h3><p data-i18n="part.3.p">Six roles with their prompts, from intake to creativity audit.</p></div>
+        </li>
+        <li class="floor f-4">
+          <div class="f-art f-check" aria-hidden="true"><img src="/img/film-3.webp" width="240" height="150" alt=""><svg viewBox="0 0 100 62" preserveAspectRatio="none"><path d="M10 14 C22 4 46 6 50 18 C53 30 22 32 12 22"/><path d="M58 44 L90 44"/></svg><b>7.8</b></div>
+          <div class="f-text"><h3><span class="f-n">04</span> <span data-i18n="part.4.t">The check tool</span></h3><p data-i18n="part.4.p">A film of the page and measured liveness. It passes, or says what to fix.</p></div>
+        </li>
+        <li class="floor f-5">
+          <div class="f-art f-cards" aria-hidden="true"><img src="/img/art-selva.webp" width="860" height="670" alt=""><img src="/img/art-lumen.webp" width="670" height="810" alt=""><img src="/img/art-raiz.webp" width="800" height="680" alt=""><img src="/img/art-estudio.webp" width="730" height="690" alt=""></div>
+          <div class="f-text"><h3><span class="f-n">05</span> <span data-i18n="part.5.t">Four examples</span></h3><p data-i18n="part.5.p">Complete sites with their storyboards, for range, never to copy.</p></div>
+        </li>
+      </ol>
+    </div>
+    <i data-el-theme="lift" data-el-theme-at=".38"></i>
+  </div>
+</section>
+
+<!-- 5 Top floor: standing on the tower, the city of plain pages below; a few already lifted. -->
+<section class="top" id="get" data-el-theme="lift" aria-labelledby="top-title">
+  <div class="top-in keep">
+    <p class="kicker" data-i18n="top.kicker">Top floor</p>
+    <h2 id="top-title" data-i18n="top.title">Copy the line. <em>Your agent takes it from here.</em></h2>
+  </div>
+  <!-- The place: the four worlds return as lit buildings on the skyline of plain pages. -->
+  <div class="city-gap">
+    <div class="horizon" aria-hidden="true"></div>
+    <nav class="skyline keep" aria-label="The four examples">
+      <a class="win w-1" href="/examples/selva/"><img src="/img/art-selva.webp" width="860" height="670" alt="" loading="lazy"><span>Selva</span></a>
+      <a class="win w-2" href="/examples/lumen/"><img src="/img/art-lumen.webp" width="670" height="810" alt="" loading="lazy"><span>Lumen</span></a>
+      <a class="win w-3" href="/examples/raiz/"><img src="/img/art-raiz.webp" width="800" height="680" alt="" loading="lazy"><span>Raíz</span></a>
+      <a class="win w-4" href="/examples/estudio/"><img src="/img/art-estudio.webp" width="730" height="690" alt="" loading="lazy"><span>Marea</span></a>
+    </nav>
+  </div>
+  <div class="top-end keep">
+    <div class="prompt prompt-end">
+      <div class="prompt-box">
+        <p class="prompt-text"><code class="prompt-line" id="prompt-line-2">{{prompt}}</code></p>
+        <button type="button" class="copy" data-copy="prompt-line-2"><span data-i18n="copy">Copy the line</span></button>
+      </div>
+      <p class="copy-status" role="status" aria-live="polite"></p>
+    </div>
+    <p class="get-zip"><a class="zip" href="/elevate-kit.zip" download><span data-i18n="get.zip">Download the kit</span> <span class="zip-meta">elevate-kit.zip, {{zip_size}}</span></a> <a class="src-end" href="{{repo_url}}" rel="noopener"><svg class="src-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5M13.4 4.5l-2.8 15"/></svg><span data-i18n="get.src">Source on GitHub</span></a></p>
+    <details class="agents">
+      <summary data-i18n="get.agents">For agents: checksum and files</summary>
+      <p class="sum"><span data-i18n="get.sum">sha256</span> <code class="sha" id="sha">{{sha256}}</code> <span class="sum-status" id="sum-status" data-i18n="get.sumstatus">as published in /health.json</span></p>
+      <p class="get-note" data-i18n="get.note">For agents that cannot unzip, every file is also served one by one under /kit/.</p>
+      <ul class="get-links">
+        <li><a href="/prompt.md">/prompt.md</a> <span data-i18n="get.l1">what the line points to</span></li>
+        <li><a href="/kit/ELEVATE.md">/kit/ELEVATE.md</a> <span data-i18n="get.l2">the kit’s front door</span></li>
+        <li><a href="/llms.txt">/llms.txt</a> <span data-i18n="get.l3">the index for agents</span></li>
+        <li><a href="/health.json">/health.json</a> <span data-i18n="get.l4">version and checksum</span></li>
+      </ul>
+    </details>
+  </div>
+  <footer class="foot keep">
+    <p data-i18n="foot.p">Version {{version}}, release {{release}}, {{kit_files}} files. This page was built with the kit it gives away, on the same engine. The four examples are made-up clients, invented to test the kit.</p>
+  </footer>
+</section>
+
+</main>
+</body>
+</html>

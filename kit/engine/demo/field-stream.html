@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Elevate demo: field stream</title>
+<link rel="stylesheet" href="../elevate.css">
+<link rel="stylesheet" href="demo.css">
+<script src="../elevate.js"></script>
+<script src="../elevate-fields.js" defer></script>
+<script src="demo.js" defer></script>
+</head>
+<body>
+<header class="nav"><a href="index.html">Elevate demos</a><span class="here">Field: Stream</span><button data-el-mode-toggle></button></header>
+<main>
+<section class="hero field-hero" id="field" data-el-field="stream">
+  <div class="field-copy">
+    <p class="kicker">Field: stream</p>
+    <h1>Cards along a path, <em>burst then settle</em></h1>
+    <p class="lede">Sprites at equal spacing along a spiral, a ring, a wave or your own function. A burst on arrival, a boost with the scroll speed, and a clear centre for the headline.</p>
+  </div>
+  <div class="field-controls">
+    <div class="row" role="group" aria-label="Path"><span class="small">Path</span><button class="chip" type="button" aria-pressed="true" data-demo-set="path: spiral" data-demo-target="#field">spiral</button><button class="chip" type="button" aria-pressed="false" data-demo-set="path: ring" data-demo-target="#field">ring</button><button class="chip" type="button" aria-pressed="false" data-demo-set="path: wave" data-demo-target="#field">wave</button><button class="chip" type="button" aria-pressed="false" data-demo-set="path: arc" data-demo-target="#field">arc</button></div>
+    <div class="row" role="group" aria-label="Sprites"><span class="small">Sprites</span><button class="chip" type="button" aria-pressed="true" data-demo-set="skin: " data-demo-target="#field">cards</button><button class="chip" type="button" aria-pressed="false" data-demo-set="skin: leaf,petal,seed" data-demo-target="#field">leaves</button><button class="chip" type="button" aria-pressed="false" data-demo-set="skin: note" data-demo-target="#field">notes</button></div>
+    <div class="row"><button class="chip" type="button" data-demo-burst data-demo-target="#field">Burst again</button></div>
+  </div>
+</section>
+<section class="end">
+  <h3>How</h3>
+  <p class="lede"><code>&lt;div data-el-field="stream"&gt;&lt;img src="a.jpg" alt=""&gt;...&lt;/div&gt;</code> uses your own images as the cards; without any it draws quiet cards from the tokens. Scroll fast to see the boost.</p>
+  <p><a href="field-drift.html">Next</a></p>
+</section>
+</main>
+</body>
+</html>

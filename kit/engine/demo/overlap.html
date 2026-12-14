@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Elevate demo: overlap handover</title>
+<link rel="stylesheet" href="../elevate.css">
+<link rel="stylesheet" href="demo.css">
+<script src="../elevate.js"></script>
+<script src="demo.js" defer></script>
+</head>
+<body>
+<header class="nav"><a href="index.html">Elevate demos</a><span class="here">Overlap</span><button data-el-mode-toggle></button></header>
+<main>
+<section class="hero">
+  <p class="kicker">Handover by overlap</p>
+  <h1 data-el-reveal="words">Never start from <em>a dead stop</em></h1>
+  <p class="lede" data-el-reveal>The strip below is pulled up under the text scene, so it is already moving while the words wipe out.</p>
+</section>
+
+<!-- The text scene wipes its words out at the end of its pin... -->
+<section class="manifesto" data-el-scene data-el-length="3">
+  <div class="el-stage stage-center">
+    <h2 class="manifesto-line" data-el-reveal="chars" data-el-range=".05 .45" data-el-wipe="left out .72 .98">A page that hands over <em>without a pause</em></h2>
+  </div>
+</section>
+
+<!-- ...while this strip, pulled up 1.2 screens under it, has started to slide. -->
+<section data-el-scene="horizontal" data-el-overlap="1.2">
+  <div class="el-track">
+    <article class="el-panel panel w-m tone"><p class="big">One</p></article>
+    <article class="el-panel panel w-s sweet"><p class="big">Two</p></article>
+    <article class="el-panel panel w-l"><p class="big">Three</p></article>
+  </div>
+</section>
+
+<section class="end">
+  <h3>What you saw</h3>
+  <p class="lede"><code>data-el-overlap="1.2"</code> pulls a scene up under the previous one by 1.2 screens (add <code>above</code> to slide over it). The words use one reveal system: per character, scrubbed by <code>data-el-range</code>, then a soft mask wipe from <code>data-el-wipe="left out .72 .98"</code>.</p>
+  <p><a href="flood.html">Next: the flood</a></p>
+</section>
+</main>
+</body>
+</html>

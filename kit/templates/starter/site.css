@@ -1,0 +1,220 @@
+/* Starter site. Order: tokens, themes, base type, navigation, then one block per section.
+   Every colour is a token, so the theme morph and dark mode reach everything. Replace the four
+   colours with the ones from your Direction block: a paper, an ink, one deep colour, one accent. */
+
+:root {
+  --el-bg: #f3eee6;
+  --el-ink: #1c1b17;
+  --el-muted: #67635a;
+  --el-accent: #2f5a48;
+  --el-accent-ink: #f3eee6;
+  --el-surface: #e7dfd2;
+  --el-line: rgb(28 27 23 / 0.14);
+  --pad: clamp(20px, 5vw, 72px);
+}
+:root[data-el-mode="dark"] {
+  --el-bg: #151511;
+  --el-ink: #eee9df;
+  --el-muted: #a49f93;
+  --el-accent: #8fc6a8;
+  --el-accent-ink: #151511;
+  --el-surface: #22221c;
+  --el-line: rgb(238 233 223 / 0.15);
+}
+
+/* The world the disc floods into. The html:not(.el-js) half is the look without JavaScript. */
+[data-el-theme-def="deep"],
+html:not(.el-js) [data-el-theme="deep"] {
+  --el-bg: #23382c;
+  --el-ink: #eef1e5;
+  --el-muted: #a9b8a4;
+  --el-accent: #e9c46a;
+  --el-accent-ink: #23382c;
+  --el-surface: #2d4637;
+  --el-line: rgb(238 241 229 / 0.16);
+}
+:root[data-el-mode="dark"] [data-el-theme-def="deep"] { --el-bg: #18261e; --el-surface: #21332a; }
+html:not(.el-js) [data-el-theme] { background: var(--el-bg); color: var(--el-ink); }
+
+/* ------------------------------------------------------------------ base */
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--el-bg);
+  color: var(--el-ink);
+  font: 400 1.0625rem/1.55 var(--el-font-body);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+h1, h2, h3, p { margin: 0; }
+h1, h2 {
+  font-family: var(--el-font-display);
+  font-weight: var(--el-display-weight);
+  font-stretch: var(--el-display-stretch);
+  letter-spacing: var(--el-display-tracking);
+  line-height: var(--el-display-leading);
+  text-wrap: balance;
+}
+h1 { font-size: clamp(2.75rem, 7.2vw, 6.5rem); }
+h2 { font-size: clamp(2.25rem, 5vw, 4.5rem); }
+h3 { font: 600 clamp(1.25rem, 1.8vw, 1.6rem)/1.15 var(--el-font-body); letter-spacing: -0.01em; }
+h1 em, h2 em { font-family: var(--el-font-accent); font-style: italic; font-weight: 400; }
+a { color: inherit; text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
+.lede { font-size: clamp(1.125rem, 1.5vw, 1.375rem); line-height: 1.45; color: var(--el-muted); max-width: 34rem; text-wrap: pretty; }
+.small { font-size: 0.9375rem; color: var(--el-muted); }
+.kicker {
+  font: var(--el-label-weight) 0.8125rem/1.2 var(--el-font-label);
+  letter-spacing: var(--el-label-tracking);
+  text-transform: var(--el-label-case);
+  color: var(--el-muted);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 26px;
+  border-radius: 999px;
+  background: var(--el-ink);
+  color: var(--el-bg);
+  font-weight: 600;
+  text-decoration: none;
+}
+.btn.ghost { background: transparent; color: var(--el-ink); box-shadow: inset 0 0 0 1px var(--el-line); }
+.btn:focus-visible, .nav a:focus-visible, .mode:focus-visible { outline: 2px solid var(--el-accent); outline-offset: 3px; }
+
+/* ------------------------------------------------------------------ navigation */
+.nav {
+  position: fixed;
+  top: 14px;
+  left: 50%;
+  translate: -50% 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 6px 6px 18px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--el-bg) 80%, transparent);
+  box-shadow: inset 0 0 0 1px var(--el-line);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  font-size: 0.9375rem;
+  white-space: nowrap;
+}
+.nav a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 10px; text-decoration: none; }
+.nav .brand { font: 600 1.05rem/1 var(--el-font-display); padding-left: 0; margin-right: 8px; }
+.links { display: flex; }
+.mode {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: var(--el-surface);
+  color: var(--el-ink);
+  cursor: pointer;
+}
+
+/* ------------------------------------------------------------------ 1. hero */
+.hero {
+  min-height: 100vh;
+  min-height: 100svh;
+  display: grid;
+  align-content: end;
+  gap: 24px;
+  padding: 120px var(--pad) 12vh;
+  position: relative;
+  background: var(--el-bg); /* opaque: the statement scene slides up under it */
+}
+.hero h1 { max-width: 10em; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; padding-top: 8px; }
+
+/* ------------------------------------------------------------------ 2. statement */
+.statement .el-stage { display: grid; align-content: center; gap: 28px; padding: 0 var(--pad); }
+.statement h2 { font-size: clamp(2.5rem, 6.4vw, 6.25rem); max-width: 13em; }
+
+/* ------------------------------------------------------------------ 3. horizontal walk */
+.walk { --el-gap: 2.4vw; }
+.spacer { --el-panel-w: 56vw; height: 1px; }
+.el-swipe .spacer,
+.el-stack .spacer { display: none; }
+.lead { --el-panel-w: min(40vw, 600px); align-self: center; display: grid; gap: 18px; }
+.card {
+  height: min(70vh, 660px);
+  display: grid;
+  grid-template-rows: 1fr auto;
+  gap: 16px;
+  padding: 28px;
+  border-radius: 28px;
+  background: var(--el-surface);
+  overflow: clip;
+}
+.card.w-l { --el-panel-w: min(60vw, 880px); }
+.card.w-m { --el-panel-w: min(42vw, 600px); }
+.card.w-s { --el-panel-w: min(28vw, 400px); }
+.card.tone { background: var(--el-accent); color: var(--el-accent-ink); }
+.card.tone .small { color: inherit; opacity: 0.78; }
+.card.tone .art { --el-ink: var(--el-accent-ink); --el-accent: var(--el-bg); }
+/* The art drifts against the panel's travel (--pc runs -1..1 across the screen). */
+.art { min-height: 0; display: grid; place-items: end center; transform: translate3d(calc(var(--pc, 0) * -36px), 0, 0); }
+.art svg { width: 100%; height: 100%; max-height: 48vh; }
+
+/* ------------------------------------------------------------------ 4. steps and flood */
+.steps .el-stage { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 4vw; padding: 0 var(--pad); }
+.step-text > div { display: grid; gap: 16px; }
+.step-text [data-el-step] { transform: translate3d(0, 18px, 0); transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.step-text .is-active { transform: none; }
+.disc {
+  justify-self: center;
+  width: min(36vmin, 340px);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--el-accent); /* the engine blends it into the deep world's --el-bg as it grows */
+  color: var(--el-accent-ink);
+  font-weight: 600;
+  transform: scale(calc(0.9 + 0.1 * var(--step-p, 1)));
+  position: relative;
+  z-index: 2;
+}
+.disc span { opacity: calc(1 - var(--el-flood, 0) * 3); }
+
+/* ------------------------------------------------------------------ 5. the new world */
+.world {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: 32px;
+  padding: 16vh var(--pad);
+  text-align: center;
+}
+.world h2 { max-width: 12em; }
+.figure { display: grid; justify-items: center; gap: 8px; }
+.figure [data-el-count] {
+  font: 300 clamp(3rem, 8vw, 7rem)/1 var(--el-font-display);
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.world .btn { background: var(--el-accent); color: var(--el-accent-ink); }
+/* Handover by overlap: while the steps scene is pinned, the new world is pulled up under its
+   last screen, so the headline rises during the flood instead of after an empty green screen.
+   It is at least as tall as the pull, so the footer still starts after the steps scene ends. */
+.steps.el-scene-on + .world { --pull: 105vh; margin-top: calc(-1 * var(--pull)); min-height: var(--pull); position: relative; z-index: 2; }
+
+/* ------------------------------------------------------------------ footer */
+/* Tall enough to cross the theme line (more than 0.68 of a screen), so the page is fully back on
+   paper at the end; the words sit at the top, so the screen that blends back is never empty. */
+.foot { min-height: 72vh; display: grid; align-content: start; gap: 16px; padding: 14vh var(--pad) 10vh; }
+
+/* ------------------------------------------------------------------ phone */
+@media (max-width: 767px) {
+  .links { display: none; }
+  .hero { padding-bottom: 10vh; }
+  .lead, .card { --el-panel-w-phone: 82vw; }
+  .card { height: 62vh; }
+  .steps .el-stage { grid-template-columns: 1fr; align-content: center; gap: 5vh; }
+  .disc { width: 40vw; }
+}

@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Elevate core test: reveal, text, micro, media</title>
+<link rel="stylesheet" href="../../elevate.css">
+<link rel="stylesheet" href="test.css">
+<script src="../../elevate.js"></script>
+</head>
+<body>
+<header class="nav"><span>Reveal</span><button id="toggle" data-el-mode-toggle></button></header>
+<div class="cursor-dot" data-el-cursor></div>
+
+<section class="hero">
+  <h1 id="h1words" data-el-reveal="words">Type that arrives <em>one word at a time</em></h1>
+  <p id="lines" class="lede" data-el-reveal="lines">Lines rise from behind their own edge, in order, and re-split when the window changes width. A <a href="#odo">link stays a link</a> and the sentence stays selectable.</p>
+  <p><a class="btn" id="magnet" href="#curve" data-el-magnetic="0.4">Magnetic button</a></p>
+</section>
+
+<section class="grid" data-el-stagger="0.1">
+  <div class="card" data-el-reveal="fade">fade</div>
+  <div class="card" data-el-reveal="clip">clip</div>
+  <div class="card" data-el-reveal="mask">mask</div>
+  <div class="card" data-el-reveal="scale">scale</div>
+  <div class="card" data-el-reveal="blur">blur</div>
+  <div class="card" id="tilt" data-el-tilt="10" data-el-reveal="rise">tilt card</div>
+</section>
+
+<section class="band">
+  <h2 id="h2chars" data-el-reveal="chars">Characters with a small tilt</h2>
+  <p class="big-number"><span id="odo" data-el-count>12,480</span>+ trees planted</p>
+</section>
+
+<div class="marquee-row" id="mq" data-el-marquee="80"><span>Seeds</span><span>Saplings</span><span>Old oaks</span><span>Olive trees</span></div>
+
+<section class="curve-wrap">
+  <div id="curve" data-el-curve="loop" data-el-ribbon data-el-speed="70">Spoken words become written words, flowing along a ribbon that loops across the page</div>
+</section>
+
+<div class="panel" id="corners" data-el-corners="80">
+  <h2 data-el-reveal>A panel whose corners flatten at the edges of the screen</h2>
+  <div class="layers">
+    <div class="layer a" data-el-depth="0.8"></div>
+    <div class="layer b" data-el-depth="1.6" data-el-drift="0.1"></div>
+  </div>
+</div>
+
+<section id="seq" data-el-scene data-el-length="2.5">
+  <div class="el-stage seq-stage">
+    <div class="seq-box"><img data-el-sequence="frames/f_{00}.png" data-el-frames="12" src="frames/f_00.png" width="160" height="100" alt="A disc moving across a gradient"></div>
+  </div>
+</section>
+
+<section class="band">
+  <h2 data-el-reveal>The end</h2>
+</section>
+</body>
+</html>

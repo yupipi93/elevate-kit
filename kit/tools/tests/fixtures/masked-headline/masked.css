@@ -1,0 +1,7 @@
+html { background: #f4f1ea; color: #222; }
+body { margin: 0; font: 18px/1.5 Georgia, "Times New Roman", serif; }
+.nav { padding: 12px 20px; }
+.nav button { min-width: 44px; min-height: 44px; }
+.hero { overflow: hidden; padding: 10vh 24px; }
+h1 { white-space: nowrap; font-size: 48px; margin: 0 0 16px; }
+@media (prefers-reduced-motion: reduce) { * { animation: none; } }

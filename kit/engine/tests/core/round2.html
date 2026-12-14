@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Elevate core test: field-tested features (themes in pins, page carrier, phone wipe, odometer)</title>
+<link rel="stylesheet" href="../../elevate.css">
+<link rel="stylesheet" href="test.css">
+<link rel="stylesheet" href="round2.css">
+<script src="../../elevate.js"></script>
+<script src="round2.js" defer></script>
+</head>
+<body>
+<div id="car" class="r2-carrier" data-el-anim="0: x 0 | 1: x 100" data-el-by="page" aria-hidden="true"></div>
+<section class="hero"><h1>Field-tested features</h1></section>
+
+<section id="at" data-el-scene data-el-length="3">
+  <div class="el-stage">
+    <i class="r2-marker" data-el-theme="night" data-el-theme-at=".6"></i>
+    <h2 id="w1" data-el-wipe="left out .5 .9" data-el-wipe-phone="none">This exit stays on a phone</h2>
+    <h2 id="w2" data-el-wipe="left out .5 .9">This exit wipes everywhere</h2>
+  </div>
+</section>
+
+<section class="band" data-el-theme="base"><h2>Back to base</h2></section>
+
+<section id="hz2" data-el-scene="horizontal">
+  <div class="el-track">
+    <article class="el-panel" id="q1"><h3>One</h3></article>
+    <article class="el-panel" id="q2" data-el-theme="night"><h3>Two, at night</h3></article>
+    <article class="el-panel" id="q3"><h3>Three</h3></article>
+    <article class="el-panel" id="q4" data-el-theme="base"><h3>Four, back to day</h3></article>
+    <article class="el-panel" id="q5"><h3>Five</h3></article>
+  </div>
+</section>
+
+<section id="fl" data-el-scene data-el-length="3">
+  <div class="el-stage">
+    <div class="r2-flood" data-el-flood="amber" data-el-range=".2 .6"></div>
+  </div>
+</section>
+
+<section class="band" data-el-theme="base">
+  <p class="r2-odo"><b id="odo" data-el-count>1,211</b></p>
+</section>
+<section class="band"><p>The end.</p></section>
+</body>
+</html>

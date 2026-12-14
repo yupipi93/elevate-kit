@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Elevate demo: field threads</title>
+<link rel="stylesheet" href="../elevate.css">
+<link rel="stylesheet" href="demo.css">
+<script src="../elevate.js"></script>
+<script src="../elevate-fields.js" defer></script>
+<script src="demo.js" defer></script>
+</head>
+<body>
+<header class="nav"><a href="index.html">Elevate demos</a><span class="here">Field: Threads</span><button data-el-mode-toggle></button></header>
+<main>
+<section class="hero field-hero" id="field" data-el-field="threads">
+  <div class="field-copy">
+    <p class="kicker">Field: threads</p>
+    <h1>Points that <em>join</em> when near</h1>
+    <p class="lede">Nodes wander; close pairs are joined by lines whose strength grows with closeness. Nodes near the pointer gather and link to it in the accent colour.</p>
+  </div>
+  <div class="field-controls">
+    <div class="row" role="group" aria-label="Reach"><span class="small">Reach</span><button class="chip" type="button" aria-pressed="true" data-demo-set="linkDist: 110" data-demo-target="#field">short</button><button class="chip" type="button" aria-pressed="false" data-demo-set="linkDist: 160" data-demo-target="#field">default</button><button class="chip" type="button" aria-pressed="false" data-demo-set="linkDist: 220" data-demo-target="#field">long</button></div>
+  </div>
+</section>
+<section class="end">
+  <h3>How</h3>
+  <p class="lede"><code>&lt;section data-el-field="threads" data-el-count="80"&gt;</code>. Good for communities, networks and constellations.</p>
+  <p><a href="field-nebula.html">Next</a></p>
+</section>
+</main>
+</body>
+</html>

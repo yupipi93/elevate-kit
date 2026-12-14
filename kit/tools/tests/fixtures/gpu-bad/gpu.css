@@ -1,0 +1,12 @@
+body { margin: 0; font: 17px/1.5 system-ui, sans-serif; background: #F4F1E8; color: #13241A; }
+.nav { position: fixed; top: 0; right: 0; padding: 1rem; z-index: 5; }
+.scene { position: relative; height: 300vh; overflow: clip; padding: 2rem; }
+.after { height: 100vh; padding: 2rem; }
+.strip { position: absolute; left: 0; right: 0; top: 0; }
+.masked { height: 120vh; background: #4F8A4B;
+  -webkit-mask: linear-gradient(180deg, #000, transparent); mask: linear-gradient(180deg, #000, transparent); }
+.tall { height: 400vh; background: repeating-linear-gradient(180deg, rgba(11, 26, 20, .2) 0 10vh, transparent 10vh 20vh); }
+.sun { position: fixed; left: 40vw; top: 30vh; width: 20vw; height: 20vw; border-radius: 50%; background: #FFF0BA;
+  filter: blur(var(--b, 0px)); }
+p, h1 { position: relative; max-width: 34rem; }
+@media (prefers-reduced-motion: reduce) { .sun { filter: none; } }

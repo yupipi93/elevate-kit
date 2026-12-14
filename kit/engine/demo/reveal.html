@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Elevate demo: reveal and text</title>
+<link rel="stylesheet" href="../elevate.css">
+<link rel="stylesheet" href="demo.css">
+<script src="../elevate.js"></script>
+<script src="demo.js" defer></script>
+</head>
+<body>
+<header class="nav"><a href="index.html">Elevate demos</a><span class="here">Reveal and text</span><button data-el-mode-toggle></button></header>
+<main>
+<section class="hero">
+  <p class="kicker">One reveal system</p>
+  <h1 data-el-reveal="chars">Letters with a <em>small tilt</em></h1>
+  <p class="lede" data-el-reveal="lines">Every piece rises ten pixels and turns ten degrees, the same everywhere on a site. Lines rise from behind their own edge, words and characters stagger in order.</p>
+</section>
+
+<section class="band">
+  <p class="kicker">Blocks</p>
+  <div class="kinds" data-el-stagger="0.09">
+    <article class="kind" data-el-reveal="fade"><h3>fade</h3><p class="small">rise and fade, the default</p></article>
+    <article class="kind" data-el-reveal="clip"><h3>clip</h3><p class="small">uncovers from the top</p></article>
+    <article class="kind" data-el-reveal="mask"><h3>mask</h3><p class="small">a soft-edged wipe</p></article>
+    <article class="kind" data-el-reveal="scale"><h3>scale</h3><p class="small">from 93 %</p></article>
+    <article class="kind" data-el-reveal="blur"><h3>blur</h3><p class="small">out of focus, then sharp</p></article>
+  </div>
+</section>
+
+<section class="band">
+  <h2 data-el-reveal="words">Words arrive <a href="#numbers">one by one</a>, links keep their name</h2>
+</section>
+
+<!-- Inside a scene, data-el-range scrubs the reveal with the scroll instead of playing it. -->
+<section data-el-scene data-el-length="2.5">
+  <div class="el-stage stage-center">
+    <h2 class="manifesto-line" data-el-reveal="chars" data-el-range=".05 .6">Scrubbed by the scroll, <em>both ways</em></h2>
+  </div>
+</section>
+
+<section class="band" id="numbers">
+  <p class="kicker">Rolling digits</p>
+  <p class="count"><span data-el-count>12,480</span> <span class="small">trees planted</span></p>
+  <p class="count"><span data-el-count data-el-duration="2.4">98.6%</span> <span class="small">still growing</span></p>
+</section>
+
+<section class="band">
+  <p class="kicker">Text on a moving ribbon</p>
+  <div class="curve" data-el-curve="loop" data-el-ribbon data-el-speed="60">Seeds, saplings, old oaks</div>
+</section>
+
+<div class="marquee" data-el-marquee="50 follow pause"><span>Seeds</span><span>Saplings</span><span>Old oaks</span><span>Hedges</span></div>
+
+<section class="end">
+  <h3>What you saw</h3>
+  <p class="lede"><code>data-el-reveal</code> runs once as an element enters. Text kinds split safely: the sentence stays readable by screen readers. <code>data-el-count</code> rolls to its own text, <code>data-el-curve</code> puts text on a path (presets wave, loop, arc, circle, line), <code>data-el-marquee</code> speeds up with the scroll.</p>
+  <p><a href="intro-gather.html?el-intro">Next: intros</a></p>
+</section>
+</main>
+</body>
+</html>

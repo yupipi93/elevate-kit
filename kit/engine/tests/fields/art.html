@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>fields: art</title>
+<link rel="stylesheet" href="../../elevate.css">
+<link rel="stylesheet" href="test.css">
+<script src="../../elevate.js"></script>
+<script src="../../elevate-fields.js" defer></script>
+<script src="harness.js" defer></script>
+</head>
+<body data-test="art">
+<section class="grid-art">
+  <div data-el-art="tree" data-el-seed="2" data-el-grow="view" data-el-width="400" data-el-height="400"></div>
+  <div data-el-art="branch" data-el-seed="5" data-el-width="400" data-el-height="400"></div>
+  <div data-el-art="blob" data-el-seed="8" data-el-width="400" data-el-height="400"></div>
+  <div data-js-art="leaf"></div>
+  <div data-js-art="waves"></div>
+  <div data-js-art="tree" data-js-grow="0.5"></div>
+</section>
+<section class="grid-art">
+  <div class="grain-box" data-el-grain="0.09"></div>
+  <canvas id="art-canvas"></canvas>
+</section>
+</body>
+</html>

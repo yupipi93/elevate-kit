@@ -1,0 +1,4 @@
+@font-face { font-family: Gone; src: url("fonts/gone.woff2") format("woff2"); }
+body { background: url(//cdn.example.com/bg.png); }
+.slide { animation: slide 1s; }
+@keyframes slide { from { left: 0; } to { left: 100px; } }

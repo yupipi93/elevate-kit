@@ -1,0 +1,7 @@
+.over { position: absolute; top: 2.3rem; left: 2rem; margin: 0; }
+.small { font-size: 12px; }
+.faint { opacity: .3; }
+.card { flex: 0 0 22vw; }
+.edge { white-space: nowrap; }
+.row { overflow: visible; }
+main { overflow: clip; }

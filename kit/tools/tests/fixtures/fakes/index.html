@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fakes: liveness that is not what it seems</title>
+<link rel="stylesheet" href="fakes.css">
+<script src="fakes.js" defer></script>
+</head>
+<body>
+<canvas class="field" aria-hidden="true"></canvas>
+<div class="follower" aria-hidden="true"></div>
+<header class="nav"><button type="button" data-el-mode-toggle>Light or dark</button></header>
+<main>
+  <section class="hero">
+    <h1>Four fakes on one page</h1>
+    <p>A block that loops forever is not an opening. A circle that follows the pointer over a canvas drawn once is not a field that answers. A sticky stage whose text never changes is not a scene. A carousel on a timer is not a change of axis.</p>
+    <div class="loop"></div>
+  </section>
+  <section class="pin">
+    <div class="stage"><p class="still">This stage holds while the page scrolls, and nothing in it ever changes.</p></div>
+  </section>
+  <section class="carousel">
+    <div class="track">
+      <article class="slide s0"><h2>One</h2></article>
+      <article class="slide s1"><h2>Two</h2></article>
+      <article class="slide s2"><h2>Three</h2></article>
+      <article class="slide s3"><h2>Four</h2></article>
+    </div>
+  </section>
+  <section class="end"><h2>The end</h2><p>Every fake above must fail its check.</p></section>
+</main>
+</body>
+</html>

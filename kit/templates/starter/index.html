@@ -1,0 +1,114 @@
+<!doctype html>
+<!--
+  Elevate starter: the smallest complete page wired to the engine.
+  It has an opening moment, three scenes (one horizontal), a flood into a new world, one living
+  background, a light/dark toggle and a footer. Replace every text; keep the wiring.
+
+  Inside the kit the paths point two folders up (../../engine/, ../../fonts/). To start a site,
+  copy the starter next to the engine and the fonts, then drop the "../../" (from the kit folder):
+
+    mkdir -p my-site/engine my-site/fonts
+    cp templates/starter/index.html templates/starter/site.css templates/starter/site.js my-site/
+    cp engine/elevate.css engine/elevate.js engine/elevate-fields.js my-site/engine/
+    cp -R fonts/fonts.css fonts/pairings.css fonts/files fonts/licenses my-site/fonts/
+    perl -pi -e 's#\.\./\.\./(engine|fonts)/#$1/#g' my-site/index.html
+
+  Then: python3 tools/check.py all my-site
+  (Inside the kit, check the starter in place through file://, so the ../../ paths resolve:
+   python3 tools/check.py all file://$PWD/templates/starter/index.html)
+  Pick the voice with data-el-type on <html> (fonts/FONTS.md lists the pairings); delete the
+  @font-face blocks and files of the families you do not use.
+-->
+<html lang="en" data-el-type="naturalist">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Starter: replace with the site name and what it offers</title>
+<meta name="description" content="Replace with one sentence that says what the site is and for whom.">
+<link rel="stylesheet" href="../../fonts/fonts.css">
+<link rel="stylesheet" href="../../fonts/pairings.css">
+<link rel="stylesheet" href="../../engine/elevate.css">
+<link rel="stylesheet" href="site.css">
+<script src="../../engine/elevate.js"></script>
+<script src="../../engine/elevate-fields.js" defer></script>
+<script src="site.js" defer></script>
+</head>
+<body>
+<header class="nav">
+  <a class="brand" href="#top">Name</a>
+  <nav class="links" aria-label="Sections">
+    <a href="#story">Story</a>
+    <a href="#walk">Walk</a>
+    <a href="#world">World</a>
+  </nav>
+  <!-- data-el-mode-toggle is the engine's hook; data-el-theme-toggle is the one check.py lint looks for. -->
+  <button type="button" class="mode" data-el-mode-toggle data-el-theme-toggle></button>
+</header>
+
+<main id="top">
+<!-- 1. Opening moment. The headline assembles; behind it, points join into threads that gather
+     at the pointer. Replace the field with one from the subject: flock with a skin (leaf, fish,
+     bird, petal...), drift, glyphs or stream (engine/API.md section 10). Keep its idle motion slow,
+     so the pointer is what makes it move. -->
+<section class="hero" data-el-intro="assemble" data-el-field="threads" data-el-speed="4" data-el-pull="0.4" data-el-burst="false">
+  <p class="kicker">Replace with who this is for</p>
+  <h1>Your one idea, <em>said in six words</em></h1>
+  <p class="lede">Replace this line with the promise of the site in one sentence: what the visitor gets, and why it matters to them.</p>
+  <div class="actions">
+    <a class="btn" href="#world" data-el-magnetic>The one action</a>
+    <a class="btn ghost" href="#story">See how it works</a>
+  </div>
+</section>
+
+<!-- 2. Pinned scene, pulled up under the hero (data-el-overlap), so the statement is already
+     arriving letter by letter while the hero scrolls away; then it wipes out while the next
+     scene slides in under it. No dead screen between two scenes. -->
+<section class="statement" id="story" data-el-scene data-el-length="3.2" data-el-overlap="0.6">
+  <div class="el-stage">
+    <p class="kicker" data-el-anim="0: opacity 0, y 20 | .16: opacity 1, y 0 | .8: opacity 1 | .95: opacity 0">The belief</p>
+    <h2 data-el-reveal="chars" data-el-range=".16 .5" data-el-wipe="left out .8 .98">Replace with the sentence that <em>carries the feeling</em></h2>
+  </div>
+</section>
+
+<!-- 3. Axis change. Vertical scroll walks a strip sideways; on phones it becomes a swipe strip.
+     Panels of different widths give rhythm. Put the real items here: products, steps, places. -->
+<section class="walk" id="walk" data-el-scene="horizontal" data-el-ratio="1.5" data-el-overlap="1">
+  <div class="el-track">
+    <div class="el-panel spacer" aria-hidden="true"></div>
+    <article class="el-panel lead"><p class="kicker">The walk</p><h2>Four things <em>worth a look</em></h2></article>
+    <article class="el-panel card w-m"><div class="art" data-art="3" aria-hidden="true"></div><div><h3>First item</h3><p class="small">Replace with a real name and one detail.</p></div></article>
+    <article class="el-panel card w-s tone"><div class="art" data-art="8" aria-hidden="true"></div><div><h3>Second item</h3><p class="small">Narrow panels set a fast beat.</p></div></article>
+    <article class="el-panel card w-l"><div class="art" data-art="14" aria-hidden="true"></div><div><h3>Third item</h3><p class="small">A wide panel slows the walk down.</p></div></article>
+    <article class="el-panel card w-s"><div class="art" data-art="21" aria-hidden="true"></div><div><h3>Fourth item</h3><p class="small">Use a photo or the subject's own art.</p></div></article>
+  </div>
+</section>
+
+<!-- 4. Steps, then the flood: the disc grows until it covers the screen and the whole page,
+     navigation included, takes the "deep" world defined in site.css. -->
+<section class="steps" id="how" data-el-scene data-el-length="4" data-el-steps="3">
+  <div class="el-stage">
+    <div class="step-text" data-el-stack>
+      <div data-el-step="1"><p class="kicker">Step one</p><h2>Replace with <em>the first</em></h2><p class="lede">What happens first, in one sentence.</p></div>
+      <div data-el-step="2"><p class="kicker">Step two</p><h2>Then <em>the second</em></h2><p class="lede">What the visitor does or gets next.</p></div>
+      <div data-el-step="3"><p class="kicker">Step three</p><h2>And <em>the result</em></h2><p class="lede">Where it ends, and why it is worth it.</p></div>
+    </div>
+    <div class="disc" data-el-flood="deep" data-el-range=".68 .78"><span>Into the new world</span></div>
+  </div>
+</section>
+
+<!-- 5. The new world: everything after this line wears the "deep" theme until the footer.
+     site.css pulls it up under the end of the steps scene, so its headline rises over the flood. -->
+<section class="world" id="world" data-el-theme="deep">
+  <h2 data-el-reveal="words">A different world <em>for the proof</em></h2>
+  <p class="figure"><span data-el-count>1,284</span><span class="small">Replace with one real number and what it counts</span></p>
+  <a class="btn" href="#top" data-el-magnetic>The one action, again</a>
+</section>
+</main>
+
+<footer class="foot" data-el-theme="base">
+  <h2 data-el-reveal="words">Back to <em>the paper</em></h2>
+  <p class="small">Replace with the name, an address or a contact, and the credits of any third-party image or font.</p>
+  <p class="small">Built with the Elevate kit.</p>
+</footer>
+</body>
+</html>

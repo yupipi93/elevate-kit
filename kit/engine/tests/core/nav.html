@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Elevate core test: focus, anchors, resize, early API</title>
+<link rel="stylesheet" href="../../elevate.css">
+<link rel="stylesheet" href="test.css">
+<script src="../../elevate.js"></script>
+<script src="nav.js" defer></script>
+</head>
+<body>
+<section class="hero" id="hero">
+  <h1>Focus, anchors and resizes</h1>
+  <p><a id="start" href="#steps">First link</a></p>
+</section>
+
+<section id="steps" data-el-scene data-el-length="3" data-el-steps="3">
+  <div class="el-stage center-stage">
+    <div data-el-stack>
+      <p data-el-step="1">Step one <a id="s1" href="#hero">link one</a></p>
+      <p data-el-step="2">Step two <a id="s2" href="#hero">link two</a></p>
+      <p data-el-step="3">Step three <a id="s3" href="#hero">link three</a></p>
+    </div>
+  </div>
+</section>
+
+<section id="lead" class="band"><h2>Before the strip</h2></section>
+
+<section id="strip" data-el-scene="horizontal" data-el-overlap="0.6">
+  <div class="el-track">
+    <article class="el-panel nav-panel" id="p1"><a href="#hero">Panel one</a></article>
+    <article class="el-panel nav-panel" id="p2"><a href="#hero">Panel two</a></article>
+    <article class="el-panel nav-panel" id="p3"><a href="#hero">Panel three</a></article>
+    <article class="el-panel nav-panel" id="p4"><a href="#hero">Panel four</a></article>
+    <article class="el-panel nav-panel" id="p5"><a href="#hero">Panel five</a></article>
+  </div>
+</section>
+
+<section id="after" class="band" data-el-theme="night">
+  <h2 data-el-reveal="chars" id="graph">Café 👨‍👩‍👧 naïve</h2>
+  <div id="gone"><section id="temp" data-el-scene data-el-length="2"><div class="el-stage"><p data-el-anim="0: x 0 | 1: x 100px">temporary</p></div></section></div>
+</section>
+</body>
+</html>

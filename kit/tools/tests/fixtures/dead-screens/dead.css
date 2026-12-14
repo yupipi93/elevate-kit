@@ -1,0 +1,6 @@
+body { margin: 0; font: 20px/1.5 Georgia, serif; background: #f4f1ea; color: #1d1c1a; }
+button { min-height: 44px; padding: 8px 16px; }
+.hero, .end { min-height: 100vh; padding: 2rem; }
+h1 { font-size: 4rem; margin: 2rem 0; }
+.hole { height: 300vh; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

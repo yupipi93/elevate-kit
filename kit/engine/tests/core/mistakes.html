@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Elevate core test: authoring mistakes (negative control)</title>
+<link rel="stylesheet" href="../../elevate.css">
+<link rel="stylesheet" href="test.css">
+<script src="../../elevate.js"></script>
+</head>
+<body>
+<section class="hero">
+  <h1>Every element below has a mistake the engine must name</h1>
+  <div id="m-prop" data-el-anim="0: wobble 3 | 1: y 20px">unknown property</div>
+  <p id="m-reveal" data-el-reveal="slide">unknown reveal kind</p>
+  <p id="m-ease" data-el-anim="0: y 10px | 1: y 0" data-el-ease="bouncy">unknown easing</p>
+  <p id="m-stop" data-el-anim="50: opacity 0 | 100: opacity 1">percent without the sign</p>
+</section>
+<div class="clip-parent">
+  <section id="m-overflow" data-el-scene data-el-length="2"><div class="el-stage"><h2>Pinned inside overflow hidden</h2></div></section>
+</div>
+<section id="m-kind" data-el-scene="diagonal" data-el-length="2"><div class="el-stage"><h2>Unknown scene type</h2></div></section>
+<section id="m-theme" class="band" data-el-theme="ghost"><h2>A theme with no definition</h2></section>
+<section id="m-len" data-el-scene data-el-length="300vh"><div class="el-stage"><p id="m-range" data-el-anim="0: opacity 0 | 1: opacity 1" data-el-range="0.2-0.6">hyphen range</p></div></section>
+<section id="m-outer" data-el-scene data-el-length="2"><div class="el-stage"><section id="m-nested" data-el-scene data-el-length="2"><p>nested</p></section></div></section>
+<section id="m-steps" data-el-scene data-el-length="2" data-el-steps="three"><div class="el-stage"><p data-el-step="one">word step</p></div></section>
+<section id="m-ratio" data-el-scene="horizontal" data-el-ratio="fast"><div class="el-track"><div class="el-panel">a</div><div class="el-panel">b</div></div></section>
+<section id="m-h" data-el-scene="horizontal" data-el-length="4"><div class="el-stage"><div class="row"><div>a</div><div>b</div><div>c</div></div></div></section>
+</body>
+</html>

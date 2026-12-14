@@ -1,0 +1,156 @@
+/* Elevate type pairings. Load after fonts.css, then pick one on the root element:
+     <html lang="en" data-el-type="studio">
+   Without the attribute the page gets "naturalist". The attribute also works on a wrapper element
+   to scope a pairing to one part of a page (not on a [data-el-field] host, where data-el-* are
+   field options). Every pairing sets the same variables, so a
+   stylesheet written against them changes voice with one attribute:
+
+     --el-font-display    headlines
+     --el-font-body       text, UI, buttons
+     --el-font-label      kickers, captions, small labels
+     --el-font-accent     the italic word in a headline (<h1>Trees that grow <em>with you</em></h1>)
+     --el-display-weight  --el-display-tracking  --el-display-stretch  --el-display-leading
+     --el-label-weight    --el-label-tracking    --el-label-case
+
+   Which pairing suits which sector: FONTS.md and playbook/01-direction.md. */
+
+:root,
+[data-el-type="naturalist"] {
+  /* Fraunces + Figtree: plants, gardens, nonprofits, food. Warm literary serif, calm text. */
+  --el-font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
+  --el-font-body: 'Figtree', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --el-font-label: 'Figtree', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --el-font-accent: 'Fraunces', Georgia, serif;
+  --el-display-weight: 400;
+  --el-display-tracking: -0.03em;
+  --el-display-stretch: 100%;
+  --el-display-leading: 0.95;
+  --el-label-weight: 600;
+  --el-label-tracking: 0.08em;
+  --el-label-case: uppercase;
+}
+
+[data-el-type="literary"] {
+  /* Newsreader + Hanken Grotesk: nature guides, food, culture, finance. A reading serif. */
+  --el-font-display: 'Newsreader', Georgia, 'Times New Roman', serif;
+  --el-font-body: 'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --el-font-label: 'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --el-font-accent: 'Newsreader', Georgia, serif;
+  --el-display-weight: 400;
+  --el-display-tracking: -0.025em;
+  --el-display-stretch: 100%;
+  --el-display-leading: 0.98;
+  --el-label-weight: 600;
+  --el-label-tracking: 0.1em;
+  --el-label-case: uppercase;
+}
+
+[data-el-type="hospitable"] {
+  /* Newsreader + Figtree: hotels, travel, health and wellbeing. Generous and soft. */
+  --el-font-display: 'Newsreader', Georgia, 'Times New Roman', serif;
+  --el-font-body: 'Figtree', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --el-font-label: 'Figtree', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --el-font-accent: 'Newsreader', Georgia, serif;
+  --el-display-weight: 350;
+  --el-display-tracking: -0.025em;
+  --el-display-stretch: 100%;
+  --el-display-leading: 1;
+  --el-label-weight: 500;
+  --el-label-tracking: 0.06em;
+  --el-label-case: none;
+}
+
+[data-el-type="gallery"] {
+  /* Instrument Serif + Hanken Grotesk: fashion, objects, architecture, finance, portfolios.
+     Instrument Serif has one weight: use it large and light, never for text. */
+  --el-font-display: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+  --el-font-body: 'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --el-font-label: 'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --el-font-accent: 'Instrument Serif', Georgia, serif;
+  --el-display-weight: 400;
+  --el-display-tracking: -0.02em;
+  --el-display-stretch: 100%;
+  --el-display-leading: 0.92;
+  --el-label-weight: 500;
+  --el-label-tracking: 0.14em;
+  --el-label-case: uppercase;
+}
+
+[data-el-type="studio"] {
+  /* Bricolage Grotesque + Figtree, Instrument Serif italic for one word: studios, education,
+     trades, culture. Loud, heavy and tight; its optical size sharpens it at poster sizes. */
+  --el-font-display: 'Bricolage Grotesque', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --el-font-body: 'Figtree', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --el-font-label: 'Figtree', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --el-font-accent: 'Instrument Serif', Georgia, serif;
+  --el-display-weight: 700;
+  --el-display-tracking: -0.04em;
+  --el-display-stretch: 100%;
+  --el-display-leading: 0.92;
+  --el-label-weight: 600;
+  --el-label-tracking: 0.06em;
+  --el-label-case: uppercase;
+}
+
+[data-el-type="product"] {
+  /* Space Grotesk + Figtree, Instrument Serif italic for the humane word: devices and apps. */
+  --el-font-display: 'Space Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --el-font-body: 'Figtree', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --el-font-label: 'Figtree', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --el-font-accent: 'Instrument Serif', Georgia, serif;
+  --el-display-weight: 500;
+  --el-display-tracking: -0.035em;
+  --el-display-stretch: 100%;
+  --el-display-leading: 0.95;
+  --el-label-weight: 600;
+  --el-label-tracking: 0.08em;
+  --el-label-case: uppercase;
+}
+
+[data-el-type="developer"] {
+  /* Space Grotesk + Hanken Grotesk, JetBrains Mono for small labels and code only:
+     developer tools. Headlines and body are never mono. */
+  --el-font-display: 'Space Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --el-font-body: 'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --el-font-label: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
+  --el-font-accent: 'Hanken Grotesk', system-ui, sans-serif; /* Space Grotesk has no italic */
+  --el-display-weight: 600;
+  --el-display-tracking: -0.04em;
+  --el-display-stretch: 100%;
+  --el-display-leading: 0.95;
+  --el-label-weight: 500;
+  --el-label-tracking: 0.02em;
+  --el-label-case: none;
+}
+
+[data-el-type="warm"] {
+  /* Nunito + Nunito, Fraunces italic for one word: communities, children, families, care.
+     Rounded and friendly; keep the display heavy so it never looks like a toy. */
+  --el-font-display: 'Nunito', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --el-font-body: 'Nunito', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --el-font-label: 'Nunito', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --el-font-accent: 'Fraunces', Georgia, serif;
+  --el-display-weight: 800;
+  --el-display-tracking: -0.03em;
+  --el-display-stretch: 100%;
+  --el-display-leading: 0.95;
+  --el-label-weight: 700;
+  --el-label-tracking: 0.04em;
+  --el-label-case: none;
+}
+
+[data-el-type="poster"] {
+  /* Big Shoulders Display + Hanken Grotesk, Instrument Serif italic for dates: festivals,
+     concerts, sport, big numbers. Condensed, so a short headline can be enormous. */
+  --el-font-display: 'Big Shoulders Display', 'Arial Narrow', system-ui, sans-serif;
+  --el-font-body: 'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --el-font-label: 'Big Shoulders Display', 'Arial Narrow', system-ui, sans-serif;
+  --el-font-accent: 'Instrument Serif', Georgia, serif;
+  --el-display-weight: 800;
+  --el-display-tracking: -0.01em;
+  --el-display-stretch: 100%;
+  --el-display-leading: 0.88;
+  --el-label-weight: 700;
+  --el-label-tracking: 0.12em;
+  --el-label-case: uppercase;
+}

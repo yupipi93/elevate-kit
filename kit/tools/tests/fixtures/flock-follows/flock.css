@@ -1,0 +1,6 @@
+html { background: #f2ede3; color: #1f241f; }
+body { margin: 0; font: 18px/1.5 Georgia, "Times New Roman", serif; }
+.nav { position: fixed; top: 0; right: 0; padding: 12px 20px; z-index: 2; }
+.nav button { min-width: 44px; min-height: 44px; }
+.hero { min-height: 100vh; display: grid; align-content: center; padding: 0 8vw; }
+h1 { font-size: 56px; margin: 0 0 16px; max-width: 14ch; }

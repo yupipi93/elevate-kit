@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Elevate demo: field glyphs</title>
+<link rel="stylesheet" href="../elevate.css">
+<link rel="stylesheet" href="demo.css">
+<script src="../elevate.js"></script>
+<script src="../elevate-fields.js" defer></script>
+<script src="demo.js" defer></script>
+</head>
+<body>
+<header class="nav"><a href="index.html">Elevate demos</a><span class="here">Field: Glyphs</span><button data-el-mode-toggle></button></header>
+<main>
+<section class="hero field-hero" id="field" data-el-field="glyphs">
+  <div class="field-copy">
+    <p class="kicker">Field: glyphs</p>
+    <h1>Iron filings <em>combed</em> by the pointer</h1>
+    <p class="lede">A grid of marks on damped springs. They align with your direction of travel in a lane ahead of the pointer, flash the accent on the rising edge and relax. A still pointer does nothing.</p>
+  </div>
+  <div class="field-controls">
+    <div class="row" role="group" aria-label="Glyph"><span class="small">Glyph</span><button class="chip" type="button" aria-pressed="true" data-demo-set="glyph: line" data-demo-target="#field">line</button><button class="chip" type="button" aria-pressed="false" data-demo-set="glyph: dot" data-demo-target="#field">dot</button><button class="chip" type="button" aria-pressed="false" data-demo-set="glyph: arrow" data-demo-target="#field">arrow</button><button class="chip" type="button" aria-pressed="false" data-demo-set="glyph: leaf" data-demo-target="#field">leaf</button><button class="chip" type="button" aria-pressed="false" data-demo-set="glyph: seed" data-demo-target="#field">seed</button><button class="chip" type="button" aria-pressed="false" data-demo-set="glyph: char; chars: +" data-demo-target="#field">char</button></div>
+    <div class="row" role="group" aria-label="Rest angle"><span class="small">Rest angle</span><button class="chip" type="button" aria-pressed="true" data-demo-set="restAngle: 90" data-demo-target="#field">vertical</button><button class="chip" type="button" aria-pressed="false" data-demo-set="restAngle: 45" data-demo-target="#field">diagonal</button><button class="chip" type="button" aria-pressed="false" data-demo-set="restAngle: 0" data-demo-target="#field">grass</button></div>
+  </div>
+</section>
+<section class="end">
+  <h3>How</h3>
+  <p class="lede"><code>&lt;section data-el-field="glyphs" data-el-glyph="arrow" data-el-rest-angle="0"&gt;</code>. Options: pitchX, pitchY, len, width, color, hitColor, laneWidth, k, zeta. Reduced motion shows a static frame with a frozen swoosh.</p>
+  <p><a href="field-stream.html">Next</a></p>
+</section>
+</main>
+</body>
+</html>

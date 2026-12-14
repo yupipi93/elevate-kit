@@ -1,0 +1,7 @@
+body { margin: 0; padding: 40px; font: 18px/1.5 sans-serif; min-height: 200vh; }
+.bg { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: -1; }
+button { min-height: 44px; }
+.spinner { width: 160px; height: 160px; background: #c0582b; animation: spin 2s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+/* The trap: a reduced-motion rule that does not stop the motion. */
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

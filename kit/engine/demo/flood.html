@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Elevate demo: the flood</title>
+<link rel="stylesheet" href="../elevate.css">
+<link rel="stylesheet" href="demo.css">
+<script src="../elevate.js"></script>
+<script src="demo.js" defer></script>
+</head>
+<body>
+<header class="nav"><a href="index.html">Elevate demos</a><span class="here">Flood</span><button data-el-mode-toggle></button></header>
+<main>
+<section class="hero">
+  <p class="kicker">World change</p>
+  <h1 data-el-reveal="words">The screen <em>becomes</em> the page</h1>
+  <p class="lede" data-el-reveal>An element grows until it fills the viewport while its colour turns into the next theme. On the frame it covers the screen, the page switches theme underneath.</p>
+</section>
+
+<section data-el-scene data-el-length="4">
+  <div class="el-stage stage-center">
+    <div class="card flood-card" data-el-flood="amber" data-el-range=".15 .7">
+      <span class="flood-label">When the lights go off</span>
+    </div>
+  </div>
+</section>
+
+<section class="band center" data-el-theme="amber">
+  <h2 data-el-reveal="words">Enjoy the <em>amber glow</em></h2>
+  <p class="lede" data-el-reveal>This section is <code>data-el-theme="amber"</code>; it was already the page colour when the card filled the screen.</p>
+</section>
+
+<section class="end" data-el-theme="base">
+  <h3>What you saw</h3>
+  <p class="lede"><code>data-el-flood="amber"</code> on an element inside a scene, plus a theme definition <code>[data-el-theme-def="amber"]</code> in CSS. The engine writes <code>--el-flood</code> (0..1), so the label fades with <code>opacity: calc(1 - var(--el-flood))</code>. The last section returns to the base colours.</p>
+  <p><a href="theme.html">Next: theme morph</a></p>
+</section>
+</main>
+</body>
+</html>

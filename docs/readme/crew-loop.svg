@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 500" width="1240" height="500" role="img" aria-labelledby="t d">
+<title id="t">The Elevate crew loop</title><desc id="d">Intake writes the brief; three creative directors write concepts A, B and C blind to each other; a synthesis picks one storyboard; a developer builds until the check tool passes; a fresh reviewer and a fresh creativity auditor judge the film; under 8 of 10 a rework developer fixes and new judges run again, at most three rounds; then the report.</desc>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#17160F"/></marker></defs>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#B5381F"/></marker></defs>
+<defs><marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#0E5A45"/></marker></defs>
+<rect width="1240" height="500" rx="28" fill="#F2EEE5"/>
+<text x="48" y="66" font-family="Georgia, 'Times New Roman', serif" font-size="34" fill="#17160F">One line in. A crew of roles. <tspan font-style="italic" fill="#0E5A45">Judged until it performs.</tspan></text>
+<rect x="40" y="190" width="176" height="84" rx="16" fill="#FBF9F4" stroke="#D9D4C8" stroke-width="1.5"/>
+<text x="128.0" y="228.0" text-anchor="middle" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#17160F">0 Intake</text>
+<text x="128.0" y="250.0" text-anchor="middle" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13.5" fill="#57534A">BRIEF.md, no questions</text>
+<path d="M216 232.0L250 232.0" stroke="#17160F" stroke-width="2" fill="none" marker-end="url(#ar)"/>
+<rect x="254" y="144" width="150" height="48" rx="12" fill="#FBF9F4" stroke="#D9D4C8" stroke-width="1.5"/>
+<text x="329" y="174" text-anchor="middle" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#17160F">Concept A</text>
+<rect x="254" y="204" width="150" height="48" rx="12" fill="#FBF9F4" stroke="#D9D4C8" stroke-width="1.5"/>
+<text x="329" y="234" text-anchor="middle" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#17160F">Concept B</text>
+<rect x="254" y="264" width="150" height="48" rx="12" fill="#FBF9F4" stroke="#D9D4C8" stroke-width="1.5"/>
+<text x="329" y="294" text-anchor="middle" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#17160F">Concept C</text>
+<text x="329" y="340" text-anchor="middle" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13.5" fill="#57534A">1 three directors, blind</text>
+<path d="M404 232.0L438 232.0" stroke="#17160F" stroke-width="2" fill="none" marker-end="url(#ar)"/>
+<rect x="442" y="190" width="170" height="84" rx="16" fill="#FBF9F4" stroke="#D9D4C8" stroke-width="1.5"/>
+<text x="527.0" y="228.0" text-anchor="middle" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#17160F">2 Storyboard</text>
+<text x="527.0" y="250.0" text-anchor="middle" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13.5" fill="#57534A">one concept, scenes</text>
+<path d="M612 232.0L646 232.0" stroke="#17160F" stroke-width="2" fill="none" marker-end="url(#ar)"/>
+<rect x="650" y="190" width="180" height="84" rx="16" fill="#0E5A45" stroke="#0E5A45" stroke-width="1.5"/>
+<text x="740.0" y="228.0" text-anchor="middle" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#F2EEE5">3 Build</text>
+<text x="740.0" y="250.0" text-anchor="middle" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13.5" fill="#CFE3D9">engine + check.py all</text>
+<path d="M830 232.0L860 232.0" stroke="#17160F" stroke-width="2" fill="none" marker-end="url(#ar)"/>
+<rect x="864" y="156" width="196" height="64" rx="16" fill="#FBF9F4" stroke="#D9D4C8" stroke-width="1.5"/>
+<text x="962.0" y="184.0" text-anchor="middle" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#17160F">4 Review</text>
+<text x="962.0" y="206.0" text-anchor="middle" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13.5" fill="#57534A">fresh, technical</text>
+<rect x="864" y="244" width="196" height="64" rx="16" fill="#FBF9F4" stroke="#D9D4C8" stroke-width="1.5"/>
+<text x="962.0" y="272.0" text-anchor="middle" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#17160F">5 Creativity audit</text>
+<text x="962.0" y="294.0" text-anchor="middle" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13.5" fill="#57534A">fresh, scores film frames</text>
+<path d="M1150 176.0L1210 232.0L1150 288.0L1090 232.0z" fill="#FBF9F4" stroke="#17160F" stroke-width="1.8"/>
+<text x="1150" y="228.0" text-anchor="middle" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="800" fill="#17160F">8 of 10?</text>
+<text x="1150" y="248.0" text-anchor="middle" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#57534A">no high finding</text>
+<path d="M1060 188L1104 220.0" stroke="#17160F" stroke-width="2" fill="none" marker-end="url(#ar)"/>
+<path d="M1060 276L1104 244.0" stroke="#17160F" stroke-width="2" fill="none" marker-end="url(#ar)"/>
+<rect x="1080" y="88" width="140" height="44" rx="22" fill="#17160F"/>
+<text x="1150" y="116" text-anchor="middle" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="700" fill="#F2EEE5">7 Report</text>
+<path d="M1150 176.0L1150 136" stroke="#0E5A45" stroke-width="2" fill="none" marker-end="url(#arg)"/>
+<text x="1160" y="166.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#0E5A45">yes</text>
+<rect x="864" y="390" width="196" height="60" rx="16" fill="#FBF9F4" stroke="#B5381F" stroke-width="1.5"/>
+<text x="962.0" y="416.0" text-anchor="middle" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#17160F">6 Rework</text>
+<text x="962.0" y="438.0" text-anchor="middle" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13.5" fill="#57534A">reproduce, then fix</text>
+<path d="M1150 288.0L1150 420L1064 420" stroke="#B5381F" stroke-width="2" fill="none" marker-end="url(#arr)" stroke-dasharray="6 5"/>
+<text x="1160" y="316.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#B5381F">no</text>
+<path d="M864 420C 830 420 836 272.0 860 240.0" stroke="#B5381F" stroke-width="2" fill="none" marker-end="url(#arr)" stroke-dasharray="6 5"/>
+<text x="836" y="364.0" text-anchor="end" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#B5381F">new judges, at most 3 rounds</text>
+<text x="40" y="380" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#17160F">The maker never judges its own work.</text>
+<text x="40" y="404" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" fill="#57534A">A score with no film frame cited is void.</text>
+<text x="40" y="466" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#57534A">kit/crew/README.md  ·  kit/crew/*.md, one prompt template per role  ·  kit/tools/check.py</text>
+</svg>

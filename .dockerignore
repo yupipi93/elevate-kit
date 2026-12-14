@@ -1,0 +1,12 @@
+# Only RELEASE, build/, kit/, site/ and deploy/ are copied; keep the rest out of the context.
+.git
+dist
+tests
+research
+.audit
+**/.audit
+**/.film
+**/shots
+**/__pycache__
+**/*.pyc
+kit/engine/tests

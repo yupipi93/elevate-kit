@@ -1,0 +1,7 @@
+@font-face { font-family: "Odo Proportional"; src: url("odo-proportional.woff2") format("woff2"); font-display: block; }
+.r2-carrier { position: fixed; left: 0; top: 0; width: 20px; height: 20px; background: var(--el-accent); z-index: 5; }
+.r2-marker { position: absolute; width: 1px; height: 1px; }
+.r2-flood { width: 30vw; height: 30vh; margin: 30vh auto; background: var(--el-accent); }
+.r2-odo { font: 120px/1 "Odo Proportional", serif; }
+#hz2 .el-panel { width: 60vw; height: 60vh; flex: 0 0 auto; }
+html.el-reduced .r2-gone { display: none; }

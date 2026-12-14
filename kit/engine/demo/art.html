@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Elevate demo: art generators</title>
+<link rel="stylesheet" href="../elevate.css">
+<link rel="stylesheet" href="demo.css">
+<script src="../elevate.js"></script>
+<script src="../elevate-fields.js" defer></script>
+<script src="art.js" defer></script>
+</head>
+<body>
+<header class="nav"><a href="index.html">Elevate demos</a><span class="here">Art</span><button data-el-mode-toggle></button></header>
+<main>
+<section class="hero">
+  <p class="kicker">Imagery without a photographer</p>
+  <h1>Seeded art that <em>grows</em></h1>
+  <p class="lede">Every generator is seeded, so a page looks the same on every visit. Colours are token names, so a theme morph recolours the art.</p>
+</section>
+
+<!-- A tree that grows while it crosses the viewport. -->
+<section class="band art-row">
+  <div class="art-tile tall" data-el-art="tree" data-el-seed="4" data-el-grow="view" data-el-width="400" data-el-height="460" data-el-color="ink" data-el-leaf-color="accent"></div>
+  <div class="art-copy"><h2>A tree <em>by scroll</em></h2><p class="lede"><code>data-el-art="tree" data-el-grow="view"</code></p></div>
+</section>
+
+<!-- Inside a scene, growth follows the scene's --p. -->
+<section data-el-scene data-el-length="2.5">
+  <div class="el-stage stage-center">
+    <div class="art-tile wide" data-el-art="branch" data-el-seed="9" data-el-grow="scene" data-el-width="600" data-el-height="300" data-el-color="ink" data-el-leaf-color="accent"></div>
+    <p class="lede">A branch on <code>data-el-grow="scene"</code></p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="art-grid">
+    <figure><div class="art-tile" data-el-art="blob" data-el-seed="3" data-el-color="accent"></div><figcaption class="small">blob</figcaption></figure>
+    <figure><div class="art-tile" data-el-art="leaf" data-el-seed="5" data-el-color="accent"></div><figcaption class="small">leaf</figcaption></figure>
+    <figure><div class="art-tile" data-el-art="waves" data-el-seed="2" data-el-color="muted"></div><figcaption class="small">waves</figcaption></figure>
+    <figure><div class="art-tile paper" data-el-grain="0.09"></div><figcaption class="small">grain</figcaption></figure>
+    <figure><canvas class="art-tile" id="canvas-tree" width="600" height="600" aria-label="A tree drawn on a canvas" role="img"></canvas><figcaption class="small">canvas, art.draw</figcaption></figure>
+    <figure><div class="art-tile" id="js-tree"></div><figcaption class="small">JS, art.svg + art.grow</figcaption></figure>
+  </div>
+</section>
+
+<section class="end">
+  <h3>How</h3>
+  <p class="lede">Attribute forms: <code>data-el-art="tree|branch|leaf|blob|waves"</code>, <code>data-el-grow="view|scene|0.6"</code>, <code>data-el-grain="0.06"</code>. JS: <code>Elevate.art.tree({...})</code> returns a drawing; <code>art.svg</code> puts it in the page, <code>art.draw</code> paints it on a canvas (see art.js).</p>
+  <p><a href="kitchen-sink.html?el-intro">Next: the kitchen sink</a></p>
+</section>
+</main>
+</body>
+</html>

@@ -1,0 +1,746 @@
+/* Marea Studio. Order: tokens and worlds, type, chrome (nav, the ebb, the tide, the deep, the
+   chips), then one block per scene, then phone, then reduced motion and no-JS. Every colour is a
+   token, so the theme morph and dark mode reach it; the five case worlds are themes AND panel
+   classes, so a panel always wears its own colours and the page wears them while it is centred. */
+
+/* ------------------------------------------------------------------ tokens: Poster palette */
+:root {
+  --el-bg: #F4EFE6;
+  --el-ink: #141210;
+  --el-muted: #5A534B;
+  --el-accent: #FF3D2E;
+  --el-accent-ink: #141210;
+  --el-surface: #FFFBF3;
+  --el-line: rgb(20 18 16 / 0.14);
+  --sea-bg: #0B3355;
+  --foam: #F1F5EE;
+  --display: 'Bricolage Grotesque', 'Arial Narrow', system-ui, sans-serif;
+  --text: 'Fraunces', Georgia, 'Times New Roman', serif;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-back: cubic-bezier(0.34, 1.5, 0.64, 1);
+  --pad: clamp(1.25rem, 4vw, 2.5rem);
+  /* the tide's water takes a little of the world it passes */
+  --tide-c: color-mix(in oklab, var(--sea-bg) 80%, var(--el-bg));
+  --tide-c2: color-mix(in oklab, var(--sea-bg) 46%, var(--el-bg));
+}
+:root[data-el-mode="dark"] {
+  --el-bg: #121110;
+  --el-ink: #F4EFE6;
+  --el-muted: #ABA49B;
+  --el-accent: #FF5A4A;
+  --el-accent-ink: #121110;
+  --el-surface: #1D1B19;
+  --el-line: rgb(244 239 230 / 0.16);
+  --sea-bg: #0B3355;
+}
+
+/* The flood world: the studio's own sea. */
+[data-el-theme-def="sea"], .w-sea,
+html:not(.el-js) [data-el-theme="sea"] {
+  --el-bg: #0B3355; --el-ink: #F1F5EE; --el-muted: #B9CEDA; --el-accent: #FF6A55;
+  --el-accent-ink: #0B1B2A; --el-surface: #12406A; --el-line: rgb(241 245 238 / 0.24);
+}
+
+/* Five case worlds. Same values in light and dark: they are the clients' colours. */
+[data-el-theme-def="salitre"], .case-salitre {
+  --el-bg: #0E5552; --el-ink: #F3EFE4; --el-muted: #BFDAD4; --el-accent: #FFB547;
+  --el-accent-ink: #0E2A28; --el-surface: #136A66; --el-line: rgb(243 239 228 / 0.22);
+}
+[data-el-theme-def="hondo"], .case-hondo {
+  --el-bg: #FF6A1A; --el-ink: #140C06; --el-muted: #3D1C08; --el-accent: #140C06;
+  --el-accent-ink: #FF6A1A; --el-surface: #FF8440; --el-line: rgb(20 12 6 / 0.22);
+}
+[data-el-theme-def="tren"], .case-tren {
+  --el-bg: #3B1838; --el-ink: #F6E6D4; --el-muted: #D8BCCD; --el-accent: #D9A44A;
+  --el-accent-ink: #22101F; --el-surface: #5A2A55; --el-line: rgb(246 230 212 / 0.22);
+}
+[data-el-theme-def="ojo"], .case-ojo {
+  --el-bg: #B8291A; --el-ink: #FFF1DE; --el-muted: #FFE2D4; --el-accent: #F9D86B;
+  --el-accent-ink: #3A0C06; --el-surface: #CC3B2B; --el-line: rgb(255 241 222 / 0.22);
+}
+[data-el-theme-def="viento"], .case-viento {
+  --el-bg: #9BD0F0; --el-ink: #0E2233; --el-muted: #22435A; --el-accent: #FF5B36;
+  --el-accent-ink: #0E2233; --el-surface: #B9DEF6; --el-line: rgb(14 34 51 / 0.22);
+}
+html:not(.el-js) [data-el-theme] { background: var(--el-bg); color: var(--el-ink); }
+
+/* ------------------------------------------------------------------ base and type */
+* { box-sizing: border-box; }
+html { scroll-padding-top: 88px; }
+html, body { margin: 0; }
+body {
+  color: var(--el-ink);
+  font: 400 1.125rem/1.55 var(--text);
+  font-optical-sizing: auto;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+h1, h2, h3, p, ul, dl, dd { margin: 0; }
+h1, h2, h3, .drowned-h {
+  font-family: var(--display);
+  font-weight: 800;
+  font-stretch: 84%;
+  letter-spacing: -0.035em;
+  line-height: 0.9;
+  text-wrap: balance;
+}
+h1 { font-size: clamp(3rem, 7.6vw, 7.5rem); }
+h2 { font-size: clamp(2.25rem, 5vw, 4.75rem); }
+h3 { font-size: clamp(1.75rem, 2.6vw, 2.5rem); line-height: 0.95; }
+/* Marea's own headline mark: no italic swap. The words that matter stay in the display face and
+   ride a wave drawn under them in the world's accent, the tide's line again. */
+h1 em, h2 em, h3 em, .drowned-h em {
+  font-style: normal;
+  text-decoration: underline wavy var(--el-accent);
+  text-decoration-thickness: 0.07em;
+  text-underline-offset: 0.16em;
+  text-decoration-skip-ink: none;
+}
+a { color: inherit; text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
+.lede { font-size: clamp(1.1875rem, 1.5vw, 1.4375rem); line-height: 1.42; color: var(--el-muted); max-width: 34rem; text-wrap: pretty; }
+.small { font-size: 1rem; line-height: 1.5; color: var(--el-muted); text-wrap: pretty; }
+.kicker {
+  font: 700 1rem/1.2 var(--display);
+  font-stretch: 100%;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--el-muted);
+}
+.skip { position: absolute; left: -999px; top: 8px; z-index: 100; padding: 10px 16px; background: var(--el-ink); color: var(--el-bg); border-radius: 8px; }
+.skip:focus { left: 12px; }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 52px;
+  padding: 0 28px;
+  border-radius: 999px;
+  background: var(--el-ink);
+  color: var(--el-bg);
+  font: 700 1.0625rem/1 var(--display);
+  text-decoration: none;
+  transition: transform 0.2s var(--ease), background-color 0.3s var(--ease);
+}
+.btn.ghost { background: color-mix(in srgb, var(--el-bg) 70%, transparent); color: var(--el-ink); box-shadow: inset 0 0 0 1.5px var(--el-ink); }
+.btn:active { transform: scale(0.98); }
+:focus-visible { outline: 2px solid var(--el-accent); outline-offset: 3px; }
+@media (hover: hover) {
+  .btn.ghost:hover { background: var(--el-ink); color: var(--el-bg); }
+}
+
+/* ------------------------------------------------------------------ navigation */
+.nav {
+  position: fixed;
+  top: 14px;
+  left: 14px;
+  right: 14px;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 6px 6px 16px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--el-bg) 84%, transparent);
+  box-shadow: inset 0 0 0 1px var(--el-line);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  font: 600 1rem/1 var(--display);
+  white-space: nowrap;
+  max-width: 46rem;
+  margin-inline: auto;
+}
+.nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; text-decoration: none; }
+.brand { font: 800 1.25rem/1 var(--display); letter-spacing: -0.03em; gap: 8px; padding-left: 0 !important; margin-right: auto; }
+.brand-mark {
+  width: 22px; height: 14px; border-radius: 3px;
+  background: linear-gradient(to bottom, var(--el-accent) 0 58%, var(--sea-bg) 58% 100%);
+}
+.links { display: flex; }
+.nav-call { border-radius: 999px; background: var(--el-ink); color: var(--el-bg); font-variant-numeric: tabular-nums; margin-left: 4px; }
+.mode {
+  width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 50%;
+  background: var(--el-surface); color: var(--el-ink); cursor: pointer; margin-left: 4px;
+}
+
+/* ------------------------------------------------------------------ the ebb (opening) */
+/* The engine's curtain clock drives it; its two flat panels are not drawn. */
+html.el-intro-curtain::before, html.el-intro-curtain::after { content: none; display: none; }
+.ebb { display: none; }
+html.el-js.el-intro-pending .ebb, html.el-intro-curtain .ebb {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+}
+html.el-intro-pending .ebb { animation: marea-failsafe 0.01s linear 2.5s forwards; }
+@keyframes marea-failsafe { to { visibility: hidden; opacity: 0; } }
+.ebb-shallow, .ebb-deep {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 100%;
+  will-change: transform;
+}
+.ebb-shallow { background: #2C6E8E; transform: translate3d(0, calc(var(--ebb2, 0) * 95vh), 0); }
+.ebb-deep { background: var(--sea-bg); transform: translate3d(0, calc(var(--ebb, 0) * 95vh), 0); }
+.ebb-wave { position: absolute; left: 0; bottom: calc(100% - 1px); width: 100%; height: 7vh; display: block; overflow: visible; }
+.ebb-shallow .ebb-wave { fill: #2C6E8E; height: 9vh; }
+.ebb-fill { fill: var(--sea-bg); }
+.ebb-foam { fill: none; stroke: var(--foam); stroke-width: 3; vector-effect: non-scaling-stroke; }
+.ebb-word {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  transform: translate3d(0, calc(-50% - var(--ebb, 0) * 30vh), 0);
+  text-align: center;
+  font: 800 34vw/0.8 var(--display);
+  font-stretch: 78%;
+  letter-spacing: -0.05em;
+  color: var(--foam);
+}
+
+/* ------------------------------------------------------------------ the tide (carrier) */
+.tide {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 100vh;
+  z-index: 6;
+  pointer-events: none;
+  transform: translate3d(0, calc((1 - var(--tide, 0.05)) * 100vh), 0);
+  transition: opacity 0.45s var(--ease);
+}
+.tide-wave {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% - 1px);
+  width: 200%;
+  height: 3vh;
+  display: block;
+  overflow: visible;
+}
+.tide-back { fill: var(--tide-c2); height: 4.4vh; animation: marea-lap 15s linear infinite reverse; }
+.tide-front { animation: marea-lap 9s linear infinite; }
+.tf-fill { fill: var(--tide-c); }
+.tf-foam { fill: none; stroke: var(--foam); stroke-width: 2.5; stroke-dasharray: 26 10 4 10; vector-effect: non-scaling-stroke; opacity: 0.95; }
+.tide-body { position: absolute; inset: 0; background: var(--tide-c); }
+@keyframes marea-lap { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(-50%, 0, 0); } }
+html.tide-off .tide,
+html[data-el-theme-now="sea"] .tide,
+html[data-el-theme-now="base"].tide-gone .tide { opacity: 0; }
+html:not(.el-js) .tide { display: none; }
+
+/* ------------------------------------------------------------------ the deep and the chips */
+.deep { position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: 0; transition: opacity 0.6s var(--ease); }
+html[data-el-theme-now="sea"] .deep { opacity: 1; }
+/* The school lives above the content and keeps itself off the words (js/fields.js). */
+.chips { position: fixed; inset: 0; z-index: 7; pointer-events: none; }
+
+/* ------------------------------------------------------------------ 0. hero */
+.hero {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  padding: 110px var(--pad) 12vh;
+  text-align: center;
+  overflow: clip;
+}
+/* The hollow: the pieces of work thin out towards the headline (Cosmos: inner .5, outer .9). */
+.hero > .el-field-canvas {
+  -webkit-mask-image: radial-gradient(ellipse 50% 46% at 50% 50%, transparent 0 46%, #000 88%);
+  mask-image: radial-gradient(ellipse 50% 46% at 50% 50%, transparent 0 46%, #000 88%);
+}
+.hero-copy { position: relative; z-index: 1; display: grid; justify-items: center; gap: 22px; max-width: 64rem; }
+.hero h1 { max-width: 11.5em; }
+.hero .lede { max-width: 31rem; color: var(--el-ink); }
+.actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; padding-top: 6px; }
+.hero h1 .w { display: inline-block; }
+/* Order of arrival: the tide goes out, the pieces settle, then the headline builds by words. */
+html.el-js .hero h1 .w { opacity: 0; transform: translate3d(0, 0.4em, 0) rotate(3deg); }
+html.el-js .hero .kicker, html.el-js .hero .lede, html.el-js .hero .actions { opacity: 0; transform: translate3d(0, 18px, 0); }
+html.el-intro-done .hero h1 .w,
+html.el-intro-done .hero .kicker, html.el-intro-done .hero .lede, html.el-intro-done .hero .actions {
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.45s var(--ease), transform 0.8s var(--ease-back);
+}
+html.el-intro-done .hero .kicker { transition-delay: 0.05s; }
+.hero h1 .w:nth-child(2) { transition-delay: 0.07s; }
+.hero h1 .w:nth-child(3) { transition-delay: 0.14s; }
+.hero h1 .w:nth-child(4) { transition-delay: 0.21s; }
+.hero h1 .w:nth-child(5) { transition-delay: 0.28s; }
+.hero h1 .w:nth-child(6) { transition-delay: 0.35s; }
+.hero h1 .w:nth-child(7) { transition-delay: 0.42s; }
+html.el-intro-done .hero .lede { transition-delay: 0.5s; }
+html.el-intro-done .hero .actions { transition-delay: 0.62s; }
+
+/* ------------------------------------------------------------------ 1. the counter */
+.counter .el-stage { padding: 0 var(--pad); }
+.counter-copy {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  gap: 1.25rem 5vw;
+  align-items: end;
+  max-width: 92rem;
+  margin: 0 auto;
+  padding-top: max(96px, 11vh);
+}
+.counter .kicker { grid-column: 1 / -1; }
+.counter h2 { font-size: clamp(2.5rem, 4.7vw, 5rem); line-height: 0.92; }
+.note { display: grid; gap: 12px; padding-bottom: 0.4rem; max-width: 27rem; }
+.note p:first-child { font-size: 1.1875rem; line-height: 1.45; text-wrap: pretty; }
+.sign { font: italic 400 1.0625rem/1.2 var(--text); color: var(--el-muted); }
+.twelve { font: 600 1rem/1.4 var(--display); color: var(--el-ink); }
+.frieze {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 9vh;
+  width: 100%;
+  height: 42vh;
+  overflow: visible;
+}
+.fz-ground { stroke: var(--el-ink); stroke-width: 3; }
+.fz-ink { fill: var(--el-ink); }
+.fz-acc { fill: var(--el-accent); }
+.fz-surf { fill: var(--el-surface); }
+.fz-line { stroke: var(--el-ink); stroke-width: 3; }
+.fz-tile { stroke: var(--el-line); stroke-width: 2; fill: none; }
+.fz-stool { stroke: var(--el-ink); stroke-width: 6; stroke-linecap: round; fill: none; }
+.fz-grille { stroke: #FF6A1A; stroke-width: 3; }
+.fz-teal { fill: #0E5552; }
+.fz-chalk { fill: #F3EFE4; }
+.fz-chalk-line { stroke: #F6E6D4; stroke-width: 3; opacity: 0.6; }
+.fz-orange { fill: #FF6A1A; }
+.fz-plum { fill: #3B1838; }
+.fz-brass { fill: #D9A44A; }
+.who { fill: var(--el-ink); transition: fill 0.5s var(--ease), transform 0.6s var(--ease-back); transform-box: fill-box; }
+.frieze.is-four .four { fill: var(--el-accent); transform: translate3d(0, -14px, 0); }
+
+/* ------------------------------------------------------------------ 2. the reel */
+.reel { --el-gap: 0px; --el-track-pad: 0px; position: relative; }
+.reel.el-scene-on.el-h .el-track { height: 100%; align-items: stretch; }
+.spacer { --el-panel-w: 92vw; height: 1px; }
+.el-swipe .spacer, .el-stack .spacer { display: none; }
+.world {
+  position: relative;
+  height: 100%;
+  min-height: 100vh;
+  background: var(--el-bg);
+  color: var(--el-ink);
+}
+.edge {
+  position: absolute;
+  top: 0;
+  left: calc(-4vw + 1px);
+  width: 4vw;
+  height: 100%;
+  z-index: 3;
+  overflow: visible;
+}
+.edge-fill { fill: var(--el-bg); }
+.edge-foam { fill: none; stroke: var(--foam); stroke-width: 3; vector-effect: non-scaling-stroke; opacity: 0.85; }
+.world-copy { position: absolute; z-index: 4; display: grid; gap: 10px; align-content: start; }
+.world .kicker { color: var(--el-muted); }
+.world h3 { display: grid; gap: 8px; }
+.where { font: 700 1rem/1.2 var(--display); font-stretch: 100%; letter-spacing: 0.06em; text-transform: uppercase; color: var(--el-muted); }
+.world .body { font-size: 1.125rem; line-height: 1.48; max-width: 30rem; text-wrap: pretty; }
+.num {
+  font: 800 26vh/0.8 var(--display);
+  font-stretch: 76%;
+  letter-spacing: -0.045em;
+  font-variant-numeric: tabular-nums;
+  margin: 2vh 0 0 -0.04em;
+}
+.num-cap { font: 700 1.25rem/1.2 var(--display); font-stretch: 90%; }
+.reel-title { font-size: clamp(2rem, 3.4vw, 3.5rem); margin-bottom: 2vh; }
+
+/* Salitre: the tiles cover the world, one fish tile at the scale of the room. */
+.case-salitre { --el-panel-w: 130vw; }
+.case-salitre .world-copy { left: 6vw; top: 13vh; width: 30vw; }
+.case-salitre .num { color: var(--el-accent); }
+.tiles { position: absolute; left: 42vw; right: 0; top: 0; bottom: 0; overflow: clip; }
+.tiles-svg { position: absolute; inset: 0 -6vw 0 0; width: calc(100% + 6vw); height: 100%; transform: translate3d(calc(var(--pc, 0) * -3vw), 0, 0); }
+.edge-in { left: -1px; right: auto; }
+.edge-in .edge-fill { fill: var(--el-bg); }
+.fish-tile {
+  position: absolute;
+  z-index: 2;
+  left: 70vw;
+  top: 16vh;
+  width: 42vh;
+  height: 42vh;
+  filter: drop-shadow(0 30px 40px rgb(0 0 0 / 0.35));
+  transform: translate3d(calc(var(--pc, 0) * -9vw), 0, 0) rotate(-5deg);
+}
+
+/* Hondo: the sun sets behind the quarry; the number stands behind the sun. */
+.case-hondo { --el-panel-w: 112vw; }
+.hondo-num { position: absolute; z-index: 1; left: 6vw; top: 9vh; margin: 0; font-size: 28vh; }
+.hondo-sun { position: absolute; z-index: 2; left: 50vw; top: 6vh; width: 70vh; height: 70vh; transform: translate3d(0, calc(var(--pc, 0) * 12vh), 0); }
+.quarry { position: absolute; z-index: 3; left: 0; right: 0; bottom: 0; width: 100%; height: 56vh; }
+.hondo-cap { position: absolute; z-index: 1; left: 6vw; top: 36vh; color: var(--el-ink); }
+.hondo-copy { left: 4.5vw; top: 57vh; width: 46vw; color: #FFE1B8; background: var(--el-ink); padding: 1.6vh 1.5vw 1.6vh 1.5vw; border-radius: 4px; }
+.hondo-copy .where { color: #FFB547; }
+.f-dust { fill: #FFE1B8; }
+.f-acc2 { fill: #FFB547; }
+.s-acc2 { stroke: #FFB547; }
+
+/* Tren Lento: the train window is the screen; the land runs past at three speeds. */
+.case-tren { --el-panel-w: 140vw; }
+.tren-copy { left: 6vw; top: 14vh; width: 30vw; }
+.tren-window { position: absolute; z-index: 2; left: 40vw; top: 9vh; width: 96vw; height: 64vh; overflow: visible; filter: drop-shadow(0 30px 50px rgb(0 0 0 / 0.4)); }
+.t-far { transform: translate3d(calc(var(--pc, 0) * 60px), 0, 0); }
+.t-mid { transform: translate3d(calc(var(--pc, 0) * -180px), 0, 0); }
+.t-near { transform: translate3d(calc(var(--pc, 0) * -420px), 0, 0); }
+.t-wire { transform: translate3d(calc(var(--pc, 0) * -300px), 0, 0); }
+.ticket { position: absolute; z-index: 3; left: 96vw; top: 60vh; width: 22vw; height: auto; aspect-ratio: 300 / 120; transform: translate3d(calc(var(--pc, 0) * -26vw), 0, 0) rotate(-6deg); filter: drop-shadow(0 16px 24px rgb(0 0 0 / 0.35)); }
+.tren-num { position: absolute; z-index: 4; left: 6vw; top: 42vh; display: grid; gap: 6px; }
+.tren-num .num { font-size: 22vh; color: var(--el-accent); margin: 0; }
+.arrow { font: italic 400 0.3em/1 var(--text); letter-spacing: 0; color: var(--el-muted); vertical-align: middle; }
+.f-night { fill: #22101F; }
+.f-star { fill: #F6E6D4; }
+.f-brass { fill: #D9A44A; }
+.f-cream { fill: #F6E6D4; }
+.s-plum { stroke: #3B1838; }
+.f-hill1 { fill: #2D1229; }
+.f-hill2 { fill: #180716; }
+
+/* Ojo de Pez: three bottles as tall as the room, a line lettered across the wall. */
+.case-ojo { --el-panel-w: 104vw; }
+.ojo-copy { left: 6vw; top: 12vh; width: 32vw; }
+.ojo-copy .num { color: var(--el-accent); }
+.script {
+  position: absolute;
+  z-index: 1;
+  left: 28vw;
+  top: 22vh;
+  width: 70vw;
+  height: 26vh;
+  overflow: visible;
+  transform: rotate(-7deg) translate3d(calc(var(--pc, 0) * -6vw), 0, 0);
+}
+.t-script { font: italic 300 150px/1 var(--text); letter-spacing: -4px; fill: #E0503D; }
+.bottles { position: absolute; z-index: 2; left: 46vw; bottom: 0; width: 52vw; height: 92vh; }
+.bottle { transform-box: fill-box; transform-origin: 50% 100%; }
+.b1 { transform: rotate(calc(var(--pc, 0) * -2deg)); }
+.b3 { transform: rotate(calc(var(--pc, 0) * 2.5deg)); }
+.f-bottle { fill: #1E3B2C; }
+.f-bottle2 { fill: #3C2A12; }
+.f-tomato { fill: #B8291A; }
+.s-tomato { stroke: #B8291A; }
+
+/* Viento: kites cross on long strings; the force number stands in the sky. */
+.case-viento { --el-panel-w: 156vw; }
+.viento-copy { left: 6vw; top: 14vh; width: 30vw; }
+.viento-num { position: absolute; z-index: 1; left: 5vw; top: 41vh; margin: 0; font-size: 34vh; color: #FFFFFF; }
+.force { font: italic 400 0.28em/1 var(--text); letter-spacing: 0; color: var(--el-ink); vertical-align: top; }
+.kites { position: absolute; z-index: 2; left: 40vw; top: 0; width: 76vw; height: 100%; overflow: visible; }
+.kite { transform-box: fill-box; transform-origin: 50% 100%; animation: marea-kite 4.6s ease-in-out infinite alternate; }
+.k1 { --k: calc(var(--pc, 0) * -60px); }
+.k2 { animation-duration: 3.7s; animation-delay: -1.2s; --k: calc(var(--pc, 0) * -120px); }
+.k3 { animation-duration: 5.3s; animation-delay: -2.4s; --k: calc(var(--pc, 0) * -200px); }
+@keyframes marea-kite {
+  from { transform: translate3d(0, var(--k, 0px), 0) rotate(-4deg); }
+  to { transform: translate3d(14px, calc(var(--k, 0px) - 18px), 0) rotate(5deg); }
+}
+.dunes { position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; width: 100%; height: 34vh; }
+html.reel-gone .dunes, html.reel-gone .signpost { opacity: 0; }
+.dunes, .signpost { transition: opacity 0.5s var(--ease); }
+.signpost { position: absolute; z-index: 3; left: 102vw; bottom: 18vh; width: 20vw; height: auto; aspect-ratio: 300 / 520; }
+.f-sand { fill: #F2D28B; }
+.f-sand2 { fill: #E6BF6E; }
+
+/* SVG art classes: fills and strokes from the tokens of the panel they sit in. */
+.f-bg { fill: var(--el-bg); }
+.f-ink { fill: var(--el-ink); }
+.f-acc { fill: var(--el-accent); }
+.f-accink { fill: var(--el-accent-ink); }
+.f-surf { fill: var(--el-surface); }
+.s-ink { stroke: var(--el-ink); }
+.s-bg { stroke: var(--el-bg); }
+.s-acc { stroke: var(--el-accent); }
+.s-accink { stroke: var(--el-accent-ink); }
+.t-ticket { font: 800 26px/1 var(--display); font-stretch: 80%; fill: #22101F; }
+.t-tiny { font: 700 11px/1 var(--display); letter-spacing: 1px; fill: #3B1838; }
+.t-label { font: italic 400 44px/1 var(--text); fill: #1E3B2C; }
+.t-small2 { font: 600 17px/1 var(--display); fill: #1E3B2C; }
+.t-sign { font: 700 26px/1 var(--display); fill: var(--el-bg); }
+.t-sign2 { font: 700 26px/1 var(--display); fill: var(--el-accent-ink); }
+
+/* ------------------------------------------------------------------ 3. high water */
+.high .el-stage { padding: 0 var(--pad); }
+.high-copy, .drowned {
+  position: absolute;
+  left: var(--pad);
+  right: var(--pad);
+  top: max(104px, 13vh);
+  display: grid;
+  gap: 20px;
+  max-width: 72rem;
+  margin: 0 auto;
+}
+.high-copy { z-index: 1; }
+.high-copy h2, .drowned-h { font-size: clamp(2.5rem, 5.4vw, 6rem); max-width: 7.8em; }
+.high-copy .lede, .drowned .lede { max-width: 26rem; }
+.high-copy .lede { color: var(--el-ink); }
+.four-people { position: absolute; z-index: 2; right: 0; bottom: 20vh; width: 53vw; height: 62vh; overflow: visible; }
+.drowned { z-index: 4; color: var(--el-ink); pointer-events: none; clip-path: inset(100% 0 0 0); }
+.water {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 22vh;
+  background: var(--sea-bg);
+  z-index: 3;
+}
+/* Once flooded the page is the sea: let the deep (fixed, behind) show its light. */
+.water.is-flooded { background-color: transparent !important; }
+.crest {
+  position: absolute;
+  left: 0;
+  bottom: calc(22vh - 1px);
+  width: 200%;
+  height: 5vh;
+  z-index: 3;
+  pointer-events: none;
+  overflow: visible;
+}
+.crest-fill { fill: var(--sea-bg); }
+.crest-foam { fill: none; stroke: var(--foam); stroke-width: 3; vector-effect: non-scaling-stroke; }
+.high.is-done .crest, html[data-el-theme-now="sea"] .crest { opacity: 0; }
+.after {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  text-align: center;
+  gap: 22px;
+  padding: 30vh var(--pad) 8vh;
+  color: var(--el-ink);
+  pointer-events: none;
+}
+.after h2 { font-size: clamp(2.75rem, 7.4vw, 7.5rem); max-width: 10em; }
+
+/* ------------------------------------------------------------------ 4. hire */
+.hire .el-stage {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 1.5vh;
+  padding: max(88px, 10vh) var(--pad) 3vh;
+}
+.hire-kicker { text-align: center; color: var(--el-ink); }
+/* One offer per screen at full size: the three are stacked in the same place and take turns; at
+   the end --k (0 to 1, from each track) shrinks them side by side into the compare frame. */
+.offers { position: relative; width: 100%; max-width: 96rem; margin: 0 auto; min-height: 0; }
+.offer { position: absolute; inset: 0; display: grid; place-items: center; --k: 0; }
+.o1 { --cx: -33.5vw; --cy: 0px; --cs: 0.33; }
+.o2 { --cx: 0vw; --cy: 0px; --cs: 0.33; }
+.o3 { --cx: 33.5vw; --cy: 0px; --cs: 0.33; }
+.offer-in {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 4vw;
+  width: 100%;
+  transform: translate3d(calc(var(--k) * var(--cx)), calc(var(--k) * var(--cy)), 0) scale(calc(1 - var(--k) * (1 - var(--cs))));
+}
+.txt { display: grid; gap: 1.6vh; justify-items: start; }
+.bob { width: 100%; height: 58vh; display: grid; place-items: center; animation: marea-bob 5.5s ease-in-out infinite alternate; }
+.o2 .bob { animation-duration: 6.4s; animation-delay: -2s; }
+.o3 .bob { animation-duration: 4.8s; animation-delay: -3.4s; }
+@keyframes marea-bob {
+  from { transform: translate3d(0, -8px, 0) rotate(-2.5deg); }
+  to { transform: translate3d(0, 10px, 0) rotate(2deg); }
+}
+.obj { height: 54vh; width: auto; max-width: 100%; overflow: visible; filter: drop-shadow(0 24px 34px rgb(0 0 0 / 0.4)); }
+.when { font: 700 1.125rem/1.2 var(--display); letter-spacing: 0.06em; text-transform: uppercase; color: var(--el-muted); opacity: calc(1 - var(--k) * 2); }
+.offer h3 { font-size: clamp(2rem, 3.2vw, 3.25rem); max-width: 12em; }
+.price { font: 800 clamp(5rem, 12.5vw, 13rem)/0.86 var(--display); font-stretch: 76%; letter-spacing: -0.04em; color: var(--el-accent); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.price span { display: block; font: italic 400 0.16em/1 var(--text); letter-spacing: 0; color: var(--el-ink); margin: 0 0 0.3em; }
+.offer .body { font-size: 1.1875rem; line-height: 1.5; color: var(--el-muted); max-width: 28rem; opacity: calc(1 - var(--k) * 2); }
+.hire-note { text-align: center; font-size: 1rem; color: var(--el-muted); }
+.f-menu { fill: #FFF6E6; }
+.s-menu { stroke: #0E5552; }
+.f-teal { fill: #0E5552; }
+.f-chalk { fill: #F3EFE4; }
+.f-coral { fill: #FF3D2E; }
+.t-menu-h { font: 800 40px/1 var(--display); font-stretch: 80%; fill: #0E5552; }
+.t-menu { font: 400 17px/1 var(--text); fill: #0E5552; }
+.f-night2 { fill: #140C06; }
+.f-orange { fill: #FF6A1A; }
+.t-poster { font: 800 76px/1 var(--display); font-stretch: 75%; letter-spacing: -2px; fill: #FF6A1A; }
+.t-poster-s { font: 700 17px/1 var(--display); letter-spacing: 1.5px; fill: #FFE1B8; }
+.t-poster-xs { font: 700 12px/1 var(--display); letter-spacing: 1.5px; fill: #FF6A1A; }
+.f-post { fill: #1A1714; }
+.f-sky { fill: #3B1838; }
+.f-hillb { fill: #22101F; }
+.t-bill { font: italic 400 46px/1 var(--text); fill: #F6E6D4; }
+.t-bill-s { font: 700 14px/1 var(--display); letter-spacing: 1.5px; fill: #D9A44A; }
+
+/* ------------------------------------------------------------------ 5. call */
+.call { position: relative; padding: 2vh 0 4vh; overflow: clip; }
+.names {
+  --el-curve-aspect: 7;
+  --el-ribbon: var(--el-accent);
+  --el-ribbon-ink: var(--el-accent-ink);
+  font: 700 clamp(1.0625rem, 1.5vw, 1.375rem)/1 var(--display);
+  letter-spacing: 0.01em;
+  margin: 0 -2vw;
+}
+.call-copy { display: grid; justify-items: center; text-align: center; gap: 24px; padding: 6vh var(--pad) 10vh; max-width: 92rem; margin: 0 auto; }
+.call-copy h2 { font-size: clamp(2.75rem, 7.4vw, 7.5rem); max-width: 9em; }
+.call-copy .lede { color: var(--el-ink); }
+.btn.big { min-height: 76px; padding: 0 40px; font-size: clamp(1.5rem, 2.6vw, 2.25rem); background: var(--el-accent); color: var(--el-accent-ink); font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+.facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 4vw; width: 100%; max-width: 72rem; padding-top: 4vh; text-align: left; }
+.facts div { padding-top: 14px; border-top: 1px solid var(--el-line); }
+.facts dt { font: 700 1rem/1.2 var(--display); letter-spacing: 0.06em; text-transform: uppercase; color: var(--el-muted); margin-bottom: 6px; }
+.facts dd { font-size: 1.125rem; }
+.facts dd a { display: inline-block; padding: 8px 0; text-decoration: none; background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size 0.3s var(--ease); }
+@media (hover: hover) { .facts dd a:hover { background-size: 100% 1px; } }
+
+/* ------------------------------------------------------------------ 6. the beach */
+.beach {
+  --el-bg: #F4EFE6; --el-ink: #141210; --el-muted: #5A534B; --el-surface: #FFFBF3;
+  position: relative;
+  min-height: 92vh;
+  background: var(--el-bg);
+  color: var(--el-ink);
+  margin-top: 6vh;
+}
+:root[data-el-mode="dark"] .beach { --el-bg: #121110; --el-ink: #F4EFE6; --el-muted: #ABA49B; --el-surface: #1D1B19; }
+.beach-edge { position: absolute; left: 0; bottom: calc(100% - 1px); width: 100%; height: 8vh; overflow: visible; display: block; }
+.be-fill { fill: var(--el-bg); }
+.be-foam { fill: none; stroke: var(--foam); stroke-width: 4; vector-effect: non-scaling-stroke; }
+.beach-in { position: relative; z-index: 1; min-height: 92vh; display: grid; align-content: end; gap: 22px; padding: 18vh var(--pad) 5vh; max-width: 92rem; margin: 0 auto; }
+.beach-mark { position: absolute; left: 0; top: 40vh; width: 1px; height: 1px; }
+.beach > .el-field-canvas { -webkit-mask-image: linear-gradient(#000 0 64%, transparent 80%); mask-image: linear-gradient(#000 0 64%, transparent 80%); }
+.wordmark {
+  font: 800 clamp(6rem, 30vw, 30rem)/0.76 var(--display);
+  font-stretch: 75%;
+  letter-spacing: -0.05em;
+  color: var(--sea-bg);
+  margin-left: -0.04em;
+}
+:root[data-el-mode="dark"] .wordmark { color: #2C6E8E; }
+
+/* ------------------------------------------------------------------ phone */
+@media (max-width: 767px) {
+  .links, .nav-call { display: none; }
+  .nav { left: 10px; right: 10px; top: 10px; }
+  .ebb-word { font-size: 40vw; }
+  .hero { place-items: center start; text-align: left; padding: 92px var(--pad) 12vh; }
+  .hero > .el-field-canvas {
+    -webkit-mask-image: linear-gradient(#000 0 22%, transparent 30% 74%, #000 82%);
+    mask-image: linear-gradient(#000 0 22%, transparent 30% 74%, #000 82%);
+  }
+  .hero-copy { justify-items: start; gap: 16px; }
+  .hero h1 { font-size: clamp(2.6rem, 13.4vw, 4rem); line-height: 0.92; }
+  .actions { justify-content: flex-start; }
+  .btn { min-height: 48px; padding: 0 20px; }
+
+  .counter-copy { grid-template-columns: 1fr; gap: 14px; padding-top: 84px; }
+  .counter h2 { font-size: clamp(2rem, 8.6vw, 2.75rem); }
+  .note { gap: 8px; }
+  .note p:first-child { font-size: 1.0625rem; }
+  .sign { display: none; }
+  .frieze { height: 34vh; bottom: 10vh; }
+
+  .spacer { --el-panel-w: 96vw; }
+  .edge { left: calc(-8vw + 1px); width: 8vw; }
+  .world-copy { gap: 8px; }
+  .num { font-size: 30vw; }
+  .reel-title { font-size: 2.25rem; margin-bottom: 0; }
+  .world .body { font-size: 1.0625rem; }
+  /* Phone: each world is 250vw; its words are held still on the screen (js/marea.js) while the
+     art runs past below them, so every text is whole for a long stretch of the walk. */
+  .world { --el-panel-w: 250vw; }
+  .case-salitre .world-copy { left: 6vw; top: 80px; width: 86vw; }
+  .tiles { left: 0; top: 60vh; }
+  .tiles .edge-in { display: none; }
+  .fish-tile { left: 130vw; top: 54vh; width: 30vw; height: 30vw; }
+  .hondo-num { left: 6vw; top: 80px; font-size: 30vw; }
+  .hondo-cap { top: calc(84px + 27vw); left: 6vw; }
+  .hondo-sun { left: 120vw; top: 46vh; width: 70vw; height: 70vw; }
+  .quarry { height: 34vh; }
+  .hondo-copy { left: 6vw; top: calc(130px + 27vw); width: 86vw; color: var(--el-ink); background: none; padding: 0; }
+  .hondo-copy .where { color: var(--el-muted); }
+  .tren-copy { left: 6vw; top: 80px; width: 86vw; }
+  .tren-window { left: 10vw; top: 52vh; width: 230vw; height: 26vh; }
+  .ticket { left: 170vw; top: 66vh; width: 46vw; }
+  .tren-num { left: 6vw; top: 37vh; }
+  .tren-num .num { font-size: 22vw; }
+  .ojo-copy { left: 6vw; top: 80px; width: 86vw; }
+  .script { left: 60vw; top: 58vh; height: 14vh; width: 120vw; }
+  .bottles { left: 110vw; width: 110vw; height: 46vh; }
+  .viento-copy { left: 6vw; top: 80px; width: 86vw; }
+  .viento-num { left: 6vw; top: 43vh; font-size: 28vw; }
+  .kites { left: 70vw; top: 34vh; width: 150vw; height: 62vh; }
+  .signpost { left: 200vw; width: 36vw; bottom: 20vh; }
+
+  .high-copy, .drowned { top: 84px; gap: 14px; }
+  .four-people { right: 0; width: 100vw; height: 30vh; }
+  .high-copy h2, .drowned-h { font-size: clamp(2.25rem, 10vw, 3.25rem); }
+  .after { padding-top: 22vh; }
+  .after h2 { font-size: clamp(2.5rem, 12vw, 3.75rem); }
+
+  .hire .el-stage { padding-top: 76px; gap: 8px; }
+  .o1, .o2, .o3 { --cx: 0vw; --cs: 0.42; }
+  .o1 { --cy: -2vh; }
+  .o2 { --cy: 22vh; }
+  .o3 { --cy: 46vh; }
+  .offer { place-items: start center; }
+  .offer-in { grid-template-columns: 1fr; gap: 1.6vh; transform-origin: 50% 0; }
+  .bob { height: 30vh; }
+  .obj { height: 28vh; }
+  .txt { gap: 6px; justify-items: center; text-align: center; }
+  .offer h3 { font-size: 1.625rem; opacity: calc(1 - var(--k) * 2); }
+  .when { font-size: 0.875rem; }
+  .price { font-size: 23vw; }
+  .price span { font-size: 0.2em; }
+  .offer .body { font-size: 1.0625rem; max-width: 22rem; }
+  .hire-note { font-size: 1rem; }
+
+  .facts { grid-template-columns: 1fr; }
+  .btn.big { width: 100%; justify-content: center; }
+  .beach { min-height: 70vh; }
+  .beach-in { min-height: 70vh; padding-top: 12vh; }
+}
+
+/* ------------------------------------------------------------------ reduced motion and no JS */
+/* Hidden, not display: none: the engine places the flood's theme stop by the water's position. */
+html.el-reduced .water, html.el-reduced .crest, html.el-reduced .drowned,
+html:not(.el-js) .water, html:not(.el-js) .crest, html:not(.el-js) .drowned { visibility: hidden; }
+html.el-reduced .high-copy, html:not(.el-js) .high-copy { position: relative; left: auto; right: auto; top: auto; padding: 16vh 0 10vh; }
+html.el-reduced .after, html:not(.el-js) .after {
+  position: relative;
+  inset: auto;
+  margin: 0 calc(-1 * var(--pad));
+  padding: 16vh var(--pad);
+  background: var(--el-bg);
+}
+html.el-reduced .tide { transform: translate3d(0, 95vh, 0); }
+html.el-reduced .tide-wave, html.el-reduced .kite, html.el-reduced .bob { animation: none; }
+html:not(.el-js) .hire .el-stage, html.el-reduced .hire .el-stage { padding-top: 14vh; }
+html:not(.el-js) .offer, html.el-reduced .offer { position: relative; inset: auto; padding: 6vh 0; --k: 0; }
+html:not(.el-js) .hire-note, html.el-reduced .hire-note { opacity: 1; }
+html:not(.el-js) .counter .el-stage, html.el-reduced .counter .el-stage { min-height: 100vh; position: relative; }
+html:not(.el-js) .frieze, html.el-reduced .frieze { position: relative; bottom: auto; margin-top: 6vh; }
+html:not(.el-js) .counter-copy { padding-bottom: 4vh; }
+.el-stack .world, html:not(.el-js) .world { min-height: 100vh; overflow: clip; }
+.el-stack .edge, html:not(.el-js) .edge { display: none; }
+html:not(.el-js) .reel .el-track { display: block; }
+@media (prefers-reduced-motion: reduce) {
+  .tide-wave, .kite, .bob { animation: none; }
+}

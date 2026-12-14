@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Elevate demo: scenes</title>
+<link rel="stylesheet" href="../elevate.css">
+<link rel="stylesheet" href="demo.css">
+<script src="../elevate.js"></script>
+<script src="demo.js" defer></script>
+</head>
+<body>
+<header class="nav"><a href="index.html">Elevate demos</a><span class="here">Scenes</span><button data-el-mode-toggle></button></header>
+<main>
+<section class="hero">
+  <p class="kicker">Scenes</p>
+  <h1 data-el-reveal="chars">A stage that <em>pins</em></h1>
+  <p class="lede" data-el-reveal>A <code>data-el-scene</code> section is tall; its stage sticks to the screen while you scroll through it, and the engine writes <code>--p</code> from 0 to 1.</p>
+</section>
+
+<!-- 1. Pure CSS: the title scales with var(--p); the card has keyframes; a waypoint flips the nav at 60 %. -->
+<section data-el-scene data-el-length="3">
+  <div class="el-stage stage-center scene-stack">
+    <h2 class="by-p">CSS reads <em>--p</em></h2>
+    <div class="card small" data-el-anim="0: y 30vh, rotate -8, opacity 0 | .45 out3: y 0, rotate 0, opacity 1 | 1: scale 1.12, y -4vh">data-el-anim</div>
+    <i data-el-at="0.6" data-el-at-class="nav-dark" data-el-at-target="html"></i>
+    <div class="bar"></div>
+  </div>
+</section>
+
+<!-- 2. Each element remaps the scene progress with data-el-range, so they arrive in turn. -->
+<section data-el-scene data-el-length="2.5">
+  <div class="el-stage stage-center scene-stack">
+    <h2 data-el-anim="0: opacity 0, blur 14 | 1: opacity 1, blur 0" data-el-range="0 .3">Three in a row</h2>
+    <div class="trio">
+      <div class="card small" data-el-anim="0: y 60vh | 1 out3: y 0" data-el-range=".1 .5">one</div>
+      <div class="card small sweet" data-el-anim="0: y 60vh | 1 out3: y 0" data-el-range=".25 .65">two</div>
+      <div class="card small" data-el-anim="0: y 60vh, rotate 6 | 1 out3: y 0, rotate 0" data-el-range=".4 .8">three</div>
+    </div>
+  </div>
+</section>
+
+<section class="end">
+  <h3>What you saw</h3>
+  <p class="lede"><code>data-el-length="3"</code> is three screens tall, so the pin lasts two. Keyframes are <code>position: property value</code> stops; <code>data-el-range=".1 .5"</code> plays them inside that part of the scene. Open the page with <code>?el-debug</code> to see the boundaries.</p>
+  <p><a href="steps.html">Next: steps</a></p>
+</section>
+</main>
+</body>
+</html>

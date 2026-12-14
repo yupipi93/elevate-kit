@@ -1,0 +1,9 @@
+html { background: #f4f1ea; color: #222; }
+body { margin: 0; font: 18px/1.5 Georgia, "Times New Roman", serif; }
+.nav { padding: 12px 20px; }
+.nav button { min-width: 44px; min-height: 44px; }
+h1 { margin: 0; padding: 24px 8vw; }
+section { height: 120vh; display: grid; place-items: center; font-size: 5vw; }
+.a { background: #b33; color: #fff; } .b { background: #fff; } .c { background: #124; color: #fff; }
+.d { background: #fd5; } .e { background: #284; color: #fff; }
+@media (prefers-reduced-motion: reduce) { * { animation: none; } }

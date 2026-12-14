@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Elevate core test: scenes</title>
+<link rel="stylesheet" href="../../elevate.css">
+<link rel="stylesheet" href="test.css">
+<script src="../../elevate.js"></script>
+</head>
+<body>
+<header class="nav"><span>Scenes</span><button data-el-mode-toggle></button></header>
+
+<section class="hero" id="hero">
+  <h1 data-el-reveal="chars">Scenes that pin, <em>then turn</em></h1>
+  <p class="lede" data-el-reveal data-el-delay="0.3">A pinned stage with keyframes, steps and a waypoint, a horizontal strip that overlaps, and a flood into amber.</p>
+</section>
+
+<section id="pin" data-el-scene data-el-length="3" data-el-steps="3">
+  <div class="el-stage">
+    <div id="box" class="box" data-el-anim="0: x 0px, opacity 0.2 | 1: x 400px, opacity 1" data-el-ease="linear"></div>
+    <h2 id="scrubtext" data-el-reveal="chars" data-el-range="0.1 0.4">Letters arrive with the scroll</h2>
+    <div class="steps" data-el-stack>
+      <p data-el-step="1">Step one</p>
+      <p data-el-step="2">Step two</p>
+      <p data-el-step="3">Step three</p>
+    </div>
+    <p class="wipe" data-el-wipe="left out .8 .98">This line wipes out to the left</p>
+    <i id="wp" data-el-at="0.5" data-el-at-class="nav-dark" data-el-at-target="html"></i>
+  </div>
+</section>
+
+<section id="night" class="band" data-el-theme="night">
+  <h2 data-el-reveal="lines">The page turns to night as this section crosses the middle of the screen, and the strip below is already moving under it.</h2>
+</section>
+
+<section id="hz" data-el-scene="horizontal" data-el-overlap="0.5">
+  <div class="el-track">
+    <article class="el-panel w1">One, a wide panel</article>
+    <article class="el-panel w2">Two</article>
+    <article class="el-panel w3">Three, medium</article>
+    <article class="el-panel w4">Four</article>
+    <article class="el-panel w5">Five, the last</article>
+  </div>
+</section>
+
+<section id="fl" data-el-scene data-el-length="3">
+  <div class="el-stage">
+    <div id="flood" class="screen" data-el-flood="amber" data-el-range="0.2 0.7"></div>
+  </div>
+</section>
+
+<section id="after" class="band" data-el-theme="amber">
+  <h2 data-el-reveal="words">When the lights go off, enjoy the amber glow.</h2>
+  <p class="lede" data-el-reveal>End of the scenes test page.</p>
+</section>
+</body>
+</html>

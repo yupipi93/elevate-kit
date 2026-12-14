@@ -1,0 +1,7 @@
+* { box-sizing: border-box; }
+body { margin: 0; background: #10161d; color: #eef2f5; font: 18px/1.5 system-ui, sans-serif; }
+.loop { position: fixed; inset: 0; width: 100vw; height: 100vh; }
+.nav { position: relative; padding: 16px 24px; }
+.nav button { min-height: 32px; padding: 4px 12px; }
+.hero { position: relative; max-width: 40rem; padding: 20vh 24px; }
+h1 { font-size: 48px; margin: 0 0 16px; }

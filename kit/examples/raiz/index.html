@@ -1,0 +1,286 @@
+<!doctype html>
+<!--
+  Raíz, asociación vecinal: an example site of the Elevate kit (playbook sector 6, nonprofit).
+  The story: a walk down one street full of neighbours; the camera pushes into number 14 as its
+  shutter rolls up, walks along the inside of the local, and steps out into San Juan night on the lot.
+  The association, its people and its figures are invented for the example (see BRIEF.md).
+  Every number for the motion lives in data-el-* attributes or js/raiz.js; rules in css/raiz.css.
+-->
+<html lang="es" data-el-type="literary">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Raíz, asociación vecinal de Las Eras</title>
+<meta name="description" content="Raíz es la asociación vecinal de Las Eras: un huerto comunitario, un club de deberes, una biblioteca de herramientas y las fiestas del barrio. Hacerse socio cuesta 12 euros al año.">
+<meta name="theme-color" content="#F4EEE3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#15110F" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="../../fonts/pairings.css">
+<link rel="stylesheet" href="../../engine/elevate.css">
+<link rel="stylesheet" href="css/raiz.css">
+<script src="../../engine/elevate.js"></script>
+<script src="../../engine/elevate-fields.js" defer></script>
+<script src="js/bunting.js" defer></script>
+<script src="js/street.js" defer></script>
+<script src="js/raiz.js" defer></script>
+</head>
+<body data-el-grain="layer">
+<a class="skip" href="#solar">Saltar al contenido</a>
+<header class="nav">
+  <a class="brand" href="#top" aria-label="Raíz, inicio">Ra<span class="brand-i">í</span>z</a>
+  <nav class="links" aria-label="Secciones">
+    <a href="#calle">La calle</a>
+    <a href="#cuentas">Las cuentas</a>
+    <a href="#verbena">Las fiestas</a>
+  </nav>
+  <a class="nav-cta" href="#socio">Hazte socio</a>
+  <button type="button" class="mode" data-el-mode-toggle data-el-theme-toggle></button>
+</header>
+
+<!-- The bunting strung over the street: one fixed canvas behind everything (js/bunting.js). It
+     performs the arrival (strings thrown across, flags unrolling), answers the hand, keeps clear of
+     the words below it, and catches the light of the doorway and of the bonfire. -->
+<div class="banderitas" aria-hidden="true"></div>
+
+<main id="top">
+
+<!-- 0. Arrival. Calle Moradas at the foot; the bunting is thrown across and the headline is hung
+     word by word under it; the copy and the buttons come last. -->
+<section class="hero">
+  <div class="hero-copy">
+    <p class="kicker">Asociación vecinal de Las Eras, desde 2009</p>
+    <h1><span class="w w1">Aquí</span> <span class="w w2">se</span> <span class="w w3">riega,</span> <span class="w w4">se</span> <span class="w w5">presta,</span> <span class="w w6">se</span> <span class="w w7">estudia</span> <em><span class="w w8">y</span> <span class="w w9">se</span> <span class="w w10">baila.</span></em></h1>
+    <p class="lede">Raíz es la asociación del barrio: un huerto donde antes había escombro, un club de deberes, 212 herramientas para prestar y las fiestas de la calle. La llevan 640 vecinos.</p>
+    <div class="actions">
+      <a class="btn" href="#socio" data-el-magnetic="0.3">Hacerme socio por 12 € al año</a>
+      <a class="btn ghost" href="#pie">Pasar el martes a las 18:00</a>
+    </div>
+  </div>
+  <div class="calle-pie" aria-hidden="true"><div class="row-art" data-row="11"></div></div>
+</section>
+
+<!-- 1. The lot, seen from above: the rubble of 2009 leaves, the 38 beds arrive. Then the plan lies
+     down and the street rises under it: the garden you watched grow is the first stop of the walk. -->
+<section class="solar" id="solar" data-el-scene data-el-length="3.5">
+  <div class="el-stage">
+    <div class="tierra" aria-hidden="true" data-el-anim="0: opacity 1 | .6: opacity 1 | .84: opacity 0"></div>
+    <div class="solar-copy">
+      <p class="kicker" data-el-anim="0: opacity 0, y 16 | .05: opacity 1, y 0" data-el-wipe="left out .52 .6">Calle Moradas 21, 2009</p>
+      <h2 data-el-reveal="chars" data-el-range=".03 .22" data-el-wipe="left out .52 .62">En 2009 esto era un solar con <em>once años de escombro.</em></h2>
+      <p class="lede" data-el-reveal="words" data-el-range=".28 .44" data-el-wipe="left out .54 .64">Cuarenta vecinos sacaron nueve toneladas en tres fines de semana. En 2011 el Ayuntamiento cedió el terreno. Hoy tiene 38 bancales, un compostero y una higuera que nadie plantó.</p>
+    </div>
+    <figure class="plan" aria-hidden="true" data-el-anim="0: opacity 1, y -6vh, rotateX 62, scale 1.3 | .16 out3: opacity 1, y 0, rotateX 0, scale 1 | .58: opacity 1, y 0, rotateX 0, scale 1 | .9 in2: opacity 1, y 22vh, rotateX 74, scale 1.18 | 1: opacity 0, y 28vh, rotateX 84, scale 1.24">
+      <div class="plan-art"></div>
+      <figcaption class="plan-year"><span class="y1">2009</span><span class="y2">hoy</span></figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- 2. The one horizontal scene. Calle Moradas from 8:00 to 18:00, its neighbours at work; at number 14
+     the strip stops and the camera pushes into the shutter as Lola rolls it up, goes through the door
+     (the page becomes the local's light), walks along the back wall where the year is counted, and
+     leaves by the front door into the night. js/raiz.js holds the two camera moves. -->
+<section class="calle" id="calle" data-el-scene="horizontal" data-el-ratio="1.7" data-el-overlap="1" data-el-phone="pin">
+  <div class="el-stage">
+    <div class="sol" aria-hidden="true"></div>
+    <div class="el-track">
+
+      <article class="el-panel casa c-huerto">
+        <div class="fachada" data-casa="huerto" aria-hidden="true"></div>
+        <div class="pintada">
+          <p class="kicker">Un paseo de cuatro minutos</p>
+          <h2>Todo Raíz cabe en <em>calle Moradas.</em></h2>
+          <p class="lede">Trescientos metros, de la verja del huerto al bajo del número 14. Un martes cualquiera, de las ocho de la mañana a las seis de la tarde.</p>
+        </div>
+        <div class="nota n-tabla">
+          <p class="hora">8:00 <span>Moradas 21</span></p>
+          <h3>El huerto</h3>
+          <p>Carmen abre la verja y riega lo de quien trabaja. 1.200 m² y 38 bancales a 15 € al año, sorteados en enero: hay 22 vecinos en lista.</p>
+        </div>
+      </article>
+
+      <article class="el-panel casa c-herramientas">
+        <div class="fachada" data-casa="herramientas" aria-hidden="true"></div>
+        <div class="nota n-etiqueta">
+          <p class="hora">11:00 <span>Moradas 17</span></p>
+          <h3>La biblioteca de herramientas</h3>
+          <p>212 herramientas, siete días, gratis para socios. Lola las afila los sábados. La escalera de cuatro metros salió 61 veces en 2025.</p>
+        </div>
+      </article>
+
+      <article class="el-panel casa c-club">
+        <div class="fachada" data-casa="club" aria-hidden="true"></div>
+        <div class="nota n-pizarra">
+          <p class="hora">17:00 <span>Moradas 9</span></p>
+          <h3>El club de deberes</h3>
+          <p>De lunes a jueves, en el bajo que presta la familia Ortega. 46 niños de 6 a 14 años y 19 voluntarios. Gratis. Youssef venía aquí con nueve años; ahora lo coordina.</p>
+        </div>
+      </article>
+
+      <article class="el-panel casa c-plaza">
+        <div class="fachada" data-casa="plaza" aria-hidden="true"></div>
+        <div class="nota n-cartel">
+          <p class="hora">Domingo <span>Plaza de las Eras</span></p>
+          <h3>El mercadillo de trueque</h3>
+          <p>El primer domingo de cada mes. Se trae lo que sobra y se lleva lo que hace falta, sin dinero de por medio.</p>
+        </div>
+      </article>
+
+      <!-- Number 14. The camera holds this screen while the track runs on, then pushes in. -->
+      <article class="el-panel c-catorce" id="catorce">
+        <div class="cam">
+          <div class="hueco" aria-hidden="true"><div class="interior"><div class="interior-art"></div></div></div>
+          <div class="tiza">
+            <p class="kicker">En la pared del local</p>
+            <p class="cifra"><span class="num">212</span> herramientas</p>
+            <p class="cifra"><span class="num">1.318</span> préstamos en 2025</p>
+          </div>
+          <div class="f14" aria-hidden="true">
+            <div class="f14-art"></div>
+            <div class="resplandor"></div>
+            <div class="puerta"><div class="persiana"><span class="persiana-rotulo">Raíz</span><span class="persiana-sub">asociación vecinal</span></div></div>
+          </div>
+          <div class="f14-copy">
+            <h2>A las seis, Lola sube <em>la persiana.</em></h2>
+            <p class="lede">Moradas 14, bajo. Martes y jueves, de 18:00 a 20:00: aquí se hace uno socio, se devuelve la escalera y se apunta a los turnos de riego.</p>
+          </div>
+        </div>
+      </article>
+      <div class="el-panel gate gate-luz" data-el-theme="luz" aria-hidden="true"></div>
+
+      <!-- Inside, along the back wall: the year counted by the things it left. -->
+      <article class="el-panel d-panel d-perchas">
+        <div class="pared" data-art="coats" aria-hidden="true"></div>
+        <div class="dato">
+          <p class="cifra"><span data-el-count>46</span> abrigos</p>
+          <p>Uno por cada niño del club de deberes, de 6 a 14 años. Los atienden 19 voluntarios: maestras jubiladas y universitarios.</p>
+        </div>
+      </article>
+      <article class="el-panel d-panel d-cajas">
+        <div class="pared" data-art="crates" aria-hidden="true"></div>
+        <div class="dato">
+          <p class="cifra"><span data-el-count>2,1</span> toneladas</p>
+          <p>De tomates, judías, lechugas y berenjenas, salidas de los bancales en 2025 y repartidas entre quien los trabaja.</p>
+        </div>
+      </article>
+      <article class="el-panel d-panel d-carnets">
+        <div class="pared" data-art="cards" aria-hidden="true"></div>
+        <div class="dato">
+          <p class="cifra"><span data-el-count>640</span> carnets</p>
+          <p>Uno por socio, colgados en la pared del 14. Queda un hueco: <a href="#socio">el 641 es para ti</a>.</p>
+        </div>
+      </article>
+      <article class="el-panel d-panel d-botes" id="cuentas">
+        <div class="botes-in">
+          <p class="kicker">Para el Ayuntamiento, y para cualquiera</p>
+          <h2>25.350 euros <em>y en qué se fueron.</em></h2>
+          <ul class="botes" aria-label="Gastos de 2025">
+            <li class="bote b1"><span class="vidrio" aria-hidden="true"><span class="lleno"></span></span><b>7.900 €</b> huerto: agua, semillas y el riego por goteo</li>
+            <li class="bote b2"><span class="vidrio" aria-hidden="true"><span class="lleno"></span></span><b>7.450 €</b> fiestas: once en el año</li>
+            <li class="bote b3"><span class="vidrio" aria-hidden="true"><span class="lleno"></span></span><b>6.200 €</b> club de deberes: material y merienda</li>
+            <li class="bote b4"><span class="vidrio" aria-hidden="true"><span class="lleno"></span></span><b>3.800 €</b> local: luz, agua y seguro</li>
+          </ul>
+          <div class="libro">
+            <p>Entraron 18.400 € del convenio de participación ciudadana del Ayuntamiento y 6.950 € de cuotas. Las cuentas se aprueban en asamblea cada marzo.</p>
+            <a class="btn" href="mailto:hola@raiz.example.org?subject=Cuentas%20de%202025">Pedir las cuentas de 2025</a>
+          </div>
+        </div>
+      </article>
+
+      <!-- The front door from inside, open onto the night: the camera walks out through it. -->
+      <article class="el-panel c-salida">
+        <div class="cam">
+          <div class="hueco" aria-hidden="true"><div class="fuera"><div class="fuera-art"></div></div></div>
+          <div class="salida-art" aria-hidden="true"></div>
+          <div class="salida-copy d-panel-ink">
+            <p class="lede">A las ocho Lola apaga la luz. Pero una noche al año nadie se va a casa.</p>
+          </div>
+        </div>
+      </article>
+      <div class="el-panel gate gate-noche" data-el-theme="verbena" aria-hidden="true"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. San Juan on the lot of scene 1: the bonfire, the ring of neighbours, the charanga, and the
+     year of fiestas as a garland of lanterns that light in turn. -->
+<section class="verbena" id="verbena" data-el-scene data-el-length="3.5" data-el-overlap="1">
+  <div class="el-stage">
+    <div class="v-cielo" aria-hidden="true"></div>
+    <div class="v-tierra" aria-hidden="true"></div>
+    <div class="v-bombillas" aria-hidden="true"></div>
+    <div class="v-fondo" aria-hidden="true" data-el-anim="0: y 6vh | .3 out3: y 0"></div>
+    <div class="v-hoguera" aria-hidden="true" data-el-anim="0: scaleY .08 | .3 out3: scaleY 1"></div>
+    <div class="v-charanga" aria-hidden="true" data-el-anim="0: x 20vw | .4 out3: x 0"></div>
+    <div class="v-frente" aria-hidden="true" data-el-anim="0: y 26vh | .34 out3: y 0"></div>
+    <div class="v-copy">
+      <p class="kicker">23 de junio, en el solar</p>
+      <h2 data-el-reveal="chars" data-el-range=".06 .32">La noche de San Juan caben <em>cuatro mil</em> en el huerto.</h2>
+      <p class="lede" data-el-reveal="words" data-el-range=".28 .44">Hoguera a las 23:00, sardinas a 2 € y la charanga de Benito hasta la una. Lo monta una comisión de doce vecinos desde abril.</p>
+    </div>
+    <ol class="farolillos" aria-label="Las fiestas del año">
+      <li data-el-at=".44 is-lit"><span class="farol" aria-hidden="true"></span><span class="fl-txt"><b>Trueque</b> primer domingo</span></li>
+      <li data-el-at=".52 is-lit"><span class="farol" aria-hidden="true"></span><span class="fl-txt"><b>Carnaval</b> en febrero</span></li>
+      <li data-el-at=".6 is-lit"><span class="farol" aria-hidden="true"></span><span class="fl-txt"><b>San Juan</b> 23 de junio</span></li>
+      <li data-el-at=".68 is-lit"><span class="farol" aria-hidden="true"></span><span class="fl-txt"><b>Cine de verano</b> jueves de julio</span></li>
+      <li data-el-at=".76 is-lit"><span class="farol" aria-hidden="true"></span><span class="fl-txt"><b>La calabaza</b> fin de octubre</span></li>
+      <li data-el-at=".84 is-lit"><span class="farol" aria-hidden="true"></span><span class="fl-txt"><b>Chocolatada</b> 21 de diciembre</span></li>
+    </ol>
+  </div>
+</section>
+
+<!-- 4. The empty slot on the wall, and the card that fills it. The form works without JavaScript
+     (it opens an e-mail); with it, the name is written straight onto the card. -->
+<section class="socio" id="socio">
+  <div class="socio-in">
+    <div class="pared-mini" aria-hidden="true"></div>
+    <p class="kicker">Hacerse socio</p>
+    <h2>Serías el socio <em>641.</em></h2>
+    <p class="lede">12 € al año, o 6 € si estás en paro, estudias o eres pensionista. Los menores no pagan. Con el carnet entras en el sorteo de bancales y te llevas herramientas.</p>
+    <form class="carnet" id="alta" action="mailto:hola@raiz.example.org" method="post" enctype="text/plain" novalidate>
+      <div class="carnet-cab">
+        <span class="carnet-marca">Ra<span class="brand-i">í</span>z <small>Las Eras</small></span>
+        <span class="carnet-n">Socio nº 641 · desde 2026</span>
+      </div>
+      <label for="f-nombre">Nombre</label>
+      <input id="f-nombre" name="nombre" autocomplete="name" required maxlength="40" placeholder="Tu nombre">
+      <label for="f-contacto">Teléfono o correo</label>
+      <input id="f-contacto" name="contacto" autocomplete="email" required placeholder="Para avisarte cuando esté tu carnet">
+      <fieldset class="sellos">
+        <legend>Cuota</legend>
+        <label class="opt"><input type="radio" name="cuota" value="12" checked> 12 € al año</label>
+        <label class="opt"><input type="radio" name="cuota" value="6"> 6 € reducida</label>
+        <label class="opt"><input type="radio" name="cuota" value="0"> Menor, gratis</label>
+      </fieldset>
+      <fieldset class="sellos">
+        <legend>Si quieres echar una mano <span class="opcional">(opcional)</span></legend>
+        <label class="opt"><input type="checkbox" name="mano" value="huerto"> Huerto</label>
+        <label class="opt"><input type="checkbox" name="mano" value="club"> Club de deberes</label>
+        <label class="opt"><input type="checkbox" name="mano" value="herramientas"> Herramientas</label>
+        <label class="opt"><input type="checkbox" name="mano" value="fiestas"> Fiestas</label>
+      </fieldset>
+      <button class="btn" type="submit" data-el-magnetic="0.3">Apuntarme como socio</button>
+      <p class="estado" id="alta-estado" role="status" aria-live="polite">Te escribimos en una semana. El carnet se recoge en el 14, martes o jueves.</p>
+    </form>
+  </div>
+</section>
+</main>
+
+<!-- 5. The street at night, where the walk began: the tile on the corner carries the address. -->
+<footer class="pie" id="pie">
+  <div class="pie-in">
+    <p class="azulejo"><span class="az-calle">C/ Moradas</span><span class="az-num">14</span><span class="az-pie">bajo · Las Eras</span></p>
+    <div class="pie-cols">
+      <p><b>El local</b><br>Martes y jueves, de 18:00 a 20:00</p>
+      <p><b>Escribir o llamar</b><br><a href="mailto:hola@raiz.example.org">hola@raiz.example.org</a><br><a href="tel:+34623418907">623 418 907</a>, también WhatsApp</p>
+      <p><b>Con el apoyo de</b><br>Ayuntamiento, convenio de participación ciudadana 2025</p>
+    </div>
+    <p class="pie-nota">Los datos del formulario solo los ve la junta y se borran cuando alguien se da de baja. Ilustraciones dibujadas para esta página; tipos Newsreader y Hanken Grotesk (SIL Open Font License). Esta página es un ejemplo del kit Elevate: la asociación, sus vecinos y sus cifras son inventados.</p>
+  </div>
+  <div class="pie-calle noche" aria-hidden="true"><div class="row-art" data-row="47"></div></div>
+</footer>
+</body>
+</html>

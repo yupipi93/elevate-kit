@@ -1,0 +1,218 @@
+/* Orchard: the kitchen-sink page. Paper, ink, one deep green, one small sweet amber.
+   Two typefaces from the kit (Fraunces for display, Figtree for text), confident sizes, grain on top. */
+:root {
+  --sweet: #f0a13a;
+  --sans: var(--el-font-body, system-ui, sans-serif);
+  --serif: var(--el-font-accent, Georgia, serif);
+  --display: var(--el-font-display, Georgia, serif);
+}
+/* A deeper, bluer night in dark mode, so "Morning, again" is still a change of world. */
+:root[data-el-mode="dark"] [data-el-theme-def="night"],
+:root[data-el-mode="dark"]:not(.el-js) [data-el-theme="night"] {
+  --el-bg: #0a0f1c;
+  --el-ink: #eef0f6;
+  --el-muted: #9aa3b8;
+  --el-surface: #141b2c;
+  --el-line: rgb(238 240 246 / 0.16);
+}
+:root[data-el-mode="dark"] [data-el-theme-def="amber"],
+:root[data-el-mode="dark"]:not(.el-js) [data-el-theme="amber"] {
+  --el-bg: #d9821f;
+  --el-surface: #e8963a;
+}
+
+.ks { font-size: 19px; line-height: 1.55; }
+.ks h1, .ks h2 {
+  font-family: var(--display);
+  font-weight: var(--el-display-weight, 400);
+  letter-spacing: var(--el-display-tracking, -0.03em);
+  line-height: var(--el-display-leading, 0.95);
+  font-optical-sizing: auto;
+}
+.ks h3 { font-family: var(--display); font-weight: 500; font-size: clamp(26px, 2.4vw, 36px); letter-spacing: -0.02em; }
+.ks h1 em, .ks h2 em, .ks h3 em { font-family: var(--serif); font-weight: 300; letter-spacing: -0.02em; }
+.ks .kicker { font: var(--el-label-weight, 600) 14px/1.3 var(--sans); letter-spacing: 0.14em; }
+.ks .lede { font-size: clamp(19px, 1.55vw, 23px); line-height: 1.5; }
+.ks .small { font-size: 16px; line-height: 1.45; }
+.ks .nav { font-size: 15px; }
+.ks .nav .brand { font-family: var(--display); font-size: 19px; font-weight: 500; letter-spacing: -0.01em; }
+/* The nav pill flips exactly when the page turns to night. */
+html[data-el-theme-now="night"] .ks .nav { background: var(--el-ink); color: var(--el-bg); border-color: transparent; }
+
+/* ------------------------------------------------------------------ 1. hero */
+.ks-hero {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  align-items: end;
+  gap: 2vw;
+  padding: 0 var(--pad) 10vh;
+  position: relative;
+  overflow-x: clip; /* the tree reaches past the edge; the page must not scroll sideways */
+  background: var(--el-bg); /* opaque: the promise scene slides up under it */
+}
+.ks-hero-copy { display: grid; gap: 28px; align-content: end; position: relative; z-index: 1; }
+.ks-hero h1 { font-size: clamp(64px, 8.6vw, 156px); max-width: 7.4em; }
+.ks-hero .lede { max-width: 24em; color: var(--el-ink); opacity: 0.78; }
+.ks-hero-tree { align-self: end; height: 84vh; display: grid; place-items: end center; margin: 0 -8vw -10vh 0; position: relative; z-index: 0; }
+.ks-hero-tree svg { width: 100%; height: 100%; overflow: visible; }
+
+/* ------------------------------------------------------------------ 2. promise */
+.ks-manifesto .el-stage { padding: 0 var(--pad); }
+/* The window light fades out with the end of the scene, so it never veils the strip beneath. */
+.ks-light { position: absolute; inset: 0; opacity: calc(1 - max(0, var(--p, 0) - 0.7) * 3.4); }
+.ks-say-wrap { position: relative; display: grid; gap: 26px; justify-items: center; }
+.ks-say { max-width: 13em; font-size: clamp(46px, 7vw, 118px); line-height: 1; }
+/* The wipe hands the screen to the strip that slides up under it. Where the strip is not pinned
+   (a phone's swipe strip) nothing slides up, so the words stay and leave with the scroll instead. */
+.ks-manifesto:has(+ .ks-walk:not(.el-scene-on)) .ks-say-wrap[data-el-wipe] { -webkit-mask-image: none; mask-image: none; }
+
+/* ------------------------------------------------------------------ 3. the walk */
+.ks-walk { --el-gap: 3vw; }
+.ks-spacer { --el-panel-w: 58vw; height: 1px; }
+.el-swipe .ks-spacer,
+.el-stack .ks-spacer { display: none; }
+.ks-lead { --el-panel-w: min(42vw, 620px); display: grid; gap: 22px; align-content: center; }
+.ks-lead h2 { font-size: clamp(48px, 6vw, 104px); }
+.ks-lead .lede { max-width: 18em; }
+.ks-close { --el-panel-w: min(40vw, 600px); }
+.ks-card {
+  height: min(58vh, 560px);
+  margin-top: 16vh;
+  border-radius: 30px;
+  padding: 28px 30px;
+  display: grid;
+  align-content: end;
+  background: var(--el-surface);
+  position: relative;
+  box-shadow: 0 50px 90px -60px rgb(30 22 10 / 0.55), 0 2px 0 rgb(255 255 255 / 0.35) inset;
+}
+.ks-card.w-l { --el-panel-w: min(52vw, 760px); }
+.ks-card.w-m { --el-panel-w: min(38vw, 540px); }
+.ks-card.w-s { --el-panel-w: min(27vw, 380px); }
+.ks-card.tone { background: var(--el-accent); color: var(--el-accent-ink); }
+.ks-card.sweet { background: var(--sweet); color: #1b1206; }
+/* The tree breaks out of its card: the canopy rises above the top edge. --pc drifts it against the strip. */
+.ks-art {
+  position: absolute;
+  left: 4%;
+  right: 4%;
+  bottom: 24%;
+  height: 118%;
+  transform: translate3d(calc(var(--pc, 0) * -36px), 0, 0);
+  pointer-events: none;
+}
+.ks-art svg { width: 100%; height: 100%; overflow: visible; }
+/* Stacked (reduced motion): leave room above each card for the canopy that breaks out of it. */
+.el-stack .ks-card { margin-top: 30vh; }
+.ks-card.tone .ks-art { --el-ink: var(--el-accent-ink); --el-accent: var(--sweet); }
+.ks-card.sweet .ks-art { --el-ink: #2a1a07; --el-accent: #2f5d46; }
+.ks-label { position: relative; display: grid; gap: 6px; }
+.ks-card .small { color: inherit; opacity: 0.86; max-width: 22em; } /* opacity is contrast: playbook 05-craft.md C2 */
+
+/* ------------------------------------------------------------------ 4. seasons and the flood */
+.ks-seasons .el-stage {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 4vw;
+  padding: 0 var(--pad);
+}
+.ks-steps h2 { font-size: clamp(56px, 7.6vw, 128px); margin: 14px 0 22px; }
+.ks-steps .lede { max-width: 19em; }
+/* Pinned only: steps slide a little as they swap. Not pinned (reduced motion), they simply stack. */
+.el-scene-on .ks-steps [data-el-step] { transform: translate3d(0, 24px, 0); }
+.el-scene-on .ks-steps .is-active { transform: none; }
+.el-static .ks-steps { display: grid; gap: 8vh; }
+.ks-seasons.el-static { padding-top: 14vh; }
+.ks-sunbox { display: grid; place-items: center; position: relative; height: 82vh; }
+.ks-sunbox > * { grid-area: 1 / 1; }
+.ks-sun {
+  width: min(44vmin, 420px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--sweet);
+  box-shadow: 0 0 0 22px color-mix(in srgb, var(--sweet) 20%, transparent), 0 0 0 58px color-mix(in srgb, var(--sweet) 9%, transparent);
+  position: relative;
+  z-index: 2;
+}
+/* The tree stands in front of the sun and grows one stage per season; it melts into the flood. */
+.ks-sun-tree {
+  position: relative;
+  z-index: 3;
+  width: min(60vmin, 560px);
+  height: min(70vh, 640px);
+  align-self: end;
+  opacity: calc(1 - max(0, var(--p, 0) - 0.7) * 9);
+  --el-accent: #2f5d46;
+  --el-ink: #1d1a14;
+}
+.ks-sun-tree svg { width: 100%; height: 100%; overflow: visible; }
+/* On a dark page a black trunk vanishes below the sun: draw it in pale bark instead. */
+:root[data-el-mode="dark"] .ks-sun-tree { --el-ink: #efe6d6; --el-accent: #8fd3b5; }
+.ks-gold {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  padding: 0 var(--pad);
+  color: #1b1206;
+  font-size: clamp(52px, 8vw, 136px);
+  pointer-events: none;
+}
+.el-static .ks-gold { position: static; padding: 10vh 0 0; grid-column: 1 / -1; }
+
+.ks-amber { min-height: 86vh; display: grid; justify-items: center; align-content: center; text-align: center; gap: 18px; padding: 16vh var(--pad) 12vh; }
+.ks-count { font: 500 clamp(110px, 19vw, 300px)/0.9 var(--display); letter-spacing: -0.05em; }
+.ks-amber .lede { color: var(--el-ink); max-width: 20em; }
+
+/* ------------------------------------------------------------------ 5. night */
+.ks-night .el-stage { display: grid; place-items: center; align-content: center; gap: 3.4vh; text-align: center; padding: 0 var(--pad); }
+.ks-flies { position: absolute; inset: 0; }
+.ks-night h2 { font-size: clamp(56px, 8vw, 136px); position: relative; }
+.ks-night-lede { position: relative; max-width: 24em; }
+.ks-moon {
+  width: min(26vmin, 250px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 36% 34%, var(--el-ink), color-mix(in srgb, var(--el-ink) 55%, var(--el-bg)) 72%);
+  box-shadow: 0 0 80px 0 color-mix(in srgb, var(--el-accent) 18%, transparent);
+  transition: box-shadow 1.2s var(--el-ease-out);
+}
+.ks-moon.is-lit { box-shadow: 0 0 160px 24px color-mix(in srgb, var(--el-accent) 42%, transparent); }
+.ks-ribbon {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 3vh;
+  --el-curve-aspect: 6;
+  --el-ribbon: var(--el-accent);
+  --el-ribbon-ink: var(--el-accent-ink);
+  font: 600 clamp(16px, 1.5vw, 22px)/1 var(--sans);
+  letter-spacing: 0.02em;
+}
+
+/* ------------------------------------------------------------------ the end */
+.ks-end { min-height: 92vh; display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); align-items: center; gap: 4vw; padding: 16vh var(--pad) 10vh; }
+.ks-end-copy { display: grid; gap: 26px; }
+.ks-end h2 { font-size: clamp(64px, 9vw, 150px); }
+.ks-end-art { height: 60vh; }
+.ks-end-art svg { width: 100%; height: 100%; }
+
+@media (max-width: 767px) {
+  .ks { font-size: 18px; }
+  .ks-hero { grid-template-columns: 1fr; align-content: end; padding-bottom: 9vh; }
+  .ks-hero-tree { position: absolute; right: -12vw; top: 3vh; width: 78vw; height: 31vh; margin: 0; opacity: 0.9; z-index: -1; }
+  .ks-hero h1 { font-size: 17vw; }
+  .ks-card { --el-panel-w-phone: 80vw; height: 58vh; margin-top: 14vh; }
+  .ks-lead { --el-panel-w-phone: 80vw; }
+  .ks-seasons .el-stage { grid-template-columns: 1fr; align-content: center; gap: 2vh; }
+  .ks-sunbox { height: 40vh; }
+  .ks-sun { width: 40vw; }
+  .ks-sun-tree { width: 70vw; height: 40vh; }
+  .ks-steps h2 { font-size: 15vw; }
+  .ks-end { grid-template-columns: 1fr; }
+  .ks-end-art { height: 36vh; }
+}

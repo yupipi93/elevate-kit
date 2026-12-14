@@ -1,0 +1,70 @@
+/* Specimen page for kit/fonts. Plain on purpose: the faces are the show. */
+:root { --paper: #f4efe6; --ink: #1b1a16; --muted: #6b665b; --line: rgb(27 26 22 / 0.14); }
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 17px/1.55 'Figtree', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  padding: clamp(20px, 5vw, 72px);
+}
+p, h1, h2 { margin: 0; }
+em { font-style: italic; }
+code { font: 0.86em 'JetBrains Mono', ui-monospace, monospace; }
+
+.top { display: grid; gap: 14px; padding-bottom: 48px; border-bottom: 1px solid var(--line); }
+.top h1 { font: 400 clamp(44px, 7vw, 104px)/0.95 'Fraunces', Georgia, serif; letter-spacing: -0.03em; }
+.top h1 em { font-weight: 300; }
+.label, .meta { font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.meta span { color: var(--ink); font-weight: 700; margin-right: 0.6em; }
+.note { max-width: 40em; color: var(--muted); }
+
+.fam { display: grid; gap: 10px; padding: 40px 0; border-bottom: 1px solid var(--line); }
+.big { font-size: clamp(40px, 6vw, 88px); line-height: 1; letter-spacing: -0.03em; }
+.huge { font-size: clamp(72px, 12vw, 180px); line-height: 0.9; }
+.mid { font-size: clamp(26px, 3vw, 42px); line-height: 1.1; letter-spacing: -0.02em; }
+.text { max-width: 38em; font-size: 19px; }
+.ext { color: var(--muted); font-size: 20px; }
+.nums { font-variant-numeric: tabular-nums; }
+.w300 { font-weight: 300; }
+.w400 { font-weight: 400; }
+.w500 { font-weight: 500; }
+.w600 { font-weight: 600; }
+.w700 { font-weight: 700; }
+.w800 { font-weight: 800; }
+.narrow { font-stretch: 75%; }
+
+.f-fraunces { font-family: 'Fraunces', Georgia, serif; }
+.f-newsreader { font-family: 'Newsreader', Georgia, serif; }
+.f-instrument { font-family: 'Instrument Serif', Georgia, serif; }
+.f-bricolage { font-family: 'Bricolage Grotesque', system-ui, sans-serif; }
+.f-space { font-family: 'Space Grotesk', system-ui, sans-serif; }
+.f-figtree { font-family: 'Figtree', system-ui, sans-serif; }
+.f-hanken { font-family: 'Hanken Grotesk', system-ui, sans-serif; }
+.f-nunito { font-family: 'Nunito', system-ui, sans-serif; }
+.f-shoulders { font-family: 'Big Shoulders Display', 'Arial Narrow', sans-serif; }
+.f-mono { font-family: 'JetBrains Mono', ui-monospace, monospace; }
+.fam .meta { font-family: 'Figtree', system-ui, sans-serif; }
+
+.pairings-title { font: 600 28px/1.2 'Figtree', system-ui, sans-serif; padding: 56px 0 24px; letter-spacing: -0.01em; }
+.pairings { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); gap: 16px; }
+.pair { display: grid; gap: 12px; align-content: start; padding: 28px; border: 1px solid var(--line); border-radius: 20px; background: rgb(255 255 255 / 0.4); }
+.p-label {
+  font-family: var(--el-font-label);
+  font-weight: var(--el-label-weight);
+  letter-spacing: var(--el-label-tracking);
+  text-transform: var(--el-label-case);
+  font-size: 13px;
+  color: var(--muted);
+}
+.p-head {
+  font-family: var(--el-font-display);
+  font-weight: var(--el-display-weight);
+  font-stretch: var(--el-display-stretch);
+  letter-spacing: var(--el-display-tracking);
+  line-height: var(--el-display-leading);
+  font-size: clamp(36px, 3.6vw, 54px);
+}
+.p-head em { font-family: var(--el-font-accent); font-style: italic; font-weight: 400; letter-spacing: -0.01em; }
+.p-body { font-family: var(--el-font-body); }

@@ -1,0 +1,11 @@
+/* Control for live.hit: the same layers as hit-bad, but they never take the pointer. */
+body { margin: 0; font: 18px/1.5 sans-serif; background: #F4EFE6; color: #1C1A17; }
+.nav { position: fixed; top: 0; left: 0; right: 0; height: 56px; padding: 0 1rem; display: flex; align-items: center; background: #1C1A17; z-index: 5; }
+.nav a { color: #F4EFE6; padding: .7rem 1rem; }
+section { position: relative; padding: 0 6vw; }
+.hero { min-height: 100vh; display: grid; align-content: center; }
+.btn { display: inline-block; min-height: 48px; padding: .8rem 1.4rem; border: 1px solid currentColor; color: inherit; background: none; font: inherit; }
+.veil { position: absolute; inset: 0; margin: 0; opacity: 0; z-index: 2; font-size: 12rem; pointer-events: none; }
+.gap { min-height: 150vh; }
+.deep { min-height: 60vh; padding-top: 20vh; }
+.sheet { position: absolute; inset: 0; z-index: 2; background: transparent; pointer-events: none; }

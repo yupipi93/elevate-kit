@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lumen: the bedside lamp that wakes you with light</title>
+<meta name="description" content="Lumen reads your breathing from the bedside table and starts a slow sunrise so you wake in light sleep, before the alarm. Ash, opal glass, linen. First batch of 1,200, from £289.">
+<meta name="theme-color" content="#120D0A">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="stylesheet" href="css/type.css">
+<link rel="stylesheet" href="../../engine/elevate.css">
+<link rel="stylesheet" href="css/lumen.css">
+<script src="../../engine/elevate.js"></script>
+<script src="../../engine/elevate-fields.js" defer></script>
+<script src="js/lumen.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#night">Skip to the night</a>
+
+<header class="nav" data-ink>
+  <a class="brand" href="#top" aria-label="Lumen, back to the top">Lumen</a>
+  <p class="clock" aria-hidden="true"><span class="clock-dot"></span><span class="clock-time">22:30</span></p>
+  <nav class="links" aria-label="Sections">
+    <a href="#night">The night</a>
+    <a href="#sunrise">Sunrise</a>
+    <a href="#lamp">The lamp</a>
+  </nav>
+  <button type="button" class="mode" data-el-mode-toggle></button>
+  <a class="nav-cta" href="#reserve">Reserve</a>
+</header>
+
+<!-- The room. One fixed canvas behind everything, and the lamp is its only light: the pool of
+     light, its colour, the table it falls on and the hand's own small light are all drawn here
+     from one state that js/lumen.js computes from the scroll. -->
+<div class="room" data-el-field="room" data-el-fixed data-el-fade="false" aria-hidden="true"></div>
+
+<!-- The glass answers a tap, as the real lamp does: tap to dim, hold to switch off. -->
+<button type="button" class="glass-btn" aria-label="Tap the glass to dim the lamp, hold to switch it off"></button>
+<p class="glass-hint" aria-hidden="true">Tap the glass to dim it. <b>Hold to switch it off.</b></p>
+
+<main>
+
+<!-- 1. Evening, 22:30 to 23:10. The room is dark until the lamp lights it; then the lamp dims
+     for forty minutes, the light pool shrinks back into the glass, and the room goes dark. -->
+<section class="evening" id="top" data-el-scene data-el-length="5">
+  <div class="el-stage">
+    <div class="spot spot-hero" data-glow="1">
+      <div class="lamp" aria-hidden="true">
+        <svg class="lamp-svg" viewBox="0 0 400 560" focusable="false">
+          <defs>
+            <radialGradient id="lmShadow" cx="50%" cy="50%" r="50%"><stop offset="0" class="sh0"/><stop offset=".55" class="sh1"/><stop offset="1" class="sh2"/></radialGradient>
+            <radialGradient id="lmOpal" cx="38%" cy="30%" r="78%"><stop offset="0" class="op0"/><stop offset=".55" class="op1"/><stop offset="1" class="op2"/></radialGradient>
+            <radialGradient id="lmLit" cx="50%" cy="82%" r="88%"><stop offset="0" class="li0"/><stop offset=".3" class="li1"/><stop offset=".66" class="li2"/><stop offset="1" class="li3"/></radialGradient>
+            <radialGradient id="lmBloom" cx="50%" cy="78%" r="60%"><stop offset="0" class="bl0"/><stop offset="1" class="bl1"/></radialGradient>
+            <radialGradient id="lmSpec" cx="50%" cy="50%" r="50%"><stop offset="0" class="sp0"/><stop offset="1" class="sp1"/></radialGradient>
+            <linearGradient id="lmAsh" x1="0" x2="1" y1="0" y2="0"><stop offset="0" class="as0"/><stop offset=".3" class="as1"/><stop offset=".72" class="as2"/><stop offset="1" class="as3"/></linearGradient>
+            <linearGradient id="lmWalnut" x1="0" x2="1" y1="0" y2="0"><stop offset="0" class="wn0"/><stop offset=".3" class="wn1"/><stop offset=".72" class="wn2"/><stop offset="1" class="wn3"/></linearGradient>
+            <linearGradient id="lmBaseShade" x1="0" x2="0" y1="0" y2="1"><stop offset="0" class="bs0"/><stop offset="1" class="bs1"/></linearGradient>
+            <linearGradient id="lmBrass" x1="0" x2="1" y1="0" y2="0"><stop offset="0" class="br0"/><stop offset=".36" class="br1"/><stop offset=".7" class="br2"/><stop offset="1" class="br3"/></linearGradient>
+            <radialGradient id="lmTop" cx="46%" cy="40%" r="62%"><stop offset="0" class="tp0"/><stop offset="1" class="tp1"/></radialGradient>
+            <radialGradient id="lmSpill" cx="50%" cy="38%" r="60%"><stop offset="0" class="ls0"/><stop offset="1" class="ls1"/></radialGradient>
+            <linearGradient id="lmCordFade" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="560" y2="760"><stop offset="0" class="cf0"/><stop offset="1" class="cf1"/></linearGradient>
+            <linearGradient id="lmCordFadeB" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="560" y2="760"><stop offset="0" class="cb0"/><stop offset="1" class="cb1"/></linearGradient>
+            <radialGradient id="lmEmber" cx="50%" cy="62%" r="50%"><stop offset="0" class="em0"/><stop offset=".45" class="em1"/><stop offset="1" class="em2"/></radialGradient>
+            <radialGradient id="lmRing" cx="50%" cy="50%" r="50%"><stop offset="0" class="rg0"/><stop offset="1" class="rg1"/></radialGradient>
+          </defs>
+          <ellipse class="lm-contact" cx="200" cy="492" rx="176" ry="24"/>
+          <g class="lm-cord">
+            <path class="cord-a" d="M300 476 C 352 500 404 512 436 540 C 452 556 456 600 456 700 L 456 1700"/>
+            <path class="cord-b" d="M300 476 C 352 500 404 512 436 540 C 452 556 456 600 456 700 L 456 1700"/>
+          </g>
+          <g class="p-base">
+            <g class="board">
+              <ellipse class="board-plate" cx="200" cy="352" rx="104" ry="17"/>
+              <path class="board-arc" d="M176 356 a24 7 0 0 1 48 0 M160 357 a40 11 0 0 1 80 0 M144 358 a56 14 0 0 1 112 0"/>
+              <rect class="board-chip" x="190" y="351" width="20" height="7" rx="1.5"/>
+            </g>
+            <path class="base-body" d="M82 350 L92 490 A108 20 0 0 0 308 490 L318 350 A118 20 0 0 1 82 350 Z"/>
+            <path class="base-walnut" d="M82 350 L92 490 A108 20 0 0 0 308 490 L318 350 A118 20 0 0 1 82 350 Z"/>
+            <path class="turn" d="M84.4 384 A115.6 19 0 0 0 315.6 384 M86.4 412 A113.6 19 0 0 0 313.6 412 M88.6 442 A111.4 19.5 0 0 0 311.4 442 M90.4 468 A109.6 20 0 0 0 309.6 468"/>
+            <path class="figure" d="M120 372 C 132 400 118 430 128 470 C 132 486 126 496 130 505 M246 374 C 236 404 252 436 240 474 C 236 488 242 498 238 507"/>
+            <path class="base-shade" d="M82 350 L92 490 A108 20 0 0 0 308 490 L318 350 A118 20 0 0 1 82 350 Z"/>
+            <path class="base-rim" d="M92 490 A108 20 0 0 0 308 490"/>
+            <circle class="led-halo" cx="200" cy="476" r="11"/>
+            <circle class="led" cx="200" cy="476" r="3.2"/>
+            <path class="dim" d="M82 350 L92 490 A108 20 0 0 0 308 490 L318 350 A118 20 0 0 1 82 350 Z"/>
+          </g>
+          <g class="p-lid">
+            <ellipse class="lid" cx="200" cy="350" rx="118" ry="20"/>
+            <ellipse class="lid-walnut" cx="200" cy="350" rx="118" ry="20"/>
+            <path class="rings" d="M102 350 a98 16.6 0 1 0 196 0 a98 16.6 0 1 0 -196 0 M122 350 a78 13.2 0 1 0 156 0 a78 13.2 0 1 0 -156 0 M142 350 a58 9.8 0 1 0 116 0 a58 9.8 0 1 0 -116 0 M162 350 a38 6.4 0 1 0 76 0 a38 6.4 0 1 0 -76 0"/>
+            <ellipse class="spill" cx="200" cy="348" rx="118" ry="20"/>
+            <path class="rim rim-lid" d="M82 350 A118 20 0 0 0 318 350"/>
+            <ellipse class="dim" cx="200" cy="350" rx="118" ry="20"/>
+          </g>
+          <g class="p-ring">
+            <ellipse class="ring-glow" cx="200" cy="322" rx="190" ry="70"/>
+            <ellipse class="ring-plate" cx="200" cy="322" rx="66" ry="9"/>
+            <g class="ring-leds"></g>
+          </g>
+          <g class="p-collar">
+            <path class="collar" d="M134 318 L266 318 L270 337 A70 9 0 0 1 130 337 Z"/>
+            <ellipse class="collar-top" cx="200" cy="318" rx="66" ry="6.5"/>
+            <path class="dim" d="M134 318 L266 318 L270 337 A70 9 0 0 1 130 337 Z"/>
+            <path class="rim rim-collar" d="M130 337 A70 9 0 0 0 270 337"/>
+          </g>
+          <g class="p-glass">
+            <path class="g-body" d="M200 48 C 286 48 354 114 354 198 C 354 258 318 300 266 318 L 134 318 C 82 300 46 258 46 198 C 46 114 114 48 200 48 Z"/>
+            <path class="g-lit" d="M200 48 C 286 48 354 114 354 198 C 354 258 318 300 266 318 L 134 318 C 82 300 46 258 46 198 C 46 114 114 48 200 48 Z"/>
+            <ellipse class="g-bloom" cx="200" cy="292" rx="132" ry="104"/>
+            <ellipse class="g-ember" cx="200" cy="272" rx="118" ry="66"/>
+            <path class="g-limb" d="M200 57 C 281 57 345 120 345 198 C 345 255 311 294 264 310 L 136 310 C 89 294 55 255 55 198 C 55 120 119 57 200 57 Z"/>
+            <path class="g-rim" d="M200 64 C 277 64 338 124 338 198 C 338 252 306 290 262 305 L 138 305 C 94 290 62 252 62 198 C 62 124 123 64 200 64 Z"/>
+            <ellipse class="g-band" cx="200" cy="313" rx="58" ry="5"/>
+            <g class="g-move">
+              <ellipse class="g-spec" cx="138" cy="114" rx="54" ry="27" transform="rotate(-34 138 114)"/>
+              <ellipse class="g-spec2" cx="306" cy="236" rx="9" ry="44" transform="rotate(20 306 236)"/>
+              <path class="g-window" d="M256 92 l19 5 l-4 24 l-19 -5 z M279 98 l16 5 l-4 23 l-16 -5 z"/>
+            </g>
+            <text class="g-sign" x="200" y="300" text-anchor="middle">No. 0413 &middot; Nov&aacute;k</text>
+          </g>
+          <g class="lm-outline">
+            <path pathLength="1" d="M200 48 C 286 48 354 114 354 198 C 354 258 318 300 266 318 L 134 318 C 82 300 46 258 46 198 C 46 114 114 48 200 48 Z"/>
+            <path pathLength="1" d="M134 318 L266 318 L270 337 A70 9 0 0 1 130 337 Z"/>
+            <path pathLength="1" d="M82 350 A118 20 0 0 1 318 350 L308 490 A108 20 0 0 1 92 490 Z"/>
+            <path pathLength="1" d="M82 350 A118 20 0 0 0 318 350"/>
+          </g>
+          <circle class="anc" data-anc="glass" cx="354" cy="190" r="1"/>
+          <circle class="anc" data-anc="ring" cx="134" cy="322" r="1"/>
+          <circle class="anc" data-anc="board" cx="304" cy="352" r="1"/>
+          <circle class="anc" data-anc="base" cx="86" cy="420" r="1"/>
+        </svg>
+      </div>
+    </div>
+
+    <div class="hero-copy" data-el-wipe="left out .05 .14">
+      <p class="kicker" data-ink>Lumen &middot; a bedside lamp &middot; first batch of 1,200</p>
+      <h1 data-ink>A lamp that wakes you <em>with light, not noise</em></h1>
+      <p class="lede" data-ink>It reads your breathing from the bedside table, with nothing on your wrist, and starts a thirty-minute sunrise so you wake in light sleep, before the alarm.</p>
+      <div class="actions">
+        <a class="btn" href="#reserve" data-el-magnetic="0.05">Reserve a lamp, £40 deposit</a>
+        <a class="link" href="#night" data-ink>Watch one night</a>
+      </div>
+      <p class="fine" data-ink>From £289 &middot; ash or walnut<span class="tap-hint"> &middot; tap the glass to dim it, hold it to switch off</span></p>
+    </div>
+
+    <div class="dusk-copy">
+      <p class="kicker" data-ink data-el-reveal="fade" data-el-range=".16 .22" data-el-wipe="left out .58 .68">22:30 &middot; Dusk</p>
+      <h2 data-ink data-el-reveal="chars" data-el-range=".17 .31" data-el-wipe="left out .58 .7">At half past ten <em>it starts to dim.</em></h2>
+      <p class="lede" data-ink data-el-reveal="words" data-el-range=".24 .34" data-el-wipe="left out .46 .56">Forty minutes from reading light to amber to dark, slow enough that you never see it go. By the time it is off, most people are asleep.</p>
+    </div>
+    <dl class="readout" aria-label="What the lamp does during Dusk" data-el-anim="0: opacity 0 | .17: opacity 0 | .25: opacity 1 | .7: opacity 1 | .745: opacity 0">
+      <div><dt data-ink>Colour</dt><dd data-ink><span class="r-kelvin">2,700</span><span class="r-unit">K</span></dd></div>
+      <div><dt data-ink>Light</dt><dd data-ink><span class="r-lux">120</span><span class="r-unit r-lux-u">lux</span></dd></div>
+    </dl>
+  </div>
+</section>
+
+<!-- 2. The night, 23:24 to 06:10, travelled sideways. The dark lamp stays on its bedside table; the
+     bed passes it, from the pillow to the foot: Maya asleep under the duvet, breathing, the moon
+     crossing the window and its light crossing the bed, her phone's cold light at 02:15. -->
+<section class="night" id="night" data-el-scene="horizontal" data-el-ratio="1.25" data-el-overlap="1" data-el-phone="pin">
+  <div class="night-room" aria-hidden="true">
+    <svg class="nwin" viewBox="0 0 240 300" focusable="false">
+      <defs>
+        <linearGradient id="nPane" x1="0" x2="0" y1="0" y2="1"><stop offset="0" class="np0"/><stop offset="1" class="np1"/></linearGradient>
+        <linearGradient id="nDawn" x1="0" x2="0" y1="0" y2="1"><stop offset="0" class="nd0"/><stop offset="1" class="nd1"/></linearGradient>
+        <radialGradient id="nMoonGlow" cx="50%" cy="50%" r="50%"><stop offset="0" class="mg0"/><stop offset="1" class="mg1"/></radialGradient>
+        <clipPath id="nPaneClip"><rect x="10" y="10" width="220" height="270"/></clipPath>
+      </defs>
+      <rect class="pane" x="10" y="10" width="220" height="270"/>
+      <rect class="pane-dawn" x="10" y="10" width="220" height="270"/>
+      <g clip-path="url(#nPaneClip)">
+        <g class="moon-x"><g class="moon-y">
+          <circle class="moon-glow" cx="0" cy="0" r="62"/>
+          <circle class="moon-disc" cx="0" cy="0" r="19"/>
+        </g></g>
+      </g>
+      <path class="frame" d="M10 10 H230 V280 H10 Z M120 10 V280 M10 140 H230"/>
+      <path class="sill" d="M-4 288 H244"/>
+    </svg>
+  </div>
+  <div class="moonlight" aria-hidden="true"></div>
+  <div class="spot spot-night" data-glow="0"></div>
+  <div class="el-track">
+    <svg class="sleeper" aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id="duvetFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" class="df0"/><stop offset=".3" class="df1"/><stop offset="1" class="df2"/></linearGradient>
+        <radialGradient id="coldGlow" cx="50%" cy="50%" r="50%"><stop offset="0" class="cg0"/><stop offset=".5" class="cg1"/><stop offset="1" class="cg2"/></radialGradient>
+      </defs>
+      <path class="mattress"/>
+      <path class="pillow"/>
+      <g class="body">
+        <path class="duvet"/>
+        <path class="fold1"/>
+        <path class="fold2"/>
+        <path class="breath"/>
+        <path class="fold-lit"/>
+        <path class="arm"/>
+        <ellipse class="hand"/>
+      </g>
+      <g class="sleeper-head">
+        <path class="head"/>
+        <path class="hair"/>
+        <path class="hair-lit"/>
+      </g>
+      <ellipse class="cold"/>
+      <ellipse class="hand hand2"/>
+      <g class="handset"><rect class="hs-body" x="-30" y="-9" width="60" height="18" rx="5"/><rect class="hs-screen" x="-26" y="-6" width="52" height="12" rx="3"/></g>
+    </svg>
+    <div class="el-panel n-lead" aria-hidden="true"></div>
+    <article class="el-panel n-a">
+      <div class="cap">
+        <p class="cap-stage" data-ink>Falling asleep</p>
+        <p class="cap-time" data-ink>23:24</p>
+        <p class="cap-text" data-ink>Maya is asleep fourteen minutes after the lamp went dark. Lumen does nothing yet. It only listens.</p>
+      </div>
+    </article>
+    <article class="el-panel n-b">
+      <div class="cap">
+        <p class="cap-stage" data-ink>Deep sleep</p>
+        <p class="cap-time" data-ink>00:40</p>
+        <p class="cap-text" data-ink>Her chest rises eleven times a minute. The radar in the base reads it from 1.2 metres: no camera, no microphone, nothing on her wrist.</p>
+      </div>
+    </article>
+    <article class="el-panel n-c">
+      <div class="cap">
+        <p class="cap-stage" data-ink>Awake</p>
+        <p class="cap-time" data-ink>02:15</p>
+        <p class="cap-text" data-ink>She turns over, three minutes awake, and glances at her phone. The lamp stays dark, and the app will not hold it against her.</p>
+      </div>
+    </article>
+    <article class="el-panel n-d">
+      <div class="cap">
+        <p class="cap-stage" data-ink>REM</p>
+        <p class="cap-time" data-ink>03:50</p>
+        <p class="cap-text" data-ink>The dreaming stretch. Woken here, people come up groggy and cross. Lumen marks it and waits.</p>
+      </div>
+    </article>
+    <article class="el-panel n-e">
+      <div class="cap">
+        <p class="cap-stage" data-ink>Light sleep</p>
+        <p class="cap-time" data-ink>05:20</p>
+        <p class="cap-text" data-ink>Light sleep comes in waves now, and the window turns blue. Her alarm says 06:50; Lumen will wake her on a light wave before it.</p>
+      </div>
+    </article>
+    <div class="el-panel n-end" aria-hidden="true"></div>
+  </div>
+  <div class="bedside" aria-hidden="true"></div>
+</section>
+
+<!-- 3. 06:12 to 06:42. The climax, held: an ember in the glass, then amber that reaches the words
+     and the sleeper's line, then white-gold that overruns the room and becomes the morning. The
+     light's edge uncovers the waking as it passes. -->
+<section class="sunrise" id="sunrise" data-el-scene data-el-length="6" data-el-overlap="0.5">
+  <div class="el-stage">
+    <div class="spot spot-sun" data-glow="1"></div>
+    <div class="spot spot-sunend"></div>
+    <svg class="morning-line" viewBox="0 0 1440 300" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+      <path class="m-pillow" d="M520 160 C 520 100 556 88 606 88 S 694 98 694 160 Z"/>
+      <path class="duvet" d="M572 132 C 548 102 520 76 478 72 C 428 68 398 98 340 102 C 282 106 252 66 200 64 C 150 62 120 94 60 98 L 0 102 L 0 300 L 600 300 Z"/>
+      <path class="breath" d="M572 132 C 548 102 520 76 478 72 C 428 68 398 98 340 102 C 282 106 252 66 200 64 C 150 62 120 94 60 98 L 0 102"/>
+      <path class="m-hair" d="M640 84 C 630 58 590 56 572 74 C 560 88 548 100 530 108 C 556 116 590 116 606 108 C 626 104 644 100 640 84 Z"/>
+    </svg>
+    <div class="sun-copy" data-el-anim="0: opacity 1, y 0 | .5: opacity 1, y 0 | .57 in2: opacity 0, y -50">
+      <p class="kicker" data-ink data-el-reveal="fade" data-el-range="0 .04">06:12 &middot; Sunrise</p>
+      <h2 data-ink data-el-reveal="chars" data-el-range=".02 .12">The glass starts <em>to glow.</em></h2>
+      <div class="sun-lede" data-el-anim="0: opacity 1 | .25: opacity 1 | .3: opacity 0"><p class="lede" data-ink data-el-reveal="words" data-el-range=".06 .16">Thirty minutes before her alarm, on the first light wave of the morning: candle red, then amber, then the white of a clear day.</p></div>
+    </div>
+    <p class="lux" aria-hidden="true" data-el-anim="0: opacity 0 | .27: opacity 0 | .33: opacity 1 | .58: opacity 1 | .63: opacity 0"><span class="lux-n" data-ink>0.3</span><span class="lux-u" data-ink>lux</span></p>
+    <div class="awake-copy">
+      <p class="kicker" data-ink data-el-wipe="left in .64 .7">06:42 &middot; Awake</p>
+      <h2 data-ink data-el-wipe="left in .65 .76">Maya woke in light sleep, <em>eight minutes before her alarm.</em></h2>
+      <p class="lede" data-ink data-el-wipe="left in .72 .82">She works early shifts at the Northern General and used to press snooze three times. In the pilot she was out of bed in four minutes.</p>
+    </div>
+    <div class="figures" data-el-anim="0: opacity 0, y 30 | .78: opacity 0, y 30 | .88 out3: opacity 1, y 0">
+      <p><span class="fig" data-ink><span data-el-count>112</span> of 140</span><span class="fig-l" data-ink>pilot sleepers woke &ldquo;less groggy&rdquo; than with their alarm, over six weeks in Sheffield and Leeds</span></p>
+      <p><span class="fig" data-ink>11 &rarr; <span data-el-count>4</span> min</span><span class="fig-l" data-ink>median time from waking to standing up</span></p>
+    </div>
+  </div>
+</section>
+
+<!-- 4. 07:05. The room dims and the night just scrolled plays back as one band of light: dark for
+     deep sleep, a dim blue-grey for light sleep, a cold flicker at 02:15, red to amber to white at
+     the end, where the lamp stands. -->
+<section class="morning" id="app" data-el-scene data-el-length="3.2">
+  <div class="el-stage">
+    <div class="spot spot-morning" data-glow=".95"></div>
+    <div class="app-copy">
+      <p class="kicker" data-ink>07:05 &middot; Lumen Night, the app</p>
+      <h2 data-ink data-el-reveal="words">The night you just scrolled, <em>as one band of light.</em></h2>
+      <p class="lede" data-ink data-el-reveal="words" data-el-delay=".25">Awake, light, deep, dreaming, and the moment the sunrise began. One sentence underneath. No scores, no streaks.</p>
+    </div>
+    <div class="ribbon-wrap" aria-hidden="true">
+      <div class="ribbon" data-el-anim="0: --draw .02 | .58 inOut2: --draw 1">
+        <div class="rb-glow"></div>
+        <div class="rb-band"></div>
+        <div class="rb-flick"></div>
+      </div>
+      <div class="ribbon-axis"><span class="ax-1" data-ink>23:10 asleep</span><span class="ax-2" data-ink>02:15 awake</span><span class="ax-3" data-ink>03:50 dreaming</span><span class="ax-4" data-ink>06:12 sunrise</span></div>
+    </div>
+    <p class="app-line" data-ink data-el-anim="0: opacity 0, y 24 | .5: opacity 0, y 24 | .64 out3: opacity 1, y 0 | .9: opacity 1, y 0 | 1 inOut2: opacity 0, y 0">&ldquo;A long deep stretch before two. Sunrise began at 06:12; you woke at 06:42, in light sleep.&rdquo; <span class="app-src">Lumen Night, Tuesday 9 March</span></p>
+  </div>
+</section>
+
+<!-- 5. Made to keep. The lamp, large and lit by its own ring, comes apart along its axis and goes
+     back together. -->
+<section class="anatomy" id="lamp" data-el-scene data-el-length="3.6">
+  <div class="el-stage">
+    <div class="spot spot-anat" data-glow=".9" data-sep="1"></div>
+    <div class="anat-head" data-el-anim="0: opacity 0 | .01: opacity 0 | .07 out2: opacity 1">
+      <p class="kicker" data-ink>Made to keep</p>
+      <h2 data-ink data-el-reveal="words">Four parts, <em>one of them blown by hand.</em></h2>
+    </div>
+    <div class="labels">
+      <div class="lab lab-r" data-part="glass">
+        <h3 data-ink>The glass</h3>
+        <p data-ink>Blown at the Nov&aacute;k workshop in Kamenick&yacute; &Scaron;enov. No two shades are the same thickness, so each one is signed on the rim. Yours might be No.&nbsp;0413.</p>
+      </div>
+      <div class="lab lab-l" data-part="ring">
+        <h3 data-ink>Ninety-six LEDs</h3>
+        <p data-ink>From 1,800 K to 4,000 K, from 0.3 lux to 320. No buttons, no screen: tap the glass to dim, hold to switch off, two taps to snooze for nine minutes.</p>
+      </div>
+      <div class="lab lab-r" data-part="board">
+        <h3 data-ink>A radar, not a camera</h3>
+        <p data-ink>It reads the rise and fall of your chest from up to 1.5 metres. The night stays on the lamp; nothing goes to a server unless you turn on backup.</p>
+      </div>
+      <div class="lab lab-l" data-part="base">
+        <h3 data-ink>Solid ash or walnut</h3>
+        <p data-ink>Turned in Sheffield. 24 cm tall, 1.1 kg, on two metres of braided linen cord.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 6. Reserve, at 22:30 again: the day has passed, the room goes back to evening and the lamp
+     to reading light, with the button in its light. -->
+<section class="reserve" id="reserve">
+  <div class="spot spot-reserve" data-glow=".95"></div>
+  <div class="reserve-body">
+    <p class="kicker" data-ink>22:30 again &middot; pre-order</p>
+    <h2 data-ink data-el-reveal="words">Reserve one of <em>the first 1,200.</em></h2>
+    <p class="lede" data-ink>A £40 deposit holds your number, refundable until the day it ships. The rest is due in March 2027, when the lamps leave Sheffield for the UK and the EU.</p>
+    <div class="woods" role="group" aria-label="Choose the wood of the base">
+      <button type="button" class="wood" data-wood="ash" aria-pressed="true"><span class="wood-chip ash"></span><span class="wood-name">Ash</span><span class="wood-price">£289</span></button>
+      <button type="button" class="wood" data-wood="walnut" aria-pressed="false"><span class="wood-chip walnut"></span><span class="wood-name">Walnut</span><span class="wood-price">£319</span></button>
+    </div>
+    <p class="number" data-ink>Yours might be <span class="no">No.&nbsp;<span data-el-count>0413</span></span></p>
+    <button type="button" class="btn big" data-el-magnetic="0.04" data-reserve>Reserve in ash, £40 deposit</button>
+    <p class="reserve-msg" role="status" aria-live="polite" data-ink></p>
+    <p class="fine" data-ink>Three-year warranty. Broken shades replaced at cost, for as long as the workshop blows glass. Dispatch from March 2027.</p>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <p class="foot-loop" data-ink>It is half past ten. <em>The lamp starts to dim.</em></p>
+  <blockquote class="quote">
+    <p data-ink>&ldquo;For ten years I watched people in a sleep lab wake at the worst moment of their cycle, to an alarm. The light was always there. Nobody was using it.&rdquo;</p>
+    <footer data-ink>Ines Achterberg, founder, ten years a sleep lab technician</footer>
+  </blockquote>
+  <div class="foot-cols">
+    <p data-ink>Lumen Works &middot; nine people &middot; 41 Arundel Street, Sheffield S1 2NS</p>
+    <p data-ink>Lamp: 24 cm tall, 1.1 kg, USB-C, 2 m braided linen cord, standby 0.4 W</p>
+    <p data-ink>A kit example: the company, the people and the figures on this page are invented.</p>
+  </div>
+</footer>
+</body>
+</html>

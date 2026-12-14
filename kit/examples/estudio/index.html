@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="en" data-el-theme-blend="0.3">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marea Studio: brands for restaurants, festivals and night trains</title>
+<meta name="description" content="Marea is a twelve-person studio in Barcelona that makes identities and campaigns for food, culture and travel. Prices published. Call +34 900 000 000.">
+<meta name="theme-color" content="#F4EFE6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121110" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="../../engine/elevate.css">
+<link rel="stylesheet" href="css/marea.css">
+<script src="../../engine/elevate.js"></script>
+<script src="../../engine/elevate-fields.js" defer></script>
+<script src="js/art.js" defer></script>
+<script src="js/fields.js" defer></script>
+<script src="js/marea.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#work">Skip to the work</a>
+
+<!-- The opening: the page starts under the sea and the tide goes out. Driven by the engine's
+     curtain clock (--el-curtain); its own flat panels are switched off in css/marea.css. -->
+<div class="ebb" aria-hidden="true">
+  <div class="ebb-shallow">
+    <svg class="ebb-wave" viewBox="0 0 2400 100" preserveAspectRatio="none" focusable="false"><path d="M0 100V60C120 30 240 30 360 58S600 90 720 62S960 26 1080 54S1320 88 1440 60S1680 28 1800 56S2040 90 2160 62S2340 40 2400 52V100Z"/></svg>
+  </div>
+  <div class="ebb-deep">
+    <svg class="ebb-wave" viewBox="0 0 2400 100" preserveAspectRatio="none" focusable="false"><path class="ebb-fill" d="M0 100V58C150 22 300 22 450 56S750 92 900 58S1200 22 1350 56S1650 92 1800 58S2100 22 2250 56S2400 70 2400 60V100Z"/><path class="ebb-foam" d="M0 58C150 22 300 22 450 56S750 92 900 58S1200 22 1350 56S1650 92 1800 58S2100 22 2250 56S2400 70 2400 60"/></svg>
+    <p class="ebb-word">Marea</p>
+  </div>
+</div>
+
+<!-- The carrier: the waterline. It laps at the foot of the screen and rises with the page
+     (js/marea.js writes --tide); it takes the tint of each world it passes. -->
+<div class="tide" aria-hidden="true">
+  <svg class="tide-wave tide-back" viewBox="0 0 2400 80" preserveAspectRatio="none" focusable="false"><path d="M0 80V40C150 12 300 12 450 40S750 68 900 40S1200 12 1350 40S1650 68 1800 40S2100 12 2250 40S2400 60 2400 40V80Z"/></svg>
+  <svg class="tide-wave tide-front" viewBox="0 0 2400 80" preserveAspectRatio="none" focusable="false"><path class="tf-fill" d="M0 80V48C200 22 400 22 600 48S1000 74 1200 48S1600 22 1800 48S2200 74 2400 48V80Z"/><path class="tf-foam" d="M0 48C200 22 400 22 600 48S1000 74 1200 48S1600 22 1800 48S2200 74 2400 48"/></svg>
+  <div class="tide-body"></div>
+</div>
+
+<!-- Under the sea: depth, light and the studio's work sinking past. Shown once the page is under water. -->
+<div class="deep" aria-hidden="true"></div>
+
+<!-- The school of colour chips: they live in the water and come out to circle the hand. -->
+<div class="chips" aria-hidden="true"></div>
+
+<header class="nav">
+  <a class="brand" href="#top" aria-label="Marea Studio, back to the top"><span class="brand-mark" aria-hidden="true"></span>Marea</a>
+  <nav class="links" aria-label="Sections">
+    <a href="#work">Work</a>
+    <a href="#hire">Prices</a>
+    <a href="#call">Call</a>
+  </nav>
+  <a class="nav-call" href="tel:+34900000000">+34 900 000 000</a>
+  <button type="button" class="mode" data-el-mode-toggle aria-label="Switch light and dark"></button>
+</header>
+
+<main id="top">
+
+<!-- 0. Low tide: the pieces of the year's work, left behind on the wet paper. -->
+<section class="hero" data-el-intro="curtain">
+  <div class="hero-copy">
+    <p class="kicker">Marea Studio, Barcelona, since 2017</p>
+    <h1><span class="w">Brands</span> <span class="w">for</span> <span class="w">restaurants,</span> <span class="w">festivals</span> <span class="w">and</span> <em class="w">night</em> <em class="w">trains</em></h1>
+    <p class="lede">Twelve people making identities, campaigns and packaging for food, culture and travel, and for nothing else.</p>
+    <div class="actions">
+      <a class="btn" href="#work">See five clients</a>
+      <a class="btn ghost" href="tel:+34900000000">Call the studio</a>
+    </div>
+  </div>
+</section>
+
+<!-- 1. The counter: the sentence types itself and the three places it names are drawn as it does. -->
+<section class="counter" data-el-scene data-el-length="3" data-el-overlap="0.5">
+  <div class="el-stage">
+    <div class="counter-copy">
+      <p class="kicker" data-el-anim="0: opacity 0, y 20 | .06: opacity 1, y 0">How every job starts</p>
+      <h2 data-el-reveal="words" data-el-range=".04 .34">Every job starts at the counter, the box office or the platform, <em>never in a meeting room.</em></h2>
+      <div class="note" data-el-anim="0: opacity 0, y 30 | .38: opacity 0, y 30 | .52 out3: opacity 1, y 0">
+        <p>Before the first sketch, the team eats there, queues there or buys a ticket and rides. Twelve people, and the four on your job are the ones who went.</p>
+        <p class="sign">Inés Robles, founder</p>
+        <p class="twelve">Inés, Bruno, Carla, Tomás, Lucía, Pau, Noor, Joaquín, Mar, Elif, Dani and Rocío.</p>
+      </div>
+    </div>
+    <svg class="frieze" viewBox="0 0 1600 420" preserveAspectRatio="xMidYMax meet" aria-hidden="true" focusable="false" data-el-at=".5 is-four">
+      <path class="fz-ground" d="M0 404H1600"/>
+      <!-- the counter of a seafood bar -->
+      <g class="place" data-el-anim="0: opacity 0, y 60 | 1 out3: opacity 1, y 0" data-el-range=".12 .22">
+        <rect x="96" y="150" width="400" height="10" class="fz-ink"/>
+        <rect x="120" y="96" width="22" height="54" rx="4" class="fz-acc"/><rect x="152" y="80" width="18" height="70" rx="4" class="fz-ink"/><rect x="180" y="104" width="26" height="46" rx="4" class="fz-surf fz-line"/>
+        <rect x="330" y="70" width="140" height="64" rx="6" class="fz-teal"/>
+        <path class="fz-chalk" d="M352 102C366 88 392 86 410 98L426 88V116L410 106C392 118 366 116 352 102Z"/>
+        <rect x="70" y="282" width="452" height="20" class="fz-ink"/>
+        <rect x="88" y="302" width="416" height="102" class="fz-surf fz-line"/>
+        <path class="fz-tile" d="M88 330H504M88 358H504M88 386H504"/>
+        <path class="fz-line" d="M150 240V282M150 240H178"/><circle cx="182" cy="244" r="6" class="fz-acc"/>
+        <path class="fz-stool" d="M560 404V340M600 404V340M548 340H612"/>
+      </g>
+      <!-- the box office of a festival -->
+      <g class="place" data-el-anim="0: opacity 0, y 60 | 1 out3: opacity 1, y 0" data-el-range=".18 .28">
+        <path class="fz-orange fz-line" d="M650 404V170C650 110 700 64 780 64S910 110 910 170V404Z"/>
+        <rect x="690" y="196" width="180" height="104" rx="8" class="fz-ink"/>
+        <path class="fz-grille" d="M714 196V300M738 196V300M762 196V300M786 196V300M810 196V300M834 196V300"/>
+        <rect x="700" y="306" width="160" height="12" class="fz-ink"/>
+        <circle cx="780" cy="128" r="30" class="fz-ink"/>
+        <path class="fz-orange" d="M758 136H802V144H758ZM762 124H798V130H762Z"/>
+      </g>
+      <!-- the platform of a night train -->
+      <g class="place" data-el-anim="0: opacity 0, y 60 | 1 out3: opacity 1, y 0" data-el-range=".24 .34">
+        <rect x="1000" y="372" width="600" height="32" class="fz-surf fz-line"/>
+        <path class="fz-line" d="M1080 372V150"/>
+        <circle cx="1080" cy="122" r="34" class="fz-surf fz-line"/>
+        <path class="fz-line" d="M1080 122V100M1080 122L1096 132"/>
+        <path class="fz-plum fz-line" d="M1240 372V170C1240 140 1262 118 1292 118H1640V372Z"/>
+        <rect x="1280" y="170" width="70" height="70" rx="10" class="fz-brass"/>
+        <rect x="1380" y="170" width="70" height="70" rx="10" class="fz-brass"/>
+        <rect x="1480" y="170" width="70" height="70" rx="10" class="fz-brass"/>
+        <path class="fz-chalk-line" d="M1240 290H1640"/>
+      </g>
+      <!-- twelve people walk in; four of them step forward -->
+      <g class="crowd" data-el-anim="0: x -1100 | 1 out2: x 0" data-el-range=".28 .52">
+        <g class="who"><circle cx="300" cy="318" r="11"/><path d="M286 404L290 336H310L314 404Z"/></g>
+        <g class="who four"><circle cx="372" cy="314" r="12"/><path d="M356 404L361 330H383L388 404Z"/></g>
+        <g class="who"><circle cx="438" cy="320" r="10"/><path d="M425 404L429 338H447L451 404Z"/></g>
+        <g class="who"><circle cx="560" cy="316" r="11"/><path d="M546 404L550 334H570L574 404Z"/></g>
+        <g class="who four"><circle cx="626" cy="312" r="12"/><path d="M610 404L615 328H637L642 404Z"/></g>
+        <g class="who"><circle cx="694" cy="320" r="10"/><path d="M681 404L685 338H703L707 404Z"/></g>
+        <g class="who"><circle cx="946" cy="316" r="11"/><path d="M932 404L936 334H956L960 404Z"/></g>
+        <g class="who four"><circle cx="1010" cy="312" r="12"/><path d="M994 404L999 328H1021L1026 404Z"/></g>
+        <g class="who"><circle cx="1150" cy="318" r="11"/><path d="M1136 404L1140 336H1160L1164 404Z"/></g>
+        <g class="who"><circle cx="1196" cy="322" r="10"/><path d="M1183 404L1187 340H1205L1209 404Z"/></g>
+        <g class="who four"><circle cx="1330" cy="310" r="12"/><path d="M1314 372L1319 326H1341L1346 372Z"/></g>
+        <g class="who"><circle cx="1420" cy="314" r="11"/><path d="M1406 372L1410 332H1430L1434 372Z"/></g>
+      </g>
+    </svg>
+  </div>
+</section>
+
+<!-- 2. Five seas: the axis turns and each client is a world the page enters. -->
+<section class="reel" id="work" data-el-scene="horizontal" data-el-ratio="1.4" data-el-overlap="1.1" data-el-phone="pin">
+  <div class="el-stage">
+    <div class="el-track">
+      <div class="el-panel spacer" aria-hidden="true"></div>
+
+      <article class="el-panel world case-salitre" data-el-theme="salitre" aria-labelledby="c-salitre">
+        <svg class="edge" viewBox="0 0 60 1000" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path class="edge-fill" d="M60 0H30C10 50 10 50 30 100S50 150 30 200S10 250 30 300S50 350 30 400S10 450 30 500S50 550 30 600S10 650 30 700S50 750 30 800S10 850 30 900S50 950 30 1000H60Z"/><path class="edge-foam" d="M30 0C10 50 10 50 30 100S50 150 30 200S10 250 30 300S50 350 30 400S10 450 30 500S50 550 30 600S10 650 30 700S50 750 30 800S10 850 30 900S50 950 30 1000"/></svg>
+        <div class="tiles" aria-hidden="true">
+          <svg class="tiles-svg" viewBox="0 0 960 960" preserveAspectRatio="xMinYMid slice" focusable="false">
+            <defs>
+              <pattern id="p-salitre" width="96" height="96" patternUnits="userSpaceOnUse">
+                <rect width="96" height="96" class="f-surf"/>
+                <path class="f-ink" d="M0 0H40A40 40 0 0 1 0 40Z M96 40A40 40 0 0 1 56 0H96Z M56 96A40 40 0 0 1 96 56V96Z M0 56A40 40 0 0 1 40 96H0Z"/>
+                <path class="f-ink" d="M48 20L55 41L76 48L55 55L48 76L41 55L20 48L41 41Z"/>
+                <circle cx="48" cy="48" r="6" class="f-surf"/>
+                <path class="s-bg" fill="none" stroke-width="2" d="M0 .5H96M.5 0V96"/>
+              </pattern>
+            </defs>
+            <rect width="960" height="960" fill="url(#p-salitre)"/>
+          </svg>
+          <svg class="edge edge-in" viewBox="0 0 60 1000" preserveAspectRatio="none" focusable="false"><path class="edge-fill" d="M0 0H30C10 50 10 50 30 100S50 150 30 200S10 250 30 300S50 350 30 400S10 450 30 500S50 550 30 600S10 650 30 700S50 750 30 800S10 850 30 900S50 950 30 1000H0Z"/></svg>
+        </div>
+        <svg class="fish-tile" viewBox="0 0 96 96" aria-hidden="true" focusable="false">
+          <rect width="96" height="96" class="f-acc"/>
+          <rect x="5" y="5" width="86" height="86" class="s-accink" fill="none" stroke-width="1.4"/>
+          <path class="f-accink" d="M14 48C27 29 53 27 70 42L85 30V66L70 54C53 69 27 67 14 48Z"/>
+          <circle cx="29" cy="45" r="3.6" class="f-acc"/>
+          <path class="s-acc" d="M42 37C46 44 46 52 42 59" fill="none" stroke-width="2.4" stroke-linecap="round"/>
+          <path class="s-acc" d="M52 40C55 45 55 51 52 56" fill="none" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+        <div class="world-copy">
+          <p class="kicker">Selected work, 2024 to 2026</p>
+          <h2 class="reel-title">Five clients, <em>five seas</em></h2>
+          <p class="num"><span data-el-count>180</span></p>
+          <p class="num-cap">covers on its first Tuesday</p>
+          <h3 id="c-salitre">Salitre <span class="where">Food, Cádiz, 2025</span></h3>
+          <p class="body">A seafood bar in the Barrio de la Viña. Name, identity, menus, and 1,400 tiles painted by hand in Triana.</p>
+        </div>
+      </article>
+
+      <article class="el-panel world case-hondo" data-el-theme="hondo" aria-labelledby="c-hondo">
+        <svg class="edge" viewBox="0 0 60 1000" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path class="edge-fill" d="M60 0H30C10 50 10 50 30 100S50 150 30 200S10 250 30 300S50 350 30 400S10 450 30 500S50 550 30 600S10 650 30 700S50 750 30 800S10 850 30 900S50 950 30 1000H60Z"/><path class="edge-foam" d="M30 0C10 50 10 50 30 100S50 150 30 200S10 250 30 300S50 350 30 400S10 450 30 500S50 550 30 600S10 650 30 700S50 750 30 800S10 850 30 900S50 950 30 1000"/></svg>
+        <p class="num hondo-num"><span data-el-count>14,000</span></p>
+        <svg class="hondo-sun" viewBox="0 0 400 400" aria-hidden="true" focusable="false">
+          <circle cx="200" cy="200" r="198" class="f-dust"/>
+          <g class="f-ink"><rect x="0" y="236" width="400" height="9"/><rect x="0" y="262" width="400" height="14"/><rect x="0" y="294" width="400" height="20"/><rect x="0" y="334" width="400" height="28"/></g>
+        </svg>
+        <svg class="quarry" viewBox="0 0 1600 420" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+          <path class="f-ink" d="M0 100H760V140H900V60H1060V120H1240V90H1420V150H1600V420H0Z"/>
+          <g class="f-acc2"><circle cx="230" cy="146" r="5"/><circle cx="600" cy="156" r="5"/><circle cx="930" cy="48" r="6"/><circle cx="1300" cy="78" r="5"/><circle cx="1500" cy="138" r="5"/></g>
+          <path class="s-acc2" fill="none" stroke-width="1.5" d="M230 146V120M600 156V130M930 48V20M1300 78V50M1500 138V110"/>
+        </svg>
+        <p class="num-cap hondo-cap">tickets, sold out 19 days early</p>
+        <div class="world-copy hondo-copy">
+          <h3 id="c-hondo">Festival Hondo <span class="where">Culture, Lleida, 2024</span></h3>
+          <p class="body">Three nights of music in a disused quarry. Identity, posters and a campaign lit like the quarry lamps.</p>
+        </div>
+      </article>
+
+      <article class="el-panel world case-tren" data-el-theme="tren" aria-labelledby="c-tren">
+        <svg class="edge" viewBox="0 0 60 1000" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path class="edge-fill" d="M60 0H30C10 50 10 50 30 100S50 150 30 200S10 250 30 300S50 350 30 400S10 450 30 500S50 550 30 600S10 650 30 700S50 750 30 800S10 850 30 900S50 950 30 1000H60Z"/><path class="edge-foam" d="M30 0C10 50 10 50 30 100S50 150 30 200S10 250 30 300S50 350 30 400S10 450 30 500S50 550 30 600S10 650 30 700S50 750 30 800S10 850 30 900S50 950 30 1000"/></svg>
+        <div class="world-copy tren-copy">
+          <h3 id="c-tren">Tren Lento <span class="where">Travel, Madrid to Lisbon, 2025</span></h3>
+          <p class="body">A night train that takes nine hours on purpose. A campaign about the dinner car, the bunk and the 07:55 arrival on the river.</p>
+        </div>
+        <svg class="tren-window" viewBox="0 0 1400 660" preserveAspectRatio="xMinYMid slice" aria-hidden="true" focusable="false">
+          <defs><clipPath id="glass"><rect x="40" y="40" width="1320" height="580" rx="70"/></clipPath></defs>
+          <rect x="0" y="0" width="1400" height="660" rx="96" class="f-brass"/>
+          <rect x="18" y="18" width="1364" height="624" rx="84" class="f-surf"/>
+          <g clip-path="url(#glass)">
+            <rect x="0" y="0" width="1400" height="660" class="f-night"/>
+            <g class="t-far"><circle cx="980" cy="170" r="70" class="f-acc"/><circle cx="954" cy="152" r="64" class="f-night"/>
+              <g class="f-star"><rect x="200" y="120" width="4" height="4"/><rect x="420" y="80" width="3" height="3"/><rect x="620" y="150" width="4" height="4"/><rect x="1180" y="110" width="3" height="3"/><rect x="1300" y="210" width="4" height="4"/><rect x="760" y="60" width="3" height="3"/></g></g>
+            <path class="t-mid f-hill1" d="M-200 420C60 330 260 360 480 400S860 320 1100 350S1500 300 1700 340V660H-200Z"/>
+            <g class="t-near"><path class="f-hill2" d="M-300 500C40 450 300 520 560 480S1000 440 1300 490S1700 460 1800 470V660H-300Z"/>
+              <g class="f-acc"><rect x="180" y="470" width="8" height="8"/><rect x="204" y="476" width="6" height="6"/><rect x="640" y="462" width="8" height="8"/><rect x="1040" y="468" width="7" height="7"/><rect x="1064" y="474" width="6" height="6"/></g></g>
+            <path class="t-wire s-acc" fill="none" stroke-width="2" d="M-100 236C200 270 460 268 720 236S1200 210 1500 232"/>
+          </g>
+          <rect x="40" y="318" width="1320" height="6" class="f-brass"/>
+        </svg>
+        <svg class="ticket" viewBox="0 0 300 120" aria-hidden="true" focusable="false">
+          <rect x="0" y="0" width="300" height="120" rx="10" class="f-cream"/>
+          <path class="s-plum" stroke-dasharray="4 5" stroke-width="2" d="M220 8V112"/>
+          <text x="22" y="44" class="t-ticket">MADRID 22:40</text>
+          <text x="22" y="78" class="t-ticket">LISBOA 07:55</text>
+          <text x="22" y="102" class="t-tiny">CAR 4, BUNK 11, DINNER INCLUDED</text>
+          <circle cx="260" cy="60" r="22" class="f-acc"/>
+        </svg>
+        <div class="tren-num">
+          <p class="num">52 <span class="arrow" aria-hidden="true">to</span> <span data-el-count>88</span>&nbsp;%</p>
+          <p class="num-cap">occupancy, in one season</p>
+        </div>
+      </article>
+
+      <article class="el-panel world case-ojo" data-el-theme="ojo" aria-labelledby="c-ojo">
+        <svg class="edge" viewBox="0 0 60 1000" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path class="edge-fill" d="M60 0H30C10 50 10 50 30 100S50 150 30 200S10 250 30 300S50 350 30 400S10 450 30 500S50 550 30 600S10 650 30 700S50 750 30 800S10 850 30 900S50 950 30 1000H60Z"/><path class="edge-foam" d="M30 0C10 50 10 50 30 100S50 150 30 200S10 250 30 300S50 350 30 400S10 450 30 500S50 550 30 600S10 650 30 700S50 750 30 800S10 850 30 900S50 950 30 1000"/></svg>
+        <svg class="script" viewBox="0 0 1000 200" preserveAspectRatio="xMinYMid meet" aria-hidden="true" focusable="false"><text x="0" y="150" class="t-script">lettered by hand</text></svg>
+        <svg class="bottles" viewBox="0 0 560 860" preserveAspectRatio="xMidYMax meet" aria-hidden="true" focusable="false">
+          <g class="bottle b1">
+            <path class="f-bottle" d="M76 40H112V190C112 236 176 252 176 318V850H12V318C12 252 76 236 76 190Z"/>
+            <rect x="70" y="20" width="48" height="74" rx="5" class="f-acc"/>
+            <rect x="24" y="420" width="140" height="230" rx="4" class="f-cream"/>
+            <circle cx="94" cy="494" r="40" class="s-tomato" fill="none" stroke-width="5"/><circle cx="94" cy="494" r="16" class="f-tomato"/><circle cx="100" cy="488" r="5" class="f-cream"/>
+            <text x="94" y="588" text-anchor="middle" class="t-label">Bruma</text>
+            <text x="94" y="620" text-anchor="middle" class="t-small2">Macabeo, 2025</text>
+          </g>
+          <g class="bottle b2">
+            <path class="f-bottle2" d="M266 10H302V170C302 220 370 238 370 306V850H198V306C198 238 266 220 266 170Z"/>
+            <rect x="260" y="0" width="48" height="70" rx="5" class="f-ink"/>
+            <rect x="210" y="400" width="148" height="250" rx="4" class="f-acc"/>
+            <path class="s-tomato" fill="none" stroke-width="5" stroke-linecap="round" d="M236 470C256 440 290 440 310 462S344 486 334 470"/>
+            <text x="284" y="572" text-anchor="middle" class="t-label">Lía</text>
+            <text x="284" y="606" text-anchor="middle" class="t-small2">Garnacha, 2024</text>
+          </g>
+          <g class="bottle b3">
+            <path class="f-bottle" d="M456 60H492V206C492 252 552 268 552 330V850H396V330C396 268 456 252 456 206Z"/>
+            <rect x="450" y="40" width="48" height="72" rx="5" class="f-cream"/>
+            <rect x="406" y="440" width="136" height="220" rx="4" class="f-cream"/>
+            <path class="f-tomato" d="M474 470L500 520H448Z"/>
+            <text x="474" y="590" text-anchor="middle" class="t-label">Fondo</text>
+            <text x="474" y="622" text-anchor="middle" class="t-small2">Monastrell, 2023</text>
+          </g>
+        </svg>
+        <div class="world-copy ojo-copy">
+          <p class="num"><span data-el-count>61</span></p>
+          <p class="num-cap">restaurant lists in eight months</p>
+          <h3 id="c-ojo">Ojo de Pez <span class="where">Food, Valencia, 2026</span></h3>
+          <p class="body">A natural wine importer with 23 wines and no marketing team. One label system, 23 names lettered by hand.</p>
+        </div>
+      </article>
+
+      <article class="el-panel world case-viento" data-el-theme="viento" aria-labelledby="c-viento">
+        <svg class="edge" viewBox="0 0 60 1000" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path class="edge-fill" d="M60 0H30C10 50 10 50 30 100S50 150 30 200S10 250 30 300S50 350 30 400S10 450 30 500S50 550 30 600S10 650 30 700S50 750 30 800S10 850 30 900S50 950 30 1000H60Z"/><path class="edge-foam" d="M30 0C10 50 10 50 30 100S50 150 30 200S10 250 30 300S50 350 30 400S10 450 30 500S50 550 30 600S10 650 30 700S50 750 30 800S10 850 30 900S50 950 30 1000"/></svg>
+        <div class="world-copy viento-copy">
+          <h3 id="c-viento">Museo del Viento <span class="where">Culture, Fuerteventura, 2026</span></h3>
+          <p class="body">A museum whose best rooms are outside. Identity and wayfinding that stay readable in a force 6 wind, tested on the beach for four weekends.</p>
+        </div>
+        <p class="num viento-num"><span class="force">Force</span> <span data-el-count>6</span></p>
+        <svg class="kites" viewBox="0 0 1200 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+          <g class="kite k1">
+            <path class="s-ink" fill="none" stroke-width="2" d="M300 330C260 480 360 600 280 760S200 880 240 960"/>
+            <path class="f-acc" d="M300 90L392 210L300 330L208 210Z"/><path class="f-ink" d="M300 90L392 210H300Z" opacity=".25"/>
+            <path class="s-ink" fill="none" stroke-width="3" d="M300 90V330M208 210H392"/>
+            <path class="s-ink" fill="none" stroke-width="2" d="M300 330C290 360 316 372 304 400"/><path class="f-sand" d="M296 350l14 6-8 10zM300 380l14 4-10 10z"/>
+          </g>
+          <g class="kite k2">
+            <path class="s-ink" fill="none" stroke-width="1.6" d="M760 260C800 420 700 560 780 700S860 880 820 960"/>
+            <path class="f-ink" d="M760 60L830 160L760 260L690 160Z"/>
+            <path class="s-bg" fill="none" stroke-width="2" d="M760 60V260M690 160H830"/>
+          </g>
+          <g class="kite k3">
+            <path class="s-ink" fill="none" stroke-width="1.2" d="M1040 200C1010 330 1080 440 1030 560S980 760 1010 960"/>
+            <path class="f-sand" d="M1040 90L1080 145L1040 200L1000 145Z"/>
+            <path class="s-ink" fill="none" stroke-width="1.6" d="M1040 90V200M1000 145H1080"/>
+          </g>
+        </svg>
+        <svg class="dunes" viewBox="0 0 1600 300" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+          <path class="f-sand" d="M0 120C200 60 380 90 560 130S960 60 1200 100S1500 120 1600 90V300H0Z"/>
+          <path class="f-sand2" d="M0 190C260 150 520 200 820 180S1340 140 1600 170V300H0Z"/>
+        </svg>
+        <svg class="signpost" viewBox="0 0 300 520" aria-hidden="true" focusable="false">
+          <rect x="138" y="120" width="24" height="400" class="f-ink"/>
+          <rect x="0" y="80" width="300" height="104" rx="10" class="f-ink"/>
+          <text x="24" y="146" class="t-sign">Room 3, the beach</text>
+          <path class="f-acc" d="M262 112L290 132L262 152Z"/>
+          <rect x="40" y="206" width="220" height="70" rx="8" class="f-acc"/>
+          <text x="58" y="250" class="t-sign2">Kites, 200 m</text>
+        </svg>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- 3. High water: the sea rises into the sky and climbs over the words. The signature. -->
+<section class="high" data-el-scene data-el-length="5" data-el-overlap="1">
+  <div class="el-stage">
+    <i data-el-at=".02 tide-off" data-el-at-target="html" aria-hidden="true"></i>
+    <i data-el-at=".01 reel-gone" data-el-at-target="html" aria-hidden="true"></i>
+    <div class="high-copy" data-el-anim="0: y 0, opacity 1 | .63: y 0, opacity 1 | .7: y 60, opacity 0">
+      <p class="kicker" data-el-anim="0: opacity 0, y 20 | .14: opacity 0, y 20 | .18: opacity 1, y 0">Who works on your brand</p>
+      <h2 data-el-reveal="words" data-el-range=".15 .32">The same four people, from the first call to the <em>opening night</em></h2>
+      <p class="lede" data-el-anim="0: opacity 0, y 24 | .3: opacity 0, y 24 | .38 out3: opacity 1, y 0">A strategist, a designer, a writer and a producer. Nobody hands your job to someone you have not met.</p>
+    </div>
+    <!-- The four: a strategist, a designer, a writer and a producer, standing where the sea will come. -->
+    <svg class="four-people" viewBox="50 180 910 420" preserveAspectRatio="xMidYMax meet" aria-hidden="true" focusable="false" data-el-anim="0: opacity 0, y 80 | .1: opacity 0, y 80 | .22 out3: opacity 1, y 0 | .64: opacity 1, y 0 | .72: opacity 0, y 160">
+      <g class="person"><rect x="86" y="470" width="26" height="130" rx="6" fill="#0E2233"/><rect x="128" y="470" width="26" height="130" rx="6" fill="#0E2233"/><path d="M58 488L70 322Q120 298 170 322L182 488Z" fill="#1C8A84"/><circle cx="120" cy="262" r="46" fill="#E8B48A"/><path d="M74 256Q74 206 120 208Q166 206 166 256Q150 228 120 230Q90 228 74 256Z" fill="#2A1A12"/><circle cx="104" cy="264" r="5" fill="#0E2233"/><circle cx="136" cy="264" r="5" fill="#0E2233"/><path d="M108 284Q120 294 132 284" fill="none" stroke="#0E2233" stroke-width="4" stroke-linecap="round"/><path d="M160 340L194 410" stroke="#1C8A84" stroke-width="24" stroke-linecap="round"/><path d="M80 340L70 450" stroke="#1C8A84" stroke-width="24" stroke-linecap="round"/><rect x="172" y="330" width="110" height="146" rx="6" fill="#FFFBF3"/><path d="M186 450L212 420L232 432L266 368" fill="none" stroke="#FF3D2E" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="266" cy="366" r="9" fill="#FF3D2E"/><path d="M186 352H240" stroke="#0E2233" stroke-width="4"/><circle cx="196" cy="412" r="11" fill="#E8B48A"/></g>
+      <g class="person"><rect x="306" y="470" width="26" height="130" rx="6" fill="#0E2233"/><rect x="348" y="470" width="26" height="130" rx="6" fill="#0E2233"/><path d="M278 488L290 322Q340 298 390 322L402 488Z" fill="#D9A44A"/><circle cx="340" cy="262" r="46" fill="#8A5A3C"/><circle cx="340" cy="206" r="22" fill="#0E2233"/><path d="M294 258Q292 214 340 214Q388 214 386 258Q360 236 294 258Z" fill="#0E2233"/><circle cx="324" cy="264" r="5" fill="#0E2233"/><circle cx="356" cy="264" r="5" fill="#0E2233"/><path d="M328 284Q340 294 352 284" fill="none" stroke="#0E2233" stroke-width="4" stroke-linecap="round"/><path d="M300 340L284 450" stroke="#D9A44A" stroke-width="24" stroke-linecap="round"/><path d="M380 336L424 250" stroke="#D9A44A" stroke-width="24" stroke-linecap="round"/><g transform="translate(432 236) rotate(28)"><rect x="-13" y="-176" width="26" height="22" rx="3" fill="#FF9C86"/><rect x="-13" y="-156" width="26" height="156" fill="#FF3D2E"/><rect x="-13" y="-156" width="8" height="156" fill="#FFFFFF" opacity=".35"/><path d="M-13 0H13L0 30Z" fill="#F6E6D4"/><path d="M-4 20H4L0 30Z" fill="#0E2233"/></g><circle cx="424" cy="250" r="12" fill="#8A5A3C"/></g>
+      <g class="person"><path d="M508 262Q504 200 560 204Q616 200 612 262L618 336H502Z" fill="#6B2E1A"/><rect x="526" y="470" width="26" height="130" rx="6" fill="#0E2233"/><rect x="568" y="470" width="26" height="130" rx="6" fill="#0E2233"/><path d="M498 488L510 322Q560 298 610 322L622 488Z" fill="#8A4A82"/><circle cx="560" cy="262" r="46" fill="#F2C9A0"/><path d="M514 250Q520 212 560 212Q600 212 606 250Q560 236 514 250Z" fill="#6B2E1A"/><circle cx="544" cy="264" r="12" fill="none" stroke="#0E2233" stroke-width="3"/><circle cx="576" cy="264" r="12" fill="none" stroke="#0E2233" stroke-width="3"/><circle cx="544" cy="264" r="5" fill="#0E2233"/><circle cx="576" cy="264" r="5" fill="#0E2233"/><path d="M548 284Q560 294 572 284" fill="none" stroke="#0E2233" stroke-width="4" stroke-linecap="round"/><path d="M520 340L502 380" stroke="#8A4A82" stroke-width="24" stroke-linecap="round"/><path d="M600 340L618 380" stroke="#8A4A82" stroke-width="24" stroke-linecap="round"/><path d="M490 372H630V520Q600 540 560 526T490 534Z" fill="#FFFBF3"/><path d="M508 400H610M508 422H600M508 444H612M508 466H580M508 488H604" stroke="#0E2233" stroke-width="5" stroke-linecap="round"/><circle cx="498" cy="380" r="11" fill="#F2C9A0"/><circle cx="622" cy="380" r="11" fill="#F2C9A0"/></g>
+      <g class="person"><rect x="726" y="470" width="26" height="130" rx="6" fill="#0E2233"/><rect x="768" y="470" width="26" height="130" rx="6" fill="#0E2233"/><path d="M698 488L710 322Q760 298 810 322L822 488Z" fill="#FF3D2E"/><circle cx="760" cy="262" r="46" fill="#C68B5E"/><path d="M716 246Q716 200 760 200Q804 200 804 246Z" fill="#0E5552"/><rect x="710" y="240" width="100" height="12" rx="6" fill="#0E5552"/><circle cx="760" cy="196" r="10" fill="#FFB547"/><circle cx="744" cy="264" r="5" fill="#0E2233"/><circle cx="776" cy="264" r="5" fill="#0E2233"/><path d="M748 284Q760 294 772 284" fill="none" stroke="#0E2233" stroke-width="4" stroke-linecap="round"/><path d="M720 340L690 420" stroke="#FF3D2E" stroke-width="24" stroke-linecap="round"/><path d="M800 336L840 306" stroke="#FF3D2E" stroke-width="24" stroke-linecap="round"/><path d="M834 292L834 322L910 352L910 262Z" fill="#F6E6D4"/><rect x="820" y="290" width="18" height="34" rx="4" fill="#0E2233"/><path d="M910 262V352" stroke="#FF6A1A" stroke-width="8"/><path d="M926 284Q938 307 926 330M944 272Q960 307 944 342" fill="none" stroke="#FFFBF3" stroke-width="5" stroke-linecap="round"/><circle cx="840" cy="306" r="12" fill="#C68B5E"/><rect x="642" y="396" width="64" height="86" rx="5" fill="#B8291A"/><rect x="650" y="408" width="48" height="66" fill="#FFFBF3"/><path d="M658 424H690M658 440H690M658 456H680" stroke="#0E2233" stroke-width="4"/><circle cx="690" cy="420" r="11" fill="#C68B5E"/></g>
+    </svg>
+    <!-- The same words seen through the water: foam where the tide has passed. Decoration only. -->
+    <div class="drowned w-sea" aria-hidden="true" data-el-anim="0: y 0, opacity 1 | .63: y 0, opacity 1 | .7: y 60, opacity 0">
+      <p class="kicker">Who works on your brand</p>
+      <p class="drowned-h">The same four people, from the first call to the <em>opening night</em></p>
+      <p class="lede">A strategist, a designer, a writer and a producer. Nobody hands your job to someone you have not met.</p>
+    </div>
+    <div class="water" data-el-flood="sea" data-el-flood-center="false" data-el-range=".34 .74" data-el-ease="inOut2"></div>
+    <svg class="crest" viewBox="0 0 2400 60" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+      <path class="crest-fill" d="M0 40 C150 10 300 10 450 40 S750 70 900 40 S1200 10 1350 40 S1650 70 1800 40 S2100 10 2250 40 S2400 70 2400 40 V60 H0 Z"/>
+      <path class="crest-foam" d="M0 40 C150 10 300 10 450 40 S750 70 900 40 S1200 10 1350 40 S1650 70 1800 40 S2100 10 2250 40 S2400 70 2400 40"/>
+    </svg>
+    <div class="after w-sea">
+      <p class="kicker" data-el-anim="0: opacity 0 | .7: opacity 0 | .74: opacity 1">High water</p>
+      <h2 data-el-reveal="chars" data-el-range=".71 .84">Prices are published. <em>Here they are.</em></h2>
+    </div>
+  </div>
+</section>
+
+<!-- 4. Three ways to hire: one offer per screen, its piece of work and its price at full size,
+     then the three shrink side by side into one compare frame (--k drives the shrink in CSS). -->
+<section class="hire" id="hire" data-el-theme="sea" data-el-scene data-el-length="4.5">
+  <div class="el-stage">
+    <p class="kicker hire-kicker">Three ways to hire Marea</p>
+    <div class="offers">
+      <article class="offer o1" data-el-anim="0: opacity 1, y 0, --k 0 | .18: opacity 1, y 0, --k 0 | .24: opacity 0, y -18vh, --k 0 | .25: opacity 0, y 12vh, --k 1 | .74: opacity 0, y 12vh, --k 1 | .84 out3: opacity 1, y 0, --k 1">
+        <div class="offer-in">
+          <div class="bob">
+            <svg class="obj" viewBox="0 0 300 400" aria-hidden="true" focusable="false">
+              <rect x="0" y="0" width="300" height="400" rx="8" class="f-menu"/>
+              <rect x="16" y="16" width="268" height="368" rx="4" class="s-menu" fill="none" stroke-width="1.5"/>
+              <circle cx="150" cy="70" r="26" class="f-teal"/><path class="f-chalk" d="M132 70C138 62 152 60 160 66L168 60V80L160 74C152 80 138 78 132 70Z"/>
+              <text x="150" y="134" text-anchor="middle" class="t-menu-h">La Barra</text>
+              <g class="t-menu"><text x="40" y="186">Ortiguillas</text><text x="260" y="186" text-anchor="end">9</text>
+              <text x="40" y="218">Tortillita</text><text x="260" y="218" text-anchor="end">7</text>
+              <text x="40" y="250">Atún de almadraba</text><text x="260" y="250" text-anchor="end">18</text>
+              <text x="40" y="282">Papas aliñás</text><text x="260" y="282" text-anchor="end">6</text></g>
+              <rect x="110" y="330" width="80" height="6" class="f-coral"/>
+            </svg>
+          </div>
+          <div class="txt">
+            <p class="when">Six weeks</p>
+            <h3>An identity for <em>one place</em></h3>
+            <p class="price"><span>from</span> 18,000&nbsp;€</p>
+            <p class="body">A restaurant, a bar, a small festival. Name check, logo, type, colours, menus or posters, signage, and a guide your staff will read.</p>
+          </div>
+        </div>
+      </article>
+      <article class="offer o2" data-el-anim="0: opacity 0, y 40vh, --k 0 | .25: opacity 0, y 40vh, --k 0 | .33 out3: opacity 1, y 0, --k 0 | .46: opacity 1, y 0, --k 0 | .52: opacity 0, y -18vh, --k 0 | .53: opacity 0, y 12vh, --k 1 | .77: opacity 0, y 12vh, --k 1 | .87 out3: opacity 1, y 0, --k 1">
+        <div class="offer-in">
+          <div class="bob">
+            <svg class="obj" viewBox="0 0 300 420" aria-hidden="true" focusable="false">
+              <rect x="0" y="0" width="300" height="420" rx="4" class="f-night2"/>
+              <circle cx="150" cy="150" r="104" class="f-orange"/>
+              <g class="f-night2"><rect x="0" y="170" width="300" height="7"/><rect x="0" y="190" width="300" height="11"/><rect x="0" y="214" width="300" height="16"/></g>
+              <text x="150" y="328" text-anchor="middle" class="t-poster">OPENS</text>
+              <text x="150" y="364" text-anchor="middle" class="t-poster-s">FRIDAY 14 JUNE, 21:00</text>
+              <text x="150" y="394" text-anchor="middle" class="t-poster-xs">THE NEW PLACE ON YOUR STREET</text>
+            </svg>
+          </div>
+          <div class="txt">
+            <p class="when">Ten to fourteen weeks</p>
+            <h3>An identity and <em>its launch</em></h3>
+            <p class="price"><span>from</span> 42,000&nbsp;€</p>
+            <p class="body">Everything in the first, plus the campaign that opens the doors: posters, film, social, the press kit and the launch night.</p>
+          </div>
+        </div>
+      </article>
+      <article class="offer o3" data-el-anim="0: opacity 0, y 40vh, --k 0 | .53: opacity 0, y 40vh, --k 0 | .61 out3: opacity 1, y 0, --k 0 | .72: opacity 1, y 0, --k 0 | .82 out3: opacity 1, y 0, --k 1">
+        <div class="offer-in">
+          <div class="bob">
+            <svg class="obj" viewBox="0 0 420 360" aria-hidden="true" focusable="false">
+              <rect x="96" y="230" width="16" height="130" class="f-post"/><rect x="308" y="230" width="16" height="130" class="f-post"/>
+              <rect x="0" y="0" width="420" height="250" rx="6" class="f-post"/>
+              <rect x="12" y="12" width="396" height="226" rx="2" class="f-sky"/>
+              <circle cx="330" cy="80" r="34" class="f-cream"/><circle cx="316" cy="70" r="30" class="f-sky"/>
+              <path class="f-hillb" d="M12 180C90 150 170 170 240 182S360 160 408 170V238H12Z"/>
+              <text x="40" y="104" class="t-bill">Ride slow.</text>
+              <text x="42" y="138" class="t-bill-s">MADRID 22:40, LISBOA 07:55</text>
+            </svg>
+          </div>
+          <div class="txt">
+            <p class="when">Eight weeks</p>
+            <h3>A campaign for a brand <em>that already works</em></h3>
+            <p class="price"><span>from</span> 24,000&nbsp;€</p>
+            <p class="body">One idea carried through outdoor, social, print and the shop window. For clients whose identity is fine and whose phone is quiet.</p>
+          </div>
+        </div>
+      </article>
+    </div>
+    <p class="hire-note" data-el-anim="0: opacity 0 | .8: opacity 0 | .88: opacity 1">Each price includes the four people and two rounds of changes. VAT not included.</p>
+  </div>
+</section>
+
+<!-- 5. Call: on the sea floor, the twelve names ride a wave and the phone number is the one coral thing. -->
+<section class="call" id="call" data-el-theme="sea">
+  <div class="names" aria-hidden="true" data-el-curve="wave" data-el-ribbon data-el-speed="34" data-el-gap="   ">Inés, Bruno, Carla, Tomás, Lucía, Pau, Noor, Joaquín, Mar, Elif, Dani and Rocío answer the phone</div>
+  <div class="call-copy">
+    <p class="kicker">Twelve people, one phone</p>
+    <h2 data-el-reveal="chars">Call before you <em>write a brief</em></h2>
+    <p class="lede">Ten minutes on the phone tell both sides more than a document. If it is not for Marea, Inés names three studios that it is for.</p>
+    <a class="btn big" href="tel:+34900000000" data-el-magnetic="0.3">+34 900 000 000</a>
+    <dl class="facts">
+      <div><dt>Write</dt><dd><a href="mailto:hola@example.org">hola@example.org</a></dd></div>
+      <div><dt>Visit</dt><dd>Carrer de la Marina 41, 2nd floor, 08005 Barcelona</dd></div>
+      <div><dt>Hours</dt><dd>Monday to Thursday 9:30 to 18:30, Friday until 15:00</dd></div>
+    </dl>
+  </div>
+</section>
+
+<!-- 6. Low tide again: the beach comes up, the studio's name is written on the sand. -->
+<footer class="beach">
+  <svg class="beach-edge" viewBox="0 0 2400 90" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path class="be-fill" d="M0 90V44C150 14 300 14 450 44S750 74 900 44S1200 14 1350 44S1650 74 1800 44S2100 14 2250 44S2400 60 2400 44V90Z"/><path class="be-foam" d="M0 44C150 14 300 14 450 44S750 74 900 44S1200 14 1350 44S1650 74 1800 44S2100 14 2250 44S2400 60 2400 44"/></svg>
+  <div class="beach-in">
+    <i class="beach-mark" data-el-theme="base" aria-hidden="true"></i>
+    <p class="wordmark" aria-hidden="true">Marea</p>
+    <p class="small">Marea Studio and its five clients are invented: this page is an example built with the Elevate kit. All art is drawn in code. Fonts: Bricolage Grotesque and Fraunces, SIL Open Font License.</p>
+  </div>
+</footer>
+
+</main>
+</body>
+</html>

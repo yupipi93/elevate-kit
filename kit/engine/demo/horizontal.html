@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Elevate demo: horizontal</title>
+<link rel="stylesheet" href="../elevate.css">
+<link rel="stylesheet" href="demo.css">
+<script src="../elevate.js"></script>
+<script src="demo.js" defer></script>
+</head>
+<body>
+<header class="nav"><a href="index.html">Elevate demos</a><span class="here">Horizontal</span><button data-el-mode-toggle></button></header>
+<div class="demo-carrier" data-el-anim="0: y 0, scale .6 | 1: y 70vh, scale 1.4" data-el-by="page" aria-hidden="true"></div>
+<main>
+<section class="hero">
+  <p class="kicker">Axis change</p>
+  <h1 data-el-reveal="words">Down becomes <em>sideways</em></h1>
+  <p class="lede" data-el-reveal>Vertical scroll moves the track 1.5 px per scrolled px. Panels of different widths give rhythm. The page turns to night when the fourth panel crosses the centre, and back at the last one. The disc on the right is the page's carrier: it follows the progress of the whole page.</p>
+</section>
+
+<section data-el-scene="horizontal" data-el-ratio="1.5" data-el-phone="pin">
+  <div class="el-track">
+    <article class="el-panel panel w-l tone"><p class="kicker">Wide</p><p class="big">Walk</p></article>
+    <article class="el-panel panel w-s"><h3>Narrow panels <em>quicken</em> the beat</h3></article>
+    <article class="el-panel panel w-m sweet">
+      <div class="art" aria-hidden="true"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="34" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="50" cy="50" r="18" fill="currentColor"/></svg></div>
+      <h3>Art drifts with <em>--pc</em></h3>
+    </article>
+    <article class="el-panel panel w-m" data-el-theme="night"><h3 data-el-by="panel" data-el-anim="0: x 160, opacity 0 | .5 out3: x 0, opacity 1">Driven by <em>its own</em> panel, at night</h3></article>
+    <article class="el-panel panel w-l tone" data-el-theme="base"><p class="big">Arrive</p></article>
+  </div>
+</section>
+
+<section class="end">
+  <h3>What you saw</h3>
+  <p class="lede">The pin length comes from the track width (<code>data-el-ratio</code>, default 1.5). Each panel gets <code>--pp</code> (0 entering at the right, 1 leaving at the left) and <code>--pc</code> (-1..1, 0 centred). <code>data-el-by="panel"</code> plays a child's keyframes on its panel's <code>--pp</code>. <code>data-el-theme</code> on a panel changes the page's world when that panel's centre crosses the screen's centre; <code>data-el-phone="pin"</code> keeps the walk on a phone. The carrier is <code>data-el-anim</code> with <code>data-el-by="page"</code> (CSS can read the same number as <code>var(--el-page-p)</code>).</p>
+  <p><a href="overlap.html">Next: overlap handover</a></p>
+</section>
+</main>
+</body>
+</html>

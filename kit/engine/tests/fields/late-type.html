@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>fields: a custom type registered after the engine boots</title>
+<link rel="stylesheet" href="../../elevate.css">
+<link rel="stylesheet" href="test.css">
+<script src="warn-log.js"></script>
+<script src="../../elevate.js"></script>
+<script src="../../elevate-fields.js" defer></script>
+<script src="harness.js" defer></script>
+<script src="late-type.js" defer></script>
+</head>
+<body data-test="late-type">
+<section class="hero" id="late" data-el-field="bunting"><div class="hero-copy"><h1>A custom type, <em>named in HTML</em></h1></div></section>
+<section class="hero" id="jsmade"><div class="hero-copy"><p>A field made from JavaScript.</p></div></section>
+</body>
+</html>

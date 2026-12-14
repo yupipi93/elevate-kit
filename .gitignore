@@ -1,0 +1,13 @@
+dist/
+.DS_Store
+research/src/
+research/shots/
+__pycache__/
+*.pyc
+.film/
+.audit/
+shots/
+elevate-film/
+.elevate-film/
+tests/private_names.local
+.public-export/

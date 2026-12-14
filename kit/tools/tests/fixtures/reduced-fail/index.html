@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reduced motion ignored</title>
+<link rel="stylesheet" href="spin.css">
+<script src="spin.js" defer></script>
+</head>
+<body>
+<canvas class="bg" aria-hidden="true"></canvas>
+<header><button type="button" data-el-mode-toggle>Light or dark</button></header>
+<main>
+<h1>This page keeps moving when asked not to</h1>
+<div class="spinner" aria-hidden="true"></div>
+<p>Its stylesheet mentions reduced motion, so the static lint passes, but the spinner and the canvas never stop. Only a measurement can catch it.</p>
+</main>
+</body>
+</html>

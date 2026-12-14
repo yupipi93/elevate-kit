@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Elevate demo: steps</title>
+<link rel="stylesheet" href="../elevate.css">
+<link rel="stylesheet" href="demo.css">
+<script src="../elevate.js"></script>
+<script src="demo.js" defer></script>
+</head>
+<body>
+<header class="nav"><a href="index.html">Elevate demos</a><span class="here">Steps</span><button data-el-mode-toggle></button></header>
+<main>
+<section class="hero">
+  <p class="kicker">Steps</p>
+  <h1 data-el-reveal="words">Content that <em>swaps</em> while pinned</h1>
+  <p class="lede" data-el-reveal><code>data-el-steps="3"</code> cuts the scene in three. Children with <code>data-el-step</code> show only on their step.</p>
+</section>
+
+<section class="steps-scene" data-el-scene data-el-length="4" data-el-steps="3">
+  <div class="el-stage steps-stage">
+    <ol class="step-dots" aria-hidden="true"><li></li><li></li><li></li></ol>
+    <div class="step-copy" data-el-stack>
+      <div data-el-step="1"><p class="kicker">01</p><h2>Plant <em>the seed</em></h2></div>
+      <div data-el-step="2"><p class="kicker">02</p><h2>Wait <em>a season</em></h2></div>
+      <div data-el-step="3"><p class="kicker">03</p><h2>Share <em>the harvest</em></h2></div>
+    </div>
+    <div class="step-art" data-el-stack aria-hidden="true">
+      <div class="card small" data-el-step="1">seed</div>
+      <div class="card small sweet" data-el-step="2">sprout</div>
+      <div class="card small" data-el-step="3">tree</div>
+    </div>
+  </div>
+</section>
+
+<section class="end">
+  <h3>What you saw</h3>
+  <p class="lede">The scene gets <code>is-step-1</code> to <code>is-step-3</code>, <code>--step</code> and <code>--step-p</code> (progress inside the current step, used by the dots). <code>data-el-stack</code> puts the step contents in one grid cell.</p>
+  <p><a href="horizontal.html">Next: horizontal</a></p>
+</section>
+</main>
+</body>
+</html>

@@ -1,0 +1,531 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Selva: houseplants for flats, chosen for your window, delivered from Manchester</title>
+<meta name="description" content="Selva sells houseplants and small indoor trees picked for the light your flat really has. Same-day cargo bike inside the M60, two-day van across mainland Britain.">
+<meta name="theme-color" content="#DCE6A8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1A230F" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="preload" href="../../fonts/files/instrument-serif-latin-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../engine/elevate.css">
+<link rel="stylesheet" href="css/selva.css">
+<script src="../../engine/elevate.js"></script>
+<script src="../../engine/elevate-fields.js" defer></script>
+<script src="js/selva.js" defer></script>
+</head>
+<body data-el-grain="layer" data-el-alpha="0.032">
+<a class="skip" href="#main">Skip to the plants</a>
+
+<!-- The pointer answer for the whole page is the page's own carrier: a patch of sunlight with
+     crisp leaf shadows in it, under the type (never over it), which follows the hand with a slow
+     lag and keeps swaying when the hand rests; the cut leaves of the canopy brighten and throw
+     their shadows away from it (js/selva.js). In the descent it hands over to the forest's own
+     fleck; in the flat the hand becomes the sun outside, swinging every window's patch. -->
+<div class="sun" aria-hidden="true" data-el-field="sunfleck" data-el-fixed></div>
+
+<header class="nav">
+  <a class="brand" href="#top" aria-label="Selva, back to the top">Selva</a>
+  <nav class="links" aria-label="Sections">
+    <a href="#descent">Why flats</a>
+    <a href="#rooms">The five</a>
+    <a href="#promise">The promise</a>
+  </nav>
+  <button type="button" class="mode" data-el-mode-toggle data-el-theme-toggle></button>
+  <a class="nav-cta" href="#order">Start an order</a>
+</header>
+
+<main id="main">
+
+<!-- 0. Arrival. Frame 0 is closed canopy: a dense wall of shade leaves and, in front, large cut
+     leaves at twice their size, in three depths. One coin of sun opens in it and grows to the
+     whole sky; the leaves part from that gap and brake at the edges, the headline drops in letter
+     by letter inside the light, and the pink anthurium lands last. -->
+<section class="hero" id="top" data-el-theme="canopy">
+  <div class="shade" aria-hidden="true"><span class="sh-mid"></span></div>
+  <div class="gap-sun" aria-hidden="true"></div>
+  <div class="canopy back" aria-hidden="true">
+    <div class="cut b1"><img src="assets/leaf-5.svg" width="600" height="600" alt=""></div>
+    <div class="cut b2"><img src="assets/leaf-2.svg" width="600" height="600" alt=""></div>
+    <div class="cut b3"><img src="assets/leaf-1.svg" width="600" height="600" alt=""></div>
+    <div class="cut b4"><img src="assets/leaf-4.svg" width="600" height="600" alt=""></div>
+  </div>
+  <div class="canopy" aria-hidden="true">
+    <div class="cut c8" data-el-depth="0.7 40"><img src="assets/leaf-4.svg" width="600" height="600" alt=""></div>
+    <div class="cut c2" data-el-depth="0.6 34"><img src="assets/leaf-3.svg" width="600" height="600" alt=""></div>
+    <div class="cut c1" data-el-depth="0.25 18"><img src="assets/leaf-2.svg" width="600" height="600" alt=""></div>
+    <div class="cut c6" data-el-depth="0.3 20"><img src="assets/leaf-5.svg" width="600" height="600" alt=""></div>
+    <div class="cut c3" data-el-depth="0.4 26"><img src="assets/leaf-1.svg" width="600" height="600" alt=""></div>
+    <div class="cut c4" data-el-depth="0.8 46"><img src="assets/leaf-8.svg" width="600" height="600" alt=""></div>
+    <div class="cut c5" data-el-depth="0.5 30"><img src="assets/leaf-6.svg" width="600" height="600" alt=""></div>
+  </div>
+  <div class="hero-copy">
+    <p class="kicker">Houseplants and small trees, sent from Ancoats, Manchester</p>
+    <h1>Houseplants grew up in the shade. <em>A flat suits them fine.</em></h1>
+    <p class="lede">Selva picks each plant for the window you actually have, then sends it by cargo bike across the city or by van to mainland Britain.</p>
+    <div class="actions">
+      <a class="btn" href="#order" data-el-magnetic="0.3">Start with your window</a>
+      <a class="btn ghost" href="#descent">Why a flat is enough</a>
+    </div>
+  </div>
+  <!-- the leaves in front of the headline: one fern frond crosses its first letters on purpose -->
+  <div class="canopy front" aria-hidden="true">
+    <div class="cut c9" data-el-depth="1 56"><img src="assets/leaf-3.svg" width="600" height="600" alt=""></div>
+    <div class="cut f1" data-el-depth="1.1 60"><img src="assets/leaf-8.svg" width="600" height="600" alt=""></div>
+    <div class="cut f2" data-el-depth="1.2 64"><img src="assets/leaf-2.svg" width="600" height="600" alt=""></div>
+    <div class="cut c7" data-el-depth="0.9 52"><img src="assets/leaf-7.svg" width="600" height="600" alt=""></div>
+  </div>
+  <p class="hero-foot">Same day inside the M60 if ordered by 2 pm. Six-month promise on every plant.</p>
+</section>
+
+<!-- 1. The descent. You fall through three layers of forest, the nearest blurred and fast. The
+     share of the sun counts down in figures 40 vh tall that sit inside the depth, with leaves
+     passing in front of them; the fleck of light shrinks from a pool to a coin and lands on a
+     small plant on the floor. The hand moves the fleck, and where it falls the floor plants show. -->
+<section class="descent" id="descent" data-el-scene data-el-length="4">
+  <div class="el-stage">
+    <div class="forest" aria-hidden="true">
+      <!-- each strip is two pictures 150vh tall (no mask, no layer over two screens) moving together -->
+      <div class="layer far" data-el-anim="0: y 0 | 1: y -95vh"></div>
+      <div class="layer far lo" data-el-anim="0: y 0 | 1: y -95vh"></div>
+      <div class="layer mid" data-el-anim="0: y 10vh | 1: y -150vh"></div>
+      <div class="layer mid lo" data-el-anim="0: y 10vh | 1: y -150vh"></div>
+      <div class="dusk"></div>
+      <div class="ground-band" data-el-anim="0: y 60vh | .5: y 60vh | .86 out3: y 0">
+        <img class="ground dark" src="assets/ground-dark.webp" width="2400" height="750" alt="">
+        <img class="ground lit" src="assets/ground-lit.webp" width="2400" height="750" alt="">
+        <!-- js/selva.js paints the lit floor under the fleck here (a canvas, not a moving mask) -->
+        <canvas class="ground lit-spot" width="2" height="2"></canvas>
+        <div class="seedling">
+          <img src="assets/pot-zz.svg" width="600" height="800" alt="">
+          <img class="zz-dim" src="assets/plant-zz.svg" width="600" height="800" alt="">
+          <img class="zz-lit" src="assets/plant-zz.svg" width="600" height="800" alt="">
+        </div>
+      </div>
+      <div class="fleck-move">
+        <div class="fleck" data-el-anim="0: scale 3.1, y -6vh | .4: scale 1.25, y 0vh | .7: scale .62, y 10vh | .9 out3: scale .3, y 24vh"></div>
+      </div>
+    </div>
+    <div class="gauge" aria-hidden="true">
+      <span class="gauge-num" data-gauge>100</span><span class="gauge-pc">%</span>
+    </div>
+    <div class="forest front" aria-hidden="true">
+      <div class="layer near" data-el-anim="0: y 30vh | .8: y -150vh, opacity 1 | 1: y -190vh, opacity .18"></div>
+      <div class="layer near lo" data-el-anim="0: y 30vh | .8: y -150vh, opacity 1 | 1: y -190vh, opacity .18"></div>
+      <div class="veil" data-el-anim="0: y 110vh | .88: y -340vh">
+        <span class="v1"></span><span class="v2"></span><span class="v3"></span>
+      </div>
+    </div>
+    <div class="d-caps">
+      <p class="d-sr">Share of the sunlight that reaches each level of a tropical forest.</p>
+      <h2 class="d-cap" data-el-anim="0: opacity 1 | .26: opacity 1 | .32: opacity 0, y -3vh"><span class="d-num">100 % </span><em>of the sun</em> reaches a leaf 40 metres up, in the canopy.</h2>
+      <h2 class="d-cap" data-el-anim="0: opacity 0, y 3vh | .34: opacity 0, y 3vh | .42: opacity 1, y 0 | .6: opacity 1 | .66: opacity 0, y -3vh"><span class="d-num">5 % </span><em>of it</em> gets ten metres down, to the young trees and kentia palms.</h2>
+      <h2 class="d-cap" data-el-anim="0: opacity 0, y 3vh | .68: opacity 0, y 3vh | .76: opacity 1, y 0 | .9: opacity 1, y 0 | .97: opacity 0, y -3vh"><span class="d-num">2 % </span><em>reaches the floor.</em> Calatheas, pothos and the ZZ plant were born here.</h2>
+    </div>
+  </div>
+  <!-- the page, navigation included, turns to the forest floor at 40 % of the fall -->
+  <i class="theme-stop" data-el-theme="floor" data-el-theme-at=".4" aria-hidden="true"></i>
+</section>
+
+<!-- 2. The window. The last fleck sharpens into a lit window with a ZZ plant in silhouette. The
+     window floods into the wall of a hallway; the plant stays, takes its colour and steps down to
+     the floor; the hallway assembles round it. Its last frame is the first frame of the walk. -->
+<section class="window-scene" id="window" data-el-scene data-el-length="3" data-el-overlap="1" data-el-theme="floor">
+  <div class="el-stage">
+    <div class="hk" data-el-anim="0: --hk 0 | .82: --hk 0 | 1: --hk 1">
+    <div class="win-copy">
+      <p class="kicker" data-el-anim="0: opacity 0, y 16 | .2: opacity 0, y 16 | .26: opacity 1, y 0 | .5: opacity 1 | .58: opacity 0">Now measure a flat</p>
+      <h2 data-el-reveal="chars" data-el-range=".22 .4" data-el-wipe="up out .52 .63">A north room gets about the same. <em>That is why they like it.</em></h2>
+    </div>
+    <div class="fleck-end" aria-hidden="true" data-el-anim="0: opacity 1, scale .7 | .26: opacity 1, scale 1 | .3: opacity 1, scale 1.1 | .44: opacity 0, scale 1.5"></div>
+    <!-- the window grows past the edges of the screen and its glass turns into the hallway wall;
+         the page switches to the hallway world behind it, so the switch is never seen -->
+    <div class="win-wrap" aria-hidden="true" data-el-anim="0: opacity .7, scale .7, --wf 0 | .28: opacity .85, scale .85 | .44 out3: opacity 1, scale 1 | .5: scale 1, --wf 0 | .74 in3: scale 7, --wf 1">
+      <div class="win">
+        <span class="pane p1"></span><span class="pane p2"></span><span class="pane p3"></span><span class="pane p4"></span>
+        <span class="sill"></span>
+      </div>
+    </div>
+    <!-- the hallway that assembles after the flood: the same drawing as the first room of the walk -->
+    <div class="hallset" aria-hidden="true">
+      <div class="floor" data-el-anim="0: y 22vh | .7: y 22vh | .86 out3: y 0"></div>
+      <span class="h-win" data-el-anim="0: opacity 0, y -4vh | .78: opacity 0, y -4vh | .92 out3: opacity 1, y 0"></span>
+      <div class="hall-things" data-el-anim="0: opacity 0, y 4vh | .8: opacity 0, y 4vh | .94 out3: opacity 1, y 0"><span class="hooks"></span><span class="coat"></span><span class="brolly"></span><span class="mat"></span></div>
+      <div class="h-copy">
+        <p class="kicker" data-el-anim="0: opacity 0 | .78: opacity 0 | .86: opacity 1">One flat, five windows</p>
+        <p class="h-title" data-el-reveal="chars" data-el-range=".76 .94">Walk it from the darkest corner <em>to the balcony.</em></p>
+      </div>
+      <div class="h-read" data-el-anim="0: opacity 0, y 3vh | .84: opacity 0, y 3vh | .97 out3: opacity 1, y 0">
+        <p class="lux"><span>80</span> lux</p>
+        <p class="r-name">ZZ plant, <em>the hallway</em></p>
+        <p class="care">Stores water in its roots like a potato. It forgives anything except a wet pot.</p>
+      </div>
+    </div>
+    <!-- the ZZ comes out of the dark by opacity only: a black copy of each picture (.shade) fades
+         out over it, where a brightness filter changing every frame used to be -->
+    <div class="w-zz" aria-hidden="true" data-el-anim="0: opacity .6, --zk 0, --zc 0 | .28: opacity .85 | .44 out3: opacity 1 | .5: --zk 0, --zc 0 | .8 out3: --zk 1, --zc 1">
+      <div class="plant zzp">
+        <img class="pot" src="assets/pot-zz.svg" width="600" height="800" alt="">
+        <img class="pot shade" src="assets/pot-zz.svg" width="600" height="800" alt="">
+        <div class="leaves"><img src="assets/plant-zz.svg" width="600" height="800" alt=""><img class="shade" src="assets/plant-zz.svg" width="600" height="800" alt=""></div>
+        <span class="tag" data-el-anim="0: opacity 0 | .88: opacity 0 | .98: opacity 1">£34</span>
+      </div>
+    </div>
+    </div>
+  </div>
+  <i class="theme-stop" data-el-theme="hall" data-el-theme-at=".72" aria-hidden="true"></i>
+</section>
+
+<!-- 3. Axis change: one flat, walked from its darkest corner to the balcony. One wall and one
+     floor run under every room, door frames stand between them, each window throws its patch of
+     light on the floor, and the page itself brightens room by room from 80 to 20,000 lux. -->
+<section class="rooms" id="rooms" data-el-scene="horizontal" data-el-ratio="1.5" data-el-overlap="1 above" data-el-phone="pin">
+  <div class="el-track">
+
+    <article class="el-panel room hall" data-el-theme="hall" id="zz">
+      <div class="floor" aria-hidden="true"></div>
+      <span class="h-win" aria-hidden="true"></span>
+      <div class="hall-things" aria-hidden="true"><span class="hooks"></span><span class="coat"></span><span class="brolly"></span><span class="mat"></span></div>
+      <div class="h-copy">
+        <p class="kicker">One flat, five windows</p>
+        <h2 class="h-title">Walk it from the darkest corner <em>to the balcony.</em></h2>
+      </div>
+      <div class="h-read">
+        <p class="lux"><span>80</span> lux</p>
+        <h3 class="r-name">ZZ plant, <em>the hallway</em></h3>
+        <p class="price-line">£34, 60 cm tall</p>
+        <p class="care">Stores water in its roots like a potato. It forgives anything except a wet pot.</p>
+      </div>
+      <figure class="plant zzp">
+        <img class="pot" src="assets/pot-zz.svg" width="600" height="800" alt="">
+        <div class="leaves"><img src="assets/plant-zz.svg" width="600" height="800" alt="A ZZ plant with glossy dark leaflets in a charcoal pot"></div>
+        <figcaption class="tag">£34</figcaption>
+      </figure>
+    </article>
+
+    <article class="el-panel room bath" data-el-theme="bath" id="calathea">
+      <span class="wash" aria-hidden="true"></span>
+      <div class="floor tiles" aria-hidden="true"></div>
+      <span class="door" aria-hidden="true"></span>
+      <span class="wall-tiles" aria-hidden="true"></span>
+      <span class="r-win frosted" aria-hidden="true"></span>
+      <span class="patch" aria-hidden="true"></span>
+      <span class="mirror" aria-hidden="true"></span>
+      <span class="towel" aria-hidden="true"></span>
+      <span class="steam s1" aria-hidden="true"></span><span class="steam s2" aria-hidden="true"></span><span class="steam s3" aria-hidden="true"></span>
+      <figure class="plant calp">
+        <img class="pot" src="assets/pot-calathea.svg" width="760" height="800" alt="">
+        <div class="leaves" data-el-by="panel" data-el-anim="0: scaleY .9 | .5: scaleY 1 | 1: scaleY .94"><img src="assets/plant-calathea.svg" width="760" height="800" alt="A calathea orbifolia with round leaves striped in silver green"></div>
+        <figcaption class="tag">£38</figcaption>
+      </figure>
+      <div class="r-read">
+        <p class="lux"><span data-el-count>400</span> lux</p>
+        <h3 class="r-name">Calathea orbifolia, <em>the bathroom</em></h3>
+        <p class="price-line">£38, 45 cm tall</p>
+        <p class="care">Frosted glass and shower steam. Rain or filtered water. It folds its leaves up at night.</p>
+      </div>
+    </article>
+
+    <article class="el-panel room bed" data-el-theme="bed" id="pothos">
+      <span class="wash" aria-hidden="true"></span>
+      <div class="floor boards" aria-hidden="true"></div>
+      <span class="door" aria-hidden="true"></span>
+      <span class="r-win east" aria-hidden="true"></span>
+      <span class="patch" aria-hidden="true"></span>
+      <span class="bedside" aria-hidden="true"></span>
+      <span class="lamp" aria-hidden="true"></span>
+      <span class="shelf" aria-hidden="true"></span>
+      <span class="books" aria-hidden="true"></span>
+      <div class="r-read">
+        <p class="lux"><span data-el-count>1,500</span> lux</p>
+        <h3 class="r-name">Pothos 'Marble Queen', <em>the bedroom</em></h3>
+        <p class="price-line">£22, trails 90 cm</p>
+        <p class="care">East window, two metres away. It trails down the shelf and droops when it is thirsty, then lifts by evening.</p>
+      </div>
+      <figure class="plant pothp">
+        <div class="vines" data-el-by="panel" data-el-anim="0: clip 0 0 62% 0 | .7 out3: clip 0 0 0 0"><img src="assets/plant-pothos-vines.svg" width="600" height="800" alt=""></div>
+        <img class="pot" src="assets/pot-pothos.svg" width="600" height="800" alt="">
+        <div class="leaves"><img src="assets/plant-pothos.svg" width="600" height="800" alt="A marbled pothos trailing down from a bookshelf"></div>
+        <figcaption class="tag">£22</figcaption>
+      </figure>
+    </article>
+
+    <article class="el-panel room living" data-el-theme="living" id="kentia">
+      <span class="wash" aria-hidden="true"></span>
+      <div class="floor boards" aria-hidden="true"></div>
+      <span class="door" aria-hidden="true"></span>
+      <span class="r-win big" aria-hidden="true"></span>
+      <span class="patch" aria-hidden="true"></span>
+      <span class="rug" aria-hidden="true"></span>
+      <div class="sofa" aria-hidden="true"><span class="s-back"></span><span class="s-seat"></span><span class="s-arm l"></span><span class="s-arm r"></span><span class="s-cush k1"></span><span class="s-cush k2"></span></div>
+      <div class="hifi" aria-hidden="true"><span class="cab"></span><span class="deck"></span><span class="disc"></span><span class="arm"></span><span class="sleeves"></span></div>
+      <figure class="plant kenp">
+        <img class="pot" src="assets/pot-kentia.svg" width="840" height="900" alt="">
+        <div class="leaves"><img src="assets/plant-kentia.svg" width="840" height="900" alt="A tall kentia palm with arching fronds in a woven basket"></div>
+        <figcaption class="tag">£145</figcaption>
+      </figure>
+      <div class="r-read">
+        <p class="lux"><span data-el-count>3,000</span> lux</p>
+        <h3 class="r-name">Kentia palm, <em>the living room</em></h3>
+        <p class="price-line">£145, 140 cm tall</p>
+        <p class="care">Bright, but no direct sun. The palm of Victorian parlours, because it was the one that survived them.</p>
+      </div>
+    </article>
+
+    <!-- The balcony: the glazed door, then the open air. The last 100 vw of this panel is the
+         brightest frame of the walk and the first frame of the leaf scene, drawn twice with the
+         same classes (.bal-view) so the swap is never seen. -->
+    <article class="el-panel room balcony" data-el-theme="balcony" id="lemon">
+      <span class="wash" aria-hidden="true"></span>
+      <div class="floor boards" aria-hidden="true"></div>
+      <span class="door" aria-hidden="true"></span>
+      <span class="r-win glazed" aria-hidden="true"></span>
+      <span class="patch" aria-hidden="true"></span>
+      <div class="bal-view">
+        <div class="bv-scene" aria-hidden="true">
+          <span class="bv-sky"></span><span class="bv-sun"></span>
+          <span class="bv-far"></span><span class="bv-near"></span>
+          <span class="bv-floor"></span><span class="bv-rail"></span><span class="bv-jamb"></span>
+          <span class="bv-patch"></span>
+        </div>
+        <div class="r-read">
+          <p class="lux"><span data-el-count>20,000</span> lux</p>
+          <h3 class="r-name">Meyer lemon, <em>the balcony</em></h3>
+          <p class="price-line">£78, 90 cm tall</p>
+          <p class="care">The only one of the five that wants real sun, four hours or more. It flowers in February and the flat smells of it.</p>
+        </div>
+        <figure class="plant lemp">
+          <img class="pot" src="assets/pot-lemon.svg" width="600" height="800" alt="">
+          <div class="leaves"><img src="assets/plant-lemon.svg" width="600" height="800" alt="A small Meyer lemon tree with yellow fruit in a stone pot"></div>
+          <figcaption class="tag">£78</figcaption>
+        </figure>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- 4. The climax. Its first frame is the balcony at noon, the last frame of the walk drawn again.
+     The fear is named over the brightest light of the page, while an orbifolia leaf swings up into
+     the frame, turns from its pink underside to its striped face and swells until its stripes are
+     the ground of a green world, where the watering day is performed. -->
+<section class="leaf-scene" id="leaf" data-el-scene data-el-length="4" data-el-overlap="1 above">
+  <div class="el-stage">
+    <div class="balset" aria-hidden="true" data-el-anim="0: scale 1, y 0 | .3: scale 1.04, y 0 | .5 in2: scale 1.1, y 6vh">
+      <div class="bal-view">
+        <div class="bv-scene">
+          <span class="bv-sky"></span><span class="bv-sun"></span>
+          <span class="bv-far"></span><span class="bv-near"></span>
+          <span class="bv-floor"></span><span class="bv-rail"></span><span class="bv-jamb"></span>
+          <span class="bv-patch"></span>
+        </div>
+        <div class="r-read" data-el-anim="0: opacity 1 | .015: opacity 1 | .05: opacity 0">
+          <p class="lux"><span>20,000</span> lux</p>
+          <p class="r-name">Meyer lemon, <em>the balcony</em></p>
+          <p class="price-line">£78, 90 cm tall</p>
+          <p class="care">The only one of the five that wants real sun, four hours or more. It flowers in February and the flat smells of it.</p>
+        </div>
+        <div class="plant lemp">
+          <img class="pot" src="assets/pot-lemon.svg" width="600" height="800" alt="">
+          <div class="leaves"><img src="assets/plant-lemon.svg" width="600" height="800" alt=""></div>
+          <span class="tag" data-el-anim="0: opacity 1 | .03: opacity 0">£78</span>
+        </div>
+      </div>
+    </div>
+    <div class="leaf-copy" data-el-wipe="up out .38 .45">
+      <h2 data-el-reveal="words" data-el-range=".04 .26">Most plants that die in flats are not short of light. <em>They drown.</em></h2>
+    </div>
+    <div class="orb-turn" aria-hidden="true" data-el-anim="0: y 80vh, rotate 30, rotateY 180, scale 1.1, --face 1, opacity 1 | .02: y 80vh, rotate 30 | .12 out3: y 2vh, rotate 12, rotateY 165, scale 1.3 | .19: rotateY 100, --face 1 | .205: --face 0 | .34 out3: rotateY 0, rotate 0, scale 1, y 0, opacity 1 | .345: opacity 0">
+      <span class="stalk"></span>
+      <div class="orb-back"><img src="assets/leaf-orb-back.svg" width="600" height="600" alt=""></div>
+      <div class="orb-face"><img src="assets/leaf-orb-face.svg" width="600" height="600" alt=""></div>
+    </div>
+    <span class="orb-stem" aria-hidden="true"></span>
+    <!-- the same leaf at rest, outside every transform, so the flood grows from where it really is -->
+    <div class="orb" aria-hidden="true" data-el-flood="selva" data-el-range=".35 .53">
+      <img src="assets/leaf-orb-face.svg" width="600" height="600" alt="">
+    </div>
+    <!-- the flooded world is the leaf itself: its face, crisp and huge, centred where it grew, still
+         turning slowly while the watering day is performed on it -->
+    <div class="leafworld" aria-hidden="true" data-el-anim="0: opacity 0, scale 1.25, rotate -26 | .42: opacity 0, scale 1.25, rotate -26 | .52 out3: opacity 1, scale 1.05, rotate -16 | 1: opacity 1, scale .94, rotate -6"><span></span></div>
+    <div class="held">
+      <!-- the watering day, performed: the ZZ of the card stands in the green, one glass tips over
+           its pot, the water falls, and the morning's text arrives -->
+      <div class="plant heldzz" aria-hidden="true" data-el-anim="0: opacity 0, y 40vh | .45: opacity 0, y 40vh | .58 out3: opacity 1, y 0">
+        <img class="pot" src="assets/pot-zz.svg" width="600" height="800" alt="">
+        <div class="leaves" data-el-anim="0: scaleY .86, rotate -3 | .86: scaleY .86, rotate -3 | .97 out3: scaleY 1.04, rotate 1"><img src="assets/plant-zz.svg" width="600" height="800" alt=""></div>
+        <span class="soil-wet" data-el-anim="0: opacity 0 | .8: opacity 0 | .9: opacity 1"></span>
+      </div>
+      <div class="glass" aria-hidden="true" data-el-anim="0: opacity 0, y -14vh, rotate 0 | .62: opacity 0, y -14vh, rotate 0 | .69 out3: opacity 1, y 0, rotate 0 | .72: rotate 0 | .78 in2: rotate 104 | .87: rotate 104, opacity 1 | .92 out3: rotate 0, y -6vh, opacity 0"><span class="g-water" data-el-anim="0: scaleY 1 | .78: scaleY 1 | .87: scaleY 0"></span></div>
+      <span class="pour" aria-hidden="true" data-el-anim="0: scaleY 0, opacity 0 | .775: scaleY 0, opacity 1 | .81: scaleY 1 | .86: scaleY 1, opacity 1 | .885: opacity 0"></span>
+      <span class="splash" aria-hidden="true" data-el-anim="0: opacity 0, scale .3 | .8: opacity 0, scale .3 | .82: opacity 1, scale 1 | .87: opacity 1 | .9: opacity 0, scale 1.4"></span>
+      <div class="held-copy" data-el-anim="0: opacity 0, y 5vh | .445: opacity 0, y 5vh | .53 out3: opacity 1, y 0 | .93: opacity 1, y 0 | 1: opacity 0, y -3vh">
+        <p class="kicker">So every plant comes with its day</p>
+        <h2>The watering day, <em>in the grower's hand.</em></h2>
+        <p class="lede">A card travels with each plant: its name, its window, its day. On that morning a text arrives too.</p>
+      </div>
+      <div class="card" data-el-anim="0: opacity 0, y 40vh, rotate 18 | .5: opacity 0, y 40vh, rotate 18 | .6 out3: opacity 1, y 0, rotate 5 | .9: opacity 1, y 0, rotate 5 | .95: opacity 0, y 0, rotate 5">
+        <p class="card-name" data-el-wipe="left in .62 .67">Zamioculcas</p>
+        <p class="card-line" data-el-wipe="left in .67 .71">North window, hallway</p>
+        <p class="card-line" data-el-wipe="left in .71 .75">Water every third Sunday</p>
+        <p class="card-sign" data-el-wipe="left in .75 .78">Inés</p>
+      </div>
+      <div class="sms" data-el-anim="0: opacity 0, y -6vh | .64: opacity 0, y -6vh | .72 out3: opacity 1, y 0 | .9: opacity 1, y 0 | .95: opacity 0, y 0">
+        <p>Morning. It is the ZZ's day: one glass of water, nothing more.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5. The promise, performed with the things the visitor has met: the arched window of the
+     descent, redrawn large, throws its light across the leaf; the calathea is wrapped in three
+     folds of paper with a tuft of wool and the grower's card; then it drops into the box of
+     Tom's cargo bike, which rides the full width and out into the order. -->
+<section class="promise" id="promise" data-el-scene data-el-length="3.2" data-el-overlap="0.3 above">
+  <div class="el-stage">
+    <div class="stripes" aria-hidden="true"></div>
+    <div class="promise-head">
+      <p class="kicker">The window promise</p>
+      <h2>If it dies in six months, <em>a grower calls you.</em></h2>
+    </div>
+    <div class="beats" aria-hidden="true">
+      <div class="pw" data-el-anim="0: opacity 1, x 0 | .3: opacity 1, x 0 | .38 in3: opacity 0, x -24vw">
+        <span class="pw-beam" data-el-anim="0: opacity 0, scaleY .3 | .03: opacity 0, scaleY .3 | .22 out3: opacity 1, scaleY 1"></span>
+        <div class="pw-win" data-el-anim="0: --gl .25 | .02: --gl .25 | .16: --gl 1">
+          <span class="pane p1"></span><span class="pane p2"></span><span class="pane p3"></span><span class="pane p4"></span>
+          <span class="pw-sill"></span>
+        </div>
+        <span class="pw-arrow" data-el-anim="0: opacity 0, rotate -40 | .1: opacity 0, rotate -40 | .2 out3: opacity 1, rotate 0"></span>
+      </div>
+      <div class="pk-move" data-el-anim="0: x 0 | .74: x 0 | 1 in2: x 34vw">
+        <div class="pk" data-el-anim="0: opacity 0, y 14vh, scale 1 | .3: opacity 0, y 14vh | .38 out3: opacity 1, y 0 | .66: y 0, scale 1 | .72 in2: y 4vh, scale .48">
+          <span class="pk-back" data-el-anim="0: opacity 0 | .42: opacity 0 | .48: opacity 1"></span>
+          <img class="pk-pot" src="assets/pot-calathea.svg" width="760" height="800" alt="">
+          <img class="pk-plant" src="assets/plant-calathea.svg" width="760" height="800" alt="">
+          <span class="fold l" data-el-anim="0: rotate -96, opacity 0 | .4: rotate -96, opacity 0 | .42: opacity 1 | .48 out3: rotate -8"></span>
+          <span class="fold r" data-el-anim="0: rotate 96, opacity 0 | .45: rotate 96, opacity 0 | .47: opacity 1 | .53 out3: rotate 9"></span>
+          <span class="fold f" data-el-anim="0: scaleY 0 | .5: scaleY 0 | .58 out3: scaleY 1"></span>
+          <span class="string" data-el-anim="0: scaleX 0 | .57: scaleX 0 | .6 out3: scaleX 1"></span>
+          <span class="wool" data-el-anim="0: scale 0 | .58: scale 0 | .62 out3: scale 1"></span>
+          <span class="pk-card" data-el-anim="0: opacity 0, y -16vh, rotate -30 | .6: opacity 0, y -16vh, rotate -30 | .66 out3: opacity 1, y 0, rotate -9">Calathea, bathroom. Inés</span>
+        </div>
+      </div>
+      <div class="bike-move" data-el-anim="0: x -130vw | .62: x -130vw | .7 out3: x 0 | .74: x 0 | 1 in2: x 34vw">
+        <svg class="bike" viewBox="0 0 900 520">
+          <ellipse class="b-shadow" cx="470" cy="500" rx="420" ry="16"/>
+          <g class="wheel w1"><circle class="tyre" cx="190" cy="430" r="66"/><circle class="rim" cx="190" cy="430" r="52"/><path class="spokes" d="M190 378 V482 M138 430 H242 M153 393 L227 467 M227 393 L153 467"/><circle class="hub" cx="190" cy="430" r="9"/></g>
+          <g class="wheel w2"><circle class="tyre" cx="720" cy="420" r="76"/><circle class="rim" cx="720" cy="420" r="61"/><path class="spokes" d="M720 359 V481 M659 420 H781 M677 377 L763 463 M763 377 L677 463"/><circle class="hub" cx="720" cy="420" r="10"/></g>
+          <path class="frame" d="M190 430 L300 404 H520 L720 420 M520 404 L600 246 M600 246 L720 420 M300 404 L380 230 M380 230 L360 196 M340 196 H398"/>
+          <path class="frame-lit" d="M300 398 H516 M598 252 L520 398"/>
+          <path class="box-side" d="M206 270 L232 254 H500 L474 270Z"/>
+          <path class="box-front" d="M206 270 H474 V388 H206Z"/>
+          <path class="box-shade" d="M474 270 L500 254 V372 L474 388Z"/>
+          <path class="box-plank" d="M206 312 H474 M206 350 H474"/>
+          <path class="leg back" d="M610 250 L640 330 L600 396"/>
+          <path class="leg front" d="M610 250 L560 330 L560 404"/>
+          <path class="body" d="M584 252 C 560 190 548 150 560 118 L604 112 C 628 150 642 210 640 258Z"/>
+          <path class="arm" d="M570 136 L470 196 L404 200"/>
+          <circle class="head" cx="560" cy="84" r="30"/>
+          <path class="cap" d="M528 80 C 530 50 590 46 592 78 L612 84 L528 86Z"/>
+          <circle class="hand" cx="402" cy="200" r="11"/>
+          <path class="seat" d="M580 246 H632"/>
+        </svg>
+      </div>
+    </div>
+    <ol class="beat-caps">
+      <li data-el-anim="0: opacity 1, y 0 | .28: opacity 1, y 0 | .33: opacity 0, y -2vh"><strong>Tell Selva your window.</strong> Which way it faces, how far the plant will stand from it, and whether a radiator sits underneath.</li>
+      <li data-el-anim="0: opacity 0, y 2vh | .34: opacity 0, y 2vh | .39: opacity 1, y 0 | .62: opacity 1 | .67: opacity 0, y -2vh"><strong>Inés wraps it.</strong> Three folds of paper and a tuft of sheep's wool, no plastic, and her card tucked in.</li>
+      <li data-el-anim="0: opacity 0, y 2vh | .68: opacity 0, y 2vh | .73: opacity 1, y 0"><strong>Tom rides it over.</strong> Same day inside the M60 by 2 pm, £6. Two working days by van elsewhere, £12, free over £90.</li>
+    </ol>
+  </div>
+</section>
+
+<!-- 6. Calm epilogue, state B as a place: the window of the visitor's own flat. Pick the way it
+     faces and the light swings through it, and the plant for that light stands on the sill. -->
+<section class="order" id="order" data-el-theme="base">
+  <div class="order-inner">
+    <div class="order-head">
+      <p class="kicker">Start an order</p>
+      <h2 data-el-reveal="words">Which way does <em>your window face?</em></h2>
+      <p class="lede">Pick one. If the plant will stand more than two metres from the glass, choose the darker direction.</p>
+      <div class="compass" role="group" aria-label="Window direction">
+        <button type="button" class="dir n" data-dir="n" aria-pressed="false">North</button>
+        <button type="button" class="dir e" data-dir="e" aria-pressed="false">East</button>
+        <button type="button" class="dir s" data-dir="s" aria-pressed="false">South</button>
+        <button type="button" class="dir w" data-dir="w" aria-pressed="false">West</button>
+        <span class="rose" aria-hidden="true"></span>
+      </div>
+      <div class="answers" aria-live="polite">
+        <article class="answer" data-for="n">
+          <p class="kicker">North, or no window at all</p>
+          <h3>ZZ plant, <em>£34</em></h3>
+          <p>Lives on hallway light and a drink every three weeks. The plant for people who have killed a cactus.</p>
+          <a class="btn" href="mailto:orders@example.org?subject=ZZ%20plant%20for%20a%20north%20window" data-el-magnetic="0.25">Order the ZZ plant</a>
+        </article>
+        <article class="answer" data-for="e">
+          <p class="kicker">East, morning sun</p>
+          <h3>Pothos 'Marble Queen', <em>£22</em></h3>
+          <p>Soft morning light keeps its cream marbling. Put it high and let it trail.</p>
+          <a class="btn" href="mailto:orders@example.org?subject=Pothos%20for%20an%20east%20window" data-el-magnetic="0.25">Order the pothos</a>
+        </article>
+        <article class="answer" data-for="s">
+          <p class="kicker">South, four hours of sun</p>
+          <h3>Meyer lemon, <em>£78</em></h3>
+          <p>Flowers in February, fruit by November. Turn the pot a quarter each Sunday.</p>
+          <a class="btn" href="mailto:orders@example.org?subject=Meyer%20lemon%20for%20a%20south%20window" data-el-magnetic="0.25">Order the lemon tree</a>
+        </article>
+        <article class="answer" data-for="w">
+          <p class="kicker">West, bright afternoons</p>
+          <h3>Kentia palm, <em>£145</em></h3>
+          <p>Stand it a metre back from the glass and it will take the evening light for decades.</p>
+          <a class="btn" href="mailto:orders@example.org?subject=Kentia%20palm%20for%20a%20west%20window" data-el-magnetic="0.25">Order the kentia</a>
+        </article>
+      </div>
+    </div>
+    <div class="my-window" aria-hidden="true">
+      <span class="mw-glow"></span>
+      <span class="mw-glass"></span>
+      <span class="mw-beam"></span>
+      <span class="mw-bars"></span>
+      <span class="mw-sill"></span>
+      <span class="mw-shadow"></span>
+      <div class="plant sill-plant on" data-for="n"><img class="pot" src="assets/pot-zz.svg" width="600" height="800" alt=""><div class="leaves"><img src="assets/plant-zz.svg" width="600" height="800" alt=""></div></div>
+      <div class="plant sill-plant" data-for="e"><img class="pot" src="assets/pot-pothos.svg" width="600" height="800" alt=""><div class="vines"><img src="assets/plant-pothos-vines.svg" width="600" height="800" alt=""></div><div class="leaves"><img src="assets/plant-pothos.svg" width="600" height="800" alt=""></div></div>
+      <div class="plant sill-plant" data-for="s"><img class="pot" src="assets/pot-lemon.svg" width="600" height="800" alt=""><div class="leaves"><img src="assets/plant-lemon.svg" width="600" height="800" alt=""></div></div>
+      <div class="plant sill-plant" data-for="w"><img class="pot" src="assets/pot-kentia.svg" width="840" height="900" alt=""><div class="leaves"><img src="assets/plant-kentia.svg" width="840" height="900" alt=""></div></div>
+    </div>
+    <p class="sill-note">Since 2019: <strong><span data-el-count>11,400</span> plants sent</strong>, <strong><span data-el-count>212</span> replaced</strong>, free, because the light was right.</p>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="foot-cols">
+    <p class="wordmark">Selva</p>
+    <p><strong>The arch</strong><br>Arch 14, Ducie Street, Ancoats, Manchester M1<br>Wednesday to Sunday, 10:00 to 18:00</p>
+    <p><strong>Delivery</strong><br>Cargo bike inside the M60, same day, £6<br>Van to mainland Britain, two working days, £12</p>
+    <p><strong>After</strong><br>A text on each watering day<br>Repotting at the arch, £8 a plant</p>
+  </div>
+  <p class="small">Selva is a worked example of the Elevate kit: the shop, its people and its figures are invented. Every plant and leaf on this page is drawn in code; fonts under the SIL Open Font License.</p>
+  <!-- The last frame answers the first: the canopy closes again over a whole screen, and the
+       order sits in the last gap of light. -->
+  <div class="canopy-end">
+    <span class="ce-shade" aria-hidden="true" data-el-anim="0: opacity 0 | .5: opacity 1"></span>
+    <span class="ce-light" aria-hidden="true"></span>
+    <img class="e1" src="assets/leaf-4.svg" width="600" height="600" alt="" data-el-anim="0: x -36vw, y -20vh, rotate -30 | .5 out3: x 0, y 0, rotate 0">
+    <img class="e2" src="assets/leaf-2.svg" width="600" height="600" alt="" data-el-anim="0: x -10vw, y -50vh | .5 out3: x 0, y 0">
+    <img class="e3" src="assets/leaf-7.svg" width="600" height="600" alt="" data-el-anim="0: x 30vw, y -30vh, rotate 40 | .5 out3: x 0, y 0, rotate 0">
+    <img class="e4" src="assets/leaf-1.svg" width="600" height="600" alt="" data-el-anim="0: x 40vw, y 10vh | .5 out3: x 0, y 0">
+    <img class="e5" src="assets/leaf-3.svg" width="600" height="600" alt="" data-el-anim="0: x 30vw, y 40vh, rotate -20 | .5 out3: x 0, y 0, rotate 0">
+    <img class="e6" src="assets/leaf-5.svg" width="600" height="600" alt="" data-el-anim="0: x -30vw, y 40vh | .5 out3: x 0, y 0">
+    <img class="e7" src="assets/leaf-8.svg" width="600" height="600" alt="" data-el-anim="0: x 0, y 50vh | .5 out3: x 0, y 0">
+    <div class="ce-cta">
+      <p class="ce-line">The canopy closes. <em>Your window is still open.</em></p>
+      <a class="btn" href="#order" data-el-magnetic="0.3">Start with your window</a>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

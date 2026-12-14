@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en" data-el-type="naturalist">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orchard: the Elevate kitchen sink</title>
+<link rel="stylesheet" href="../../fonts/fonts.css">
+<link rel="stylesheet" href="../../fonts/pairings.css">
+<link rel="stylesheet" href="../elevate.css">
+<link rel="stylesheet" href="demo.css">
+<link rel="stylesheet" href="kitchen-sink.css">
+<script src="../elevate.js"></script>
+<script src="../elevate-fields.js" defer></script>
+<script src="kitchen-sink.js" defer></script>
+</head>
+<body class="ks" data-el-grain="layer" data-el-alpha="0.045">
+<header class="nav"><a class="brand" href="index.html">Orchard</a><a class="hide-phone" href="#walk">Species</a><a class="hide-phone" href="#seasons">Seasons</a><button data-el-mode-toggle></button></header>
+<div class="cursor-dot" data-el-cursor></div>
+<main>
+<!-- 1. Opening: the headline assembles, a tree grows beside it, a school of leaves follows the pointer. -->
+<section class="ks-hero" data-el-intro="assemble" data-el-field="flock" data-el-skin="leaf" data-el-count="96" data-el-size="30" data-el-color="accent" data-el-alpha="0.55">
+  <div class="ks-hero-copy">
+    <p class="kicker">Orchard, a nursery of slow trees</p>
+    <h1>Trees that grow <em>with you</em></h1>
+    <p class="lede">Raised in the open for six to twelve years, lifted with their soil, planted with you.</p>
+    <div class="row"><a class="btn" href="#walk" data-el-magnetic>Walk the rows</a><a class="btn ghost" href="#seasons">How it works</a></div>
+  </div>
+  <div class="ks-hero-tree" data-tree="5" data-tree-kind="hero" aria-hidden="true"></div>
+</section>
+
+<!-- 2. Scene: the promise arrives letter by letter under window light, then wipes out. It is
+     pulled up under the opaque hero (data-el-overlap), so the letters already arrive while the
+     hero scrolls away: no screen with only a kicker on it. -->
+<section class="ks-manifesto" id="manifesto" data-el-scene data-el-length="2.6" data-el-overlap="0.6">
+  <div class="el-stage stage-center">
+    <div class="ks-light" data-el-field="light" data-el-alpha="0.16" data-el-bands="7"></div>
+    <div class="ks-say-wrap" data-el-wipe="left out .72 .96">
+      <p class="kicker">Our promise</p>
+      <h2 class="ks-say" data-el-reveal="chars" data-el-range="0 .3">We plant for people who will sit in the shade <em>long after us</em></h2>
+    </div>
+  </div>
+</section>
+
+<!-- 3. Axis change, pulled up under the promise so it already moves while the words wipe.
+     The first panel is an empty spacer, so nothing collides with the words above. -->
+<section class="ks-walk" id="walk" data-el-scene="horizontal" data-el-overlap="1.1">
+  <div class="el-track">
+    <div class="el-panel ks-spacer" aria-hidden="true"></div>
+    <article class="el-panel ks-lead"><p class="kicker">The rows</p><h2>Walk through <em>the species</em></h2><p class="lede">Four of the forty we grow, each one a decade in the making.</p></article>
+    <article class="el-panel ks-card w-m"><div class="ks-art" data-tree="3" aria-hidden="true"></div><div class="ks-label"><h3>Holm oak</h3><p class="small">Quercus ilex, evergreen, 9 years</p></div></article>
+    <article class="el-panel ks-card w-s tone"><div class="ks-art" data-tree="8" aria-hidden="true"></div><div class="ks-label"><h3>Olive</h3><p class="small">Olea europaea, 12 years</p></div></article>
+    <article class="el-panel ks-card w-l"><div class="ks-art" data-tree="14" aria-hidden="true"></div><div class="ks-label"><h3>Carob</h3><p class="small">Ceratonia siliqua, 7 years. Shade for a whole terrace by the time it is twenty.</p></div></article>
+    <article class="el-panel ks-card w-s sweet"><div class="ks-art" data-tree="21" aria-hidden="true"></div><div class="ks-label"><h3>Almond</h3><p class="small">Prunus dulcis, 6 years</p></div></article>
+    <article class="el-panel ks-lead ks-close"><h2>Each one <em>labelled</em> by hand</h2><p class="lede">With the year it was sown and the hill it came from.</p></article>
+  </div>
+</section>
+
+<!-- 4. Steps: a tree grows in front of the sun, one stage per season; then the sun floods the
+     screen and the page becomes amber, with the next headline already inside the light. -->
+<section class="ks-seasons" id="seasons" data-el-scene data-el-length="4.2" data-el-steps="4">
+  <div class="el-stage">
+    <div class="ks-steps" data-el-stack>
+      <div data-el-step="1"><p class="kicker">Spring</p><h2>We <em>plant</em></h2><p class="lede">Bare roots go into deep, loose soil before the first warm week.</p></div>
+      <div data-el-step="2"><p class="kicker">Summer</p><h2>We <em>wait</em></h2><p class="lede">Water at dusk, twice a week, and never more than the tree asks for.</p></div>
+      <div data-el-step="3"><p class="kicker">Autumn</p><h2>You take <em>one home</em></h2><p class="lede">We lift it with its soil and bring it to your garden.</p></div>
+    </div>
+    <div class="ks-sunbox">
+      <div class="ks-sun" data-el-flood="amber" data-el-range=".62 .84"></div>
+      <div class="ks-sun-tree" data-tree="11" data-tree-kind="sun" aria-hidden="true"></div>
+    </div>
+    <h2 class="ks-gold" data-el-anim="0: opacity 0, y 6vh | 1 out3: opacity 1, y 0" data-el-range=".76 .92">When the light goes gold, <em>we deliver</em></h2>
+  </div>
+</section>
+
+<section class="ks-amber" data-el-theme="amber">
+  <p class="kicker">This year</p>
+  <p class="ks-count"><span data-el-count>1,284</span></p>
+  <p class="lede">trees went home, each on a truck with a gardener beside it.</p>
+</section>
+
+<!-- 5. A new world: the page morphs from amber to night; fireflies follow the pointer. The headline
+     and its line play as they come into view (no scrub range), so the stage that rises from below
+     already carries them. -->
+<section class="ks-night" id="night" data-el-scene data-el-length="2.6" data-el-theme="night">
+  <div class="el-stage">
+    <div class="ks-flies" data-el-field="drift" data-el-preset="embers" data-el-skin="glow" data-el-count="60" data-el-size="18" data-el-speed="9" data-el-angle="-70" data-el-wobble="1.8" data-el-color="accent"></div>
+    <div class="ks-moon" data-el-anim="0: y 18vh, scale .8, opacity .35 | .4 out3: y 0, scale 1, opacity 1 | 1: y -8vh, scale 1.06" data-el-at=".5 is-lit"></div>
+    <h2 data-el-reveal="words">Night watering, <em>by hand</em></h2>
+    <p class="lede ks-night-lede" data-el-reveal="fade">Roots drink best after sunset, when nothing is lost to the heat.</p>
+    <div class="ks-ribbon" data-el-curve="wave" data-el-ribbon data-el-speed="70">Water at dusk, mulch in autumn, prune in winter</div>
+  </div>
+</section>
+
+<footer class="ks-end" data-el-theme="base">
+  <div class="ks-end-copy">
+    <h2 data-el-reveal="words">Morning, <em>again</em></h2>
+    <p class="lede" data-el-reveal>One opening, four scenes with an axis change and a flood, a theme morph, three living backgrounds and grain. Read <a href="kitchen-sink.html">this page's source</a>, then <a href="index.html">the focused demos</a>.</p>
+  </div>
+  <div class="ks-end-art" data-el-art="branch" data-el-seed="6" data-el-grow="view" data-el-width="400" data-el-height="400" data-el-thickness="7" data-el-leaves="11" data-el-leaf-size="0.26" aria-hidden="true"></div>
+</footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Elevate demo: micro-interactions</title>
+<link rel="stylesheet" href="../elevate.css">
+<link rel="stylesheet" href="demo.css">
+<script src="../elevate.js"></script>
+<script src="demo.js" defer></script>
+</head>
+<body>
+<header class="nav"><a href="index.html">Elevate demos</a><span class="here">Micro</span><button data-el-mode-toggle></button></header>
+<div class="cursor-dot" data-el-cursor></div>
+<main>
+<section class="hero">
+  <p class="kicker">Pointer</p>
+  <h1 data-el-reveal="words">Things that <em>answer</em> the hand</h1>
+  <div class="row">
+    <a class="btn" href="#cards" data-el-magnetic="0.4">Magnetic <span data-el-magnetic-inner>button</span></a>
+    <a class="btn ghost" href="#cards" data-el-magnetic data-el-cursor-text="Go">With a cursor label</a>
+  </div>
+  <div class="depth-field" aria-hidden="true">
+    <i class="blob b1" data-el-depth="0.3"></i><i class="blob b2" data-el-depth="0.7"></i><i class="blob b3" data-el-depth="1.2 40"></i>
+  </div>
+</section>
+
+<section class="band" id="cards">
+  <p class="kicker">Tilt, with a glare from --mx and --my</p>
+  <div class="tilts">
+    <article class="tilt-card" data-el-tilt="8"><h3>Tilt <em>8</em></h3></article>
+    <article class="tilt-card sweet" data-el-tilt="14"><h3>Tilt <em>14</em></h3></article>
+  </div>
+</section>
+
+<section class="band">
+  <p class="kicker">Scroll parallax outside scenes</p>
+  <div class="drifts"><div class="card small" data-el-drift="0.12">0.12</div><div class="card small sweet" data-el-drift="-0.1">-0.1</div></div>
+</section>
+
+<section class="sheet" data-el-corners="80">
+  <h2>Corners <em>flatten</em> as the sheet fills the screen</h2>
+</section>
+
+<section class="end">
+  <h3>What you saw</h3>
+  <p class="lede"><code>data-el-magnetic</code>, <code>data-el-tilt</code>, <code>data-el-cursor</code>, <code>data-el-depth</code> (pointer parallax), <code>data-el-drift</code> (scroll parallax) and <code>data-el-corners</code>. All rest when the pointer rests, and are off on touch screens and with reduced motion.</p>
+  <p><a href="field-flock.html">Next: fields</a></p>
+</section>
+</main>
+</body>
+</html>

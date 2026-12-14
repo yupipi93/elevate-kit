@@ -1,0 +1,657 @@
+/* Lumen. The lamp is the only light of the page: the room (a fixed canvas, js/lumen.js) is dark
+   unless the lamp lights it, and every text decides its own ink from the light that falls on it
+   (class ink-d on lit ground, light ink otherwise). Order: tokens, base, chrome, the lamp, one
+   block per scene, phone, then the still versions (reduced motion and no JavaScript).
+   Modes: html.el-js:not(.el-reduced) = the performed page (JS, motion); otherwise the still page, where each
+   section paints its own light. */
+
+:root {
+  --el-bg: #120D0A;
+  --el-ink: #F5ECDF;
+  --el-muted: #CDBDA9;
+  --el-accent: #E8792E;
+  --el-accent-ink: #1D1510;
+  --el-surface: #1E1714;
+  --el-line: rgba(245, 236, 223, .18);
+
+  --ink-d: #21160F;
+  --mut-d: #3E2D21;
+  --ink-l: #F6EEE2;
+  --mut-l: #D3C4B1;
+
+  --font-display: 'Newsreader', Georgia, 'Times New Roman', serif;
+  --font-text: 'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --ease: cubic-bezier(.2, .8, .2, 1);
+  --pad: clamp(1.25rem, 4vw, 3.5rem);
+}
+/* Dark mode is the lamp at a lower setting: the room is dimmer and the morning a warm parchment
+   (js/lumen.js), the accent stays the lamp's amber. */
+:root[data-el-mode="dark"] {
+  --el-bg: #0E0A08;
+  --el-ink: #F5ECDF;
+  --el-muted: #CDBDA9;
+  --el-accent: #E8792E;
+  --el-accent-ink: #1D1510;
+  --el-surface: #1A1411;
+  --el-line: rgba(245, 236, 223, .16);
+}
+
+/* ------------------------------------------------------------------ base */
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  font: 400 1.0625rem/1.55 var(--font-text);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+  color: var(--ink-d);
+}
+h1, h2, h3, p, dl, dd, dt, figure, blockquote { margin: 0; }
+h1, h2 {
+  font-family: var(--font-display);
+  font-weight: 300;
+  letter-spacing: -.028em;
+  line-height: 1;
+  text-wrap: balance;
+}
+h1 { font-size: clamp(2.6rem, 5.5vw, 6rem); }
+h2 { font-size: clamp(2.3rem, 4.6vw, 4.6rem); }
+h1 em, h2 em, .foot-loop em { font-style: italic; font-weight: 300; }
+a { color: inherit; }
+[id] { scroll-margin-top: 5rem; }
+
+/* The ink system: every text marked data-ink reads its ground. */
+[data-ink] { --c: var(--ink-d); --cm: var(--mut-d); color: var(--c); }
+html.el-js:not(.el-reduced) [data-ink] { --c: var(--ink-l); --cm: var(--mut-l); }
+html.el-js:not(.el-reduced) [data-ink].ink-d { --c: var(--ink-d); --cm: var(--mut-d); }
+.kicker, .fine, dt, .cap-stage, .app-src, .fig-l, .quote footer { color: var(--cm, var(--mut-d)); }
+
+.lede { font-size: clamp(1.125rem, 1.4vw, 1.3rem); line-height: 1.5; max-width: 33rem; text-wrap: pretty; }
+.fine { font-size: 1rem; line-height: 1.5; }
+.kicker {
+  font: 600 1rem/1.2 var(--font-text);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+
+.skip { position: absolute; left: 1rem; top: -4rem; z-index: 60; padding: .75rem 1rem; background: #F6EEE2; color: #21160F; border-radius: 8px; }
+.skip:focus { top: 1rem; }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 54px;
+  padding: 0 1.8rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--el-accent);
+  color: var(--el-accent-ink);
+  font: 600 1.0625rem/1 var(--font-text);
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: 0 10px 30px -12px rgba(232, 121, 46, .7);
+}
+.btn:focus-visible, .link:focus-visible, .wood:focus-visible, .nav a:focus-visible, .mode:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.btn:focus-visible { outline-color: var(--el-accent); }
+.link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  font-weight: 600;
+  text-decoration: none;
+  background: linear-gradient(currentColor, currentColor) 0 calc(100% - 12px) / 100% 1px no-repeat;
+}
+
+/* ------------------------------------------------------------------ chrome */
+.nav {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: clamp(.75rem, 2vw, 2rem);
+  padding: 1rem var(--pad);
+}
+/* A soft backing in the room's own colour (js/lumen.js writes --navbg), so nothing scrolls through
+   the navigation's words. */
+.nav::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 -2.2rem 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(var(--navbg, transparent) 58%, transparent);
+}
+.brand { font: 400 1.75rem/1 var(--font-display); letter-spacing: -.02em; text-decoration: none; }
+.clock {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  font: 600 1rem/1 var(--font-text);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .04em;
+}
+.clock-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--el-accent); box-shadow: 0 0 10px var(--el-accent); }
+.links { display: flex; gap: 1.5rem; margin-left: auto; }
+.links a { font-size: 1rem; font-weight: 500; text-decoration: none; padding: .5rem 0; }
+.links a:hover { text-decoration: underline; text-underline-offset: 6px; }
+.mode { width: 42px; height: 42px; border-radius: 50%; border: 1px solid currentColor; background: transparent; color: inherit; cursor: pointer; display: inline-grid; place-items: center; }
+.mode svg { width: 18px; height: 18px; }
+.nav-cta {
+  display: inline-flex; align-items: center; min-height: 42px; padding: 0 1.15rem; border-radius: 999px;
+  background: var(--el-accent); color: var(--el-accent-ink); font-weight: 600; font-size: 1rem; text-decoration: none;
+}
+
+/* The room canvas: the engine makes it fixed, full viewport, under everything. */
+.room { pointer-events: none; }
+/* Its own compositor layer: a redraw of the light must not repaint the drawings above it. */
+.room canvas { will-change: transform; }
+
+/* ------------------------------------------------------------------ the lamp */
+@property --glow { syntax: '<number>'; inherits: true; initial-value: 1; }
+.lamp {
+  --glow: 1; --mat: 1; --ember: 0; --rim: 0; --day: 0; --ol: 0; --fill: 1; --sep: 0; --wood: 0; --draw: 0;
+  --lit1: #FFE3B5; --lit2: #FFB868; --lit3: #EE8536;
+  width: 100%;
+  height: 100%;
+}
+.lamp-svg { display: block; width: 100%; height: 100%; overflow: visible; }
+html.el-js:not(.el-reduced) .lamp {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 715px;
+  height: 1000px;
+  transform-origin: 0 0;
+  transform: translate3d(var(--lx, -2000px), var(--ly, 0px), 0) scale(var(--ls, .5));
+  will-change: transform;
+  z-index: 4;
+  pointer-events: none;
+}
+.sh0 { stop-color: #000; stop-opacity: .6; }
+.sh1 { stop-color: #000; stop-opacity: .22; }
+.sh2 { stop-color: #000; stop-opacity: 0; }
+.op0 { stop-color: color-mix(in srgb, #FBF6EE calc(var(--mat) * 100%), #5C6170); }
+.op1 { stop-color: color-mix(in srgb, #E8DFD2 calc(var(--mat) * 100%), #30333C); }
+.op2 { stop-color: color-mix(in srgb, #C4B7A6 calc(var(--mat) * 100%), #17181D); }
+.li0 { stop-color: #FFFDF7; }
+.li1 { stop-color: var(--lit1); }
+.li2 { stop-color: var(--lit2); }
+.li3 { stop-color: var(--lit3); }
+.bl0 { stop-color: #FFF8EA; stop-opacity: .95; }
+.bl1 { stop-color: #FFF8EA; stop-opacity: 0; }
+.sp0 { stop-color: #FFFFFF; stop-opacity: .9; }
+.sp1 { stop-color: #FFFFFF; stop-opacity: 0; }
+.as0 { stop-color: #8A6845; } .as1 { stop-color: #EAD3AE; } .as2 { stop-color: #C7A47A; } .as3 { stop-color: #6E5034; }
+.wn0 { stop-color: #36210F; } .wn1 { stop-color: #7E5537; } .wn2 { stop-color: #5A3A23; } .wn3 { stop-color: #2A190C; }
+.bs0 { stop-color: #000; stop-opacity: 0; } .bs1 { stop-color: #000; stop-opacity: .3; }
+.br0 { stop-color: #5A3F16; } .br1 { stop-color: #F2D691; } .br2 { stop-color: #A67B3A; } .br3 { stop-color: #4A3312; }
+.tp0 { stop-color: #F3E2C6; } .tp1 { stop-color: #C59F74; }
+.ls0 { stop-color: var(--lit1); stop-opacity: .95; } .ls1 { stop-color: var(--lit1); stop-opacity: 0; }
+.cf0 { stop-color: #CDBFA8; } .cf1 { stop-color: #CDBFA8; stop-opacity: 0; } .cb0 { stop-color: #7F725F; } .cb1 { stop-color: #7F725F; stop-opacity: 0; }
+.em0 { stop-color: #FF7A3C; stop-opacity: 1; } .em1 { stop-color: #C2301A; stop-opacity: .85; } .em2 { stop-color: #7A140A; stop-opacity: 0; }
+.rg0 { stop-color: #FFE7BC; stop-opacity: .9; } .rg1 { stop-color: #FFB25E; stop-opacity: 0; }
+
+.lamp-svg > g:not(.lm-outline):not(.p-ring), .lm-contact { opacity: var(--fill); }
+.lm-contact { fill: url(#lmShadow); }
+.cord-a { fill: none; stroke: url(#lmCordFade); stroke-width: 7; stroke-linecap: round; }
+.cord-b { fill: none; stroke: url(#lmCordFadeB); stroke-width: 7; stroke-dasharray: 2.5 3.5; opacity: .75; }
+.base-body { fill: url(#lmAsh); }
+.base-walnut { fill: url(#lmWalnut); opacity: var(--wood); }
+.turn { fill: none; stroke: #4E331A; stroke-opacity: .13; stroke-width: 1; }
+.figure { fill: none; stroke: #5E3F22; stroke-opacity: .1; stroke-width: 3; }
+.base-shade { fill: url(#lmBaseShade); }
+.base-rim { fill: none; stroke: #000; stroke-opacity: .28; stroke-width: 2; }
+.led { fill: #FF8A2A; opacity: clamp(0, calc(1 - var(--glow) * 4), 1); }
+.led-halo { fill: #FF8A2A; opacity: clamp(0, calc(.28 - var(--glow)), .28); }
+.dim { fill: #0B0806; opacity: calc((1 - var(--mat)) * .82); }
+.lid { fill: url(#lmTop); }
+.lid-walnut { fill: #5A3A24; opacity: var(--wood); }
+.rings { fill: none; stroke: #6E4A2B; stroke-opacity: .3; stroke-width: 1; }
+.spill { fill: url(#lmSpill); opacity: clamp(0, var(--glow), 1); }
+/* The light catches the brass collar and the end grain: red in the ember, then the light's colour. */
+.rim { fill: none; stroke: var(--lit3); stroke-width: 3.5; stroke-linecap: round; opacity: var(--rim); }
+.ring-glow { fill: url(#lmRing); opacity: clamp(0, calc(var(--sep) * 1.4 - .1), 1); }
+.board-plate { fill: #1E2B26; }
+.board-arc { fill: none; stroke: #C9965A; stroke-width: 1.6; opacity: .85; }
+.board-chip { fill: #0E1412; }
+.p-ring { opacity: clamp(0, calc(var(--sep) * 6), 1); }
+.ring-plate { fill: #2A2420; }
+.ring-leds circle { fill: #FFF3D8; }
+.collar { fill: url(#lmBrass); }
+.collar-top { fill: #2B1F10; }
+.g-body { fill: url(#lmOpal); }
+.g-lit { fill: url(#lmLit); opacity: clamp(0, var(--glow), 1); }
+.g-bloom { fill: url(#lmBloom); opacity: clamp(0, calc(var(--glow) * .9 - .05), 1); }
+.g-limb { fill: none; stroke: #3A2412; stroke-opacity: calc(.1 + .1 * (1 - var(--mat)) + .16 * var(--day)); stroke-width: 16; }
+.g-ember { fill: url(#lmEmber); opacity: var(--ember); }
+.g-rim { fill: none; stroke: #FFF; stroke-opacity: .18; stroke-width: 2; }
+.g-band { fill: none; stroke: #FFFAF0; stroke-width: 4; opacity: clamp(0, calc(var(--glow) * 1.5), 1); }
+.g-move { transform: translate(calc(var(--hx, 0) * 1px), calc(var(--hy, 0) * 1px)); }
+.g-spec { fill: url(#lmSpec); opacity: calc(.3 + .45 * var(--mat)); }
+.g-spec2 { fill: #FFF; opacity: .14; }
+.g-window { fill: #FFF; opacity: .17; }
+.g-sign { font: italic 400 17px var(--font-display); fill: #6B5236; opacity: calc(.18 + .7 * var(--sep)); }
+.lm-outline path {
+  fill: none;
+  stroke: #DCE2EE;
+  stroke-width: 2.6;
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: var(--draw);
+  opacity: var(--ol);
+}
+.anc { fill: none; }
+.p-glass { transform: translateY(calc(var(--sep) * -230px)); }
+.p-collar { transform: translateY(calc(var(--sep) * -150px)); }
+.p-ring { transform: translateY(calc(var(--sep) * -96px)); }
+.p-lid { transform: translateY(calc(var(--sep) * -50px)); }
+
+.glass-btn { display: none; }
+html.el-js:not(.el-reduced) .glass-btn {
+  display: block;
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: var(--gw, 10px);
+  height: var(--gh, 10px);
+  transform: translate(var(--gx, -100px), var(--gy, -100px));
+  border: 0;
+  border-radius: 50%;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+  z-index: 6;
+  -webkit-tap-highlight-color: transparent;
+}
+html.el-js:not(.el-reduced) .glass-btn.is-off { visibility: hidden; }
+html.el-js:not(.el-reduced) .glass-btn:focus-visible { outline: 2px dashed #F6EEE2; outline-offset: 6px; }
+/* Taught once, at the glass: the first time the hand comes near (on a phone, after the opening). */
+.glass-hint { display: none; }
+html.el-js:not(.el-reduced) .glass-hint {
+  display: block;
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 7;
+  max-width: 17rem;
+  margin: 0;
+  padding: .7rem 1rem;
+  border-radius: 14px;
+  background: rgba(24, 17, 12, .86);
+  color: #F6EEE2;
+  font: 400 1rem/1.35 var(--font-text);
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(var(--hx, -999px), calc(var(--hy, 0px) + 8px));
+  transition: opacity .5s ease, transform .6s var(--ease);
+}
+html.el-js:not(.el-reduced) .glass-hint.is-on { opacity: 1; transform: translate(var(--hx, -999px), var(--hy, 0px)); }
+.glass-hint b { font-weight: 600; color: #FFC88A; }
+
+/* ------------------------------------------------------------------ scenes, shared */
+.spot { pointer-events: none; }
+.el-scene-on .spot { position: absolute; aspect-ratio: 400 / 560; }
+.el-scene-on .el-stage > * { z-index: 1; }
+
+/* 1. Evening */
+.el-scene-on .spot-hero { height: 80vh; bottom: 6vh; left: calc(70vw - 28.6vh); }
+.el-scene-on .hero-copy { position: absolute; left: 6vw; top: 23vh; width: min(41vw, 40rem); }
+.hero-copy h1 { margin: 1.1rem 0 1.4rem; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1.25rem 1.75rem; margin: 2rem 0 1.25rem; }
+/* Until the page script decides (intro or not), the words wait in the dark; a failsafe shows them
+   after 3 s if the script never runs. */
+html.el-js:not(.el-reduced):not(.lu-ready) .hero-copy > * { opacity: 0; animation: lu-failsafe 0s 3s forwards; }
+@keyframes lu-failsafe { to { opacity: 1; } }
+/* During the opening the words are dark ink in a dark room: the light's edge, travelling out from the
+   glass, is what reveals them. Only the orange button waits for the light to reach it. */
+html.el-js:not(.el-reduced).lu-intro .hero-copy .actions:not(.is-lit) { opacity: 0; }
+html.el-js:not(.el-reduced) .hero-copy .actions { transition: opacity .6s ease; }
+html.el-js:not(.el-reduced).lu-intro .hero-copy [data-ink] { transition: none; }
+.el-scene-on .dusk-copy { position: absolute; left: 6vw; top: 21vh; width: min(44vw, 42rem); }
+.dusk-copy h2 { margin: 1rem 0 1.4rem; font-size: clamp(2.6rem, 5vw, 5.2rem); }
+.readout { display: flex; gap: clamp(2rem, 5vw, 5rem); margin-top: 2rem; }
+/* Display only: while it waits at opacity 0 it lies over the hero buttons, so it never takes the pointer. */
+.el-scene-on .readout { position: absolute; left: 6vw; top: 67vh; margin: 0; pointer-events: none; }
+.readout dt { font: 600 1rem/1.2 var(--font-text); letter-spacing: .1em; text-transform: uppercase; margin-bottom: .4rem; }
+.readout dd { font: 300 clamp(2.8rem, 4.6vw, 4.6rem)/1 var(--font-display); font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.r-unit { font-size: .42em; margin-left: .3em; letter-spacing: 0; }
+.r-lux.is-off + .r-unit { display: none; }
+
+/* 2. The night: a dark room seen from the bedside. The window and its moon stay; the bed passes. */
+.night .el-track { --el-gap: 0px; --el-track-pad: 0px; }
+.el-scene-on.night .el-track { height: 100vh; align-items: stretch; position: relative; z-index: 1; }
+.el-scene-on.night .el-panel { position: relative; height: 100vh; }
+.el-scene-on .n-lead { width: 92vw; }
+.el-scene-on .n-a { width: 66vw; }
+.el-scene-on .n-b { width: 118vw; }
+.el-scene-on .n-c { width: 60vw; }
+.el-scene-on .n-d { width: 84vw; }
+.el-scene-on .n-e { width: 80vw; }
+.el-scene-on .n-end { width: 34vw; }
+.night-room, .moonlight, .bedside, .sleeper { display: none; }
+html.el-js:not(.el-reduced) .el-scene-on .night-room { display: block; position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: var(--nv, 0); transform: translateY(var(--noff, 0px)); }
+.nwin { position: absolute; left: 4vw; top: 11vh; height: 31vh; width: auto; aspect-ratio: 240 / 300; overflow: visible; }
+.pane { fill: url(#nPane); }
+.np0 { stop-color: #0C1124; } .np1 { stop-color: #1B2645; }
+.pane-dawn { fill: url(#nDawn); opacity: var(--dawn, 0); }
+.nd0 { stop-color: #33508C; } .nd1 { stop-color: #9AB0D8; }
+.moon-x { transform: translateX(calc(34px + var(--np, 0) * 176px)); }
+.moon-y { transform: translateY(calc(262px + var(--mx, 0) * 196px)); }
+.moon-disc { fill: #F3F0E6; opacity: calc(1 - var(--dawn, 0) * .55); }
+.moon-glow { fill: url(#nMoonGlow); opacity: calc(1 - var(--dawn, 0) * .7); }
+.mg0 { stop-color: #D8E2F8; stop-opacity: .5; } .mg1 { stop-color: #D8E2F8; stop-opacity: 0; }
+.frame { fill: none; stroke: rgba(222, 226, 238, .5); stroke-width: 5; }
+.sill { stroke: rgba(222, 226, 238, .4); stroke-width: 8; }
+/* the moon's light, a slanted pale patch that crosses the bed as the moon crosses the window */
+html.el-js:not(.el-reduced) .el-scene-on .moonlight {
+  display: block;
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 52vw;
+  height: 100vh;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(200, 214, 244, 0) 38%, rgba(200, 214, 244, .3) 60%, rgba(200, 214, 244, .2) 84%, rgba(200, 214, 244, 0));
+  clip-path: polygon(8% 42%, 26% 42%, 100% 100%, 46% 100%);
+  transform: translate(calc(8vw + var(--np, 0) * 52vw), var(--noff, 0px));
+  opacity: calc(var(--nv, 0) * (1 - var(--dawn, 0) * .6));
+}
+html.el-js:not(.el-reduced) .el-scene-on .bedside {
+  display: block;
+  position: absolute;
+  left: 0;
+  top: var(--bt, 90vh);
+  width: var(--bw, 30vw);
+  bottom: 0;
+  z-index: 3;
+  pointer-events: none;
+  border-radius: 0 6px 0 0;
+  background: linear-gradient(180deg, #2E2723, #1E1815 1.4vh, #0D0A08 1.5vh, #0A0706);
+  box-shadow: inset 0 1px 0 rgba(214, 224, 246, .28);
+  opacity: var(--nv, 0);
+  transform: translateY(var(--noff, 0px));
+}
+.el-scene-on .spot-night { height: 56vh; bottom: 4vh; left: 6vw; }
+html.el-js:not(.el-reduced) .el-scene-on .sleeper { display: block; position: absolute; left: 0; top: 0; height: 100vh; z-index: 0; overflow: visible; opacity: var(--nv, 0); transform: translateY(var(--noff, 0px)); }
+.sleeper path { vector-effect: non-scaling-stroke; }
+.mattress { fill: #1A1512; }
+.pillow { fill: #575A6B; stroke: rgba(214, 224, 246, .4); stroke-width: 2; }
+.duvet { fill: url(#duvetFill); }
+.df0 { stop-color: #5A5C70; } .df1 { stop-color: #34333F; } .df2 { stop-color: #17131A; }
+.fold1, .fold2 { fill: none; stroke: rgba(8, 6, 6, .55); stroke-width: 3; stroke-linecap: round; }
+.fold1 { stroke-dasharray: 380 240; }
+.fold2 { stroke-dasharray: 520 420; stroke-dashoffset: 200; }
+.sleeper .breath { fill: none; stroke: rgba(214, 224, 246, .8); stroke-width: 2.4; stroke-linejoin: round; }
+.head { fill: #7A5A4A; }
+.fold-lit { fill: none; stroke: rgba(214, 224, 246, .26); stroke-width: 5; stroke-linecap: round; stroke-dasharray: 260 180; }
+.arm { fill: none; stroke: #4E4F63; stroke-linecap: round; stroke-linejoin: round; }
+.hand { fill: #8A6655; }
+.hair { fill: #120C0B; }
+.hair-lit { fill: none; stroke: rgba(214, 224, 246, .55); stroke-width: 2; stroke-linecap: round; }
+/* she breathes: eleven times a minute, the duvet rises and falls */
+.sleeper .body { transform-box: fill-box; transform-origin: 50% 100%; animation: lu-breathe 5.45s ease-in-out infinite; }
+.sleeper-head { animation: lu-head 5.45s ease-in-out infinite; }
+@keyframes lu-breathe { 50% { transform: scaleY(1.035); } }
+@keyframes lu-head { 50% { transform: translateY(-3px); } }
+.cold { fill: url(#coldGlow); animation: lu-cold 2.6s steps(1, end) infinite; }
+.cg0 { stop-color: #B8CCFF; stop-opacity: .6; } .cg1 { stop-color: #98B4FF; stop-opacity: .2; } .cg2 { stop-color: #98B4FF; stop-opacity: 0; }
+@keyframes lu-cold { 0% { opacity: 1; } 38% { opacity: .78; } 41% { opacity: 1; } 70% { opacity: .9; } }
+.hs-body { fill: #1B1D24; }
+.hs-screen { fill: #E2EAFF; }
+.cap { max-width: 26rem; }
+.el-scene-on .cap { position: absolute; top: 14vh; left: 6vw; width: min(26rem, 80vw); z-index: 2; opacity: var(--cv, 1); }
+.el-scene-on .n-a .cap { left: 20vw; top: 12vh; }
+.el-scene-on .n-b .cap { left: 34vw; top: 20vh; }
+.el-scene-on .n-c .cap { left: 22vw; top: 8vh; }
+.el-scene-on .n-d .cap { left: 34vw; top: 18vh; }
+.el-scene-on .n-e .cap { left: 26vw; top: 10vh; }
+.cap-stage { font: 600 1rem/1.2 var(--font-text); letter-spacing: .1em; text-transform: uppercase; }
+.cap-time { font: italic 300 clamp(3.5rem, 4.8vw, 4.5rem)/1 var(--font-display); margin: .3rem 0 .8rem; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.cap-text { font-size: 1.125rem; line-height: 1.5; }
+
+/* 3. Sunrise */
+.el-scene-on .spot-sun, .el-scene-on .spot-sunend { height: 70vh; bottom: 10vh; left: calc(65vw - 25vh); }
+.morning-line { display: none; }
+html.el-js:not(.el-reduced) .el-scene-on .morning-line { display: block; position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 25vh; z-index: 0; opacity: var(--sv, 0); transform: translateY(var(--soff, 0px)); }
+.morning-line .duvet { fill: color-mix(in srgb, #E7D8C2 calc(var(--day, 0) * 100%), #231C19); }
+.morning-line .breath { fill: none; stroke: var(--sunlit, #F1E4CA); stroke-width: 2.6; }
+.m-pillow { fill: color-mix(in srgb, #F3EBDD calc(var(--day, 0) * 100%), #2E2A2C); }
+.m-hair { fill: #1A110D; opacity: calc(1 - var(--day, 0)); }
+/* she has woken: the pillow is empty in the morning */
+.el-scene-on .sun-copy { position: absolute; left: 6vw; top: 15vh; width: min(42vw, 40rem); }
+.sun-copy h2, .awake-copy h2 { margin: 1rem 0 1.3rem; }
+.lux { display: none; }
+.el-scene-on .lux { display: flex; align-items: baseline; gap: 1rem; position: absolute; left: 5vw; top: 44vh; }
+.lux-n { font: 300 clamp(6rem, 15vw, 15.5rem)/.9 var(--font-display); letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.lux-u { font: 600 1.25rem/1 var(--font-text); letter-spacing: .1em; text-transform: uppercase; }
+.el-scene-on .awake-copy { position: absolute; left: 6vw; top: 11vh; width: min(44vw, 42rem); }
+.awake-copy h2 { font-size: clamp(2.4rem, 4.3vw, 4.4rem); }
+.figures { display: flex; gap: clamp(1.5rem, 4vw, 4rem); margin-top: 2rem; }
+.el-scene-on .figures { position: absolute; left: 6vw; top: 57vh; width: min(52vw, 46rem); margin: 0; }
+.figures p { flex: 1; display: flex; flex-direction: column; gap: .5rem; }
+.fig { font: 300 clamp(2.4rem, 3.6vw, 3.6rem)/1 var(--font-display); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.fig-l { font-size: 1.0625rem; line-height: 1.45; max-width: 19rem; }
+
+/* 4. Morning: the app. The room dims and the night plays back as one band of light. */
+.el-scene-on .spot-morning { height: 36vh; bottom: 49.8vh; left: calc(88vw - 12.9vh); }
+.el-scene-on .app-copy { position: absolute; left: 6vw; top: 11vh; width: min(58vw, 56rem); }
+.app-copy h2 { margin: 1rem 0 1.2rem; }
+.app-copy .lede { max-width: 44rem; }
+.ribbon-wrap { margin: 3rem 0; }
+.el-scene-on .ribbon-wrap { position: absolute; left: 0; right: 0; top: 47vh; margin: 0; }
+.ribbon { position: relative; height: 25vh; min-height: 120px; clip-path: inset(-40px calc((1 - var(--draw, 1)) * 100%) -40px 0); }
+.rb-band, .rb-glow, .rb-flick { position: absolute; inset: 0; }
+.rb-band, .rb-glow { background: linear-gradient(90deg, #C9D6F4 1.0%, #3E485C 5.2%, #120E0C 12.6%, #120E0C 17.9%, #3E485C 24.3%, #7381A3 29.0%, #3E485C 33.3%, #120E0C 37.8%, #120E0C 41.2%, #C9D6F4 44.8%, #3E485C 48.1%, #120E0C 53.8%, #3E485C 60.0%, #7381A3 66.7%, #3E485C 73.3%, #120E0C 78.1%, #3E485C 82.4%, #7381A3 87.1%, #3E485C 91.9%, #C2301A 95.1%, #F08A2E 97.1%, #FFF3DC 99.5%); }
+.rb-band { filter: blur(5px); -webkit-mask-image: linear-gradient(transparent, #000 6%, #000 26%, rgba(0, 0, 0, .5) 62%, transparent); mask-image: linear-gradient(transparent, #000 6%, #000 26%, rgba(0, 0, 0, .5) 62%, transparent); }
+.rb-glow { filter: blur(40px); opacity: .9; transform: scaleY(1.5); transform-origin: 50% 30%; }
+.rb-flick { left: 43.9%; width: 1.7%; background: #EEF4FF; -webkit-mask-image: linear-gradient(#000, transparent 80%); mask-image: linear-gradient(#000, transparent 80%); opacity: 0; }
+html.el-js:not(.el-reduced) .rb-flick { animation: lu-flick 3.2s steps(1, end) infinite; }
+@keyframes lu-flick { 0% { opacity: .9; } 8% { opacity: 0; } 14% { opacity: .7; } 18% { opacity: 0; } }
+.ribbon-axis { position: relative; height: 2.6rem; font: 600 1rem/1 var(--font-text); font-variant-numeric: tabular-nums; }
+.ribbon-axis span { position: absolute; top: .9rem; }
+.ax-1 { left: 2vw; } .ax-2 { left: 43.9%; } .ax-3 { left: 63.5%; } .ax-4 { right: 2vw; }
+.app-line { font: italic 300 clamp(1.4rem, 1.8vw, 1.8rem)/1.3 var(--font-display); max-width: 46rem; }
+.el-scene-on .app-line { position: absolute; left: 6vw; top: 79vh; width: min(60vw, 50rem); }
+.app-src { display: block; margin-top: .6rem; font: 600 1rem/1.3 var(--font-text); font-style: normal; letter-spacing: .04em; }
+.quote { max-width: 40rem; margin: 0 0 3rem; }
+.quote p { font-size: 1.125rem; line-height: 1.5; }
+.quote footer { margin-top: .6rem; font-size: 1rem; }
+
+/* 5. Anatomy */
+.el-scene-on .spot-anat { height: 66vh; bottom: 2vh; left: calc(50vw - 23.6vh); }
+.el-scene-on .anat-head { position: absolute; left: 6vw; top: 13vh; width: min(32vw, 30rem); }
+.anat-head h2 { margin-top: 1rem; font-size: clamp(2.2rem, 3.6vw, 3.8rem); }
+.labels { display: grid; gap: 2rem; margin-top: 2.5rem; }
+.lab h3 { font: 400 1.6rem/1.15 var(--font-display); letter-spacing: -.01em; margin-bottom: .45rem; }
+.lab p { font-size: 1.0625rem; line-height: 1.5; }
+.el-scene-on .labels { position: absolute; inset: 0; margin: 0; display: block; pointer-events: none; }
+.el-scene-on .lab {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: min(24rem, 27vw);
+  opacity: 0;
+  transform: translate(var(--tx, -999px), var(--ty, 0px));
+  transition: opacity .45s ease;
+}
+.el-scene-on .lab.is-on { opacity: 1; }
+.el-scene-on .lab::before {
+  content: '';
+  position: absolute;
+  top: .85rem;
+  width: 3.2rem;
+  height: 1px;
+  background: currentColor;
+  opacity: .55;
+}
+.el-scene-on .lab-r::before { right: calc(100% + .8rem); }
+.el-scene-on .lab-l::before { left: calc(100% + .8rem); }
+.el-scene-on .lab-l { text-align: right; }
+
+/* 6. Reserve */
+.reserve {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, .95fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 4vw;
+  min-height: 100vh;
+  padding: 16vh 6vw 8vh;
+}
+.spot-reserve { height: min(78vh, 760px); aspect-ratio: 400 / 560; justify-self: center; }
+html:not(.el-js) .spot-reserve { display: none; }
+html:not(.el-js) .reserve { grid-template-columns: 1fr; }
+.reserve-body { max-width: 36rem; }
+.reserve-body h2 { margin: 1rem 0 1.3rem; }
+.woods { display: flex; flex-wrap: wrap; gap: .75rem; margin: 2rem 0 1.5rem; }
+.wood {
+  display: inline-flex;
+  align-items: center;
+  gap: .7rem;
+  min-height: 52px;
+  padding: 0 1.2rem 0 .7rem;
+  border-radius: 999px;
+  border: 1px solid rgba(33, 22, 15, .3);
+  background: rgba(255, 250, 240, .78);
+  color: #21160F;
+  font: 600 1.0625rem/1 var(--font-text);
+  cursor: pointer;
+}
+.wood[aria-pressed="true"] { border-color: #21160F; background: rgba(255, 250, 240, .96); box-shadow: inset 0 0 0 1px #21160F; }
+.wood-chip { width: 30px; height: 30px; border-radius: 50%; }
+.wood-chip.ash { background: linear-gradient(90deg, #8A6845, #EAD3AE 40%, #C7A47A); }
+.wood-chip.walnut { background: linear-gradient(90deg, #36210F, #7E5537 40%, #5A3A23); }
+.wood-price { font-weight: 400; color: #4A3626; }
+/* At the bottom of the evening the pool is smaller: the small print there takes the full ink. */
+.reserve .fine, .foot .quote footer { color: var(--c, var(--ink-d)); }
+.number { font: 300 clamp(1.8rem, 2.6vw, 2.6rem)/1.15 var(--font-display); margin: 0 0 1.6rem; }
+.number .no { font-style: italic; font-variant-numeric: tabular-nums; }
+.btn.big { min-height: 60px; font-size: 1.125rem; padding: 0 2.2rem; }
+.reserve-msg { min-height: 1.5em; margin: 1rem 0 .5rem; font-size: 1.0625rem; }
+
+.foot { position: relative; z-index: 1; padding: 8vh 6vw 6vh; }
+.foot-loop { font: 300 clamp(1.9rem, 3vw, 3rem)/1.1 var(--font-display); letter-spacing: -.02em; margin-bottom: 2.4rem; }
+.foot-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; font-size: 1rem; line-height: 1.5; }
+/* desktop: the loop line and the quote sit in the reserve's right column, clear of the lamp's cord */
+@media (min-width: 768px) {
+  html.el-js:not(.el-reduced) .foot-loop, html.el-js:not(.el-reduced) .foot .quote { margin-left: calc(.95 * (88vw - 4vw) / 1.95 + 4vw); max-width: 40rem; }
+}
+
+/* ------------------------------------------------------------------ phone */
+@media (max-width: 767px) {
+  .links { display: none; }
+  .clock { margin-left: auto; }
+  .nav { gap: .7rem; padding: .8rem 1.1rem; }
+  .brand { font-size: 1.5rem; }
+  .mode { width: 40px; height: 40px; }
+  .nav-cta { min-height: 40px; padding: 0 .95rem; }
+  h1 { font-size: clamp(2.2rem, 10vw, 2.9rem); }
+  h2 { font-size: clamp(2rem, 8.6vw, 2.6rem); }
+  .lede { font-size: 1.0625rem; }
+
+  .el-scene-on .spot-hero { height: 46vh; top: 8vh; bottom: auto; left: calc(50vw - 16.4vh); }
+  .hero-copy .kicker { display: none; }
+  .tap-hint { display: none; }
+  .el-scene-on .hero-copy { left: 6vw; right: 6vw; width: auto; top: 55vh; }
+  .hero-copy h1 { margin: .6rem 0 .8rem; }
+  .actions { margin: 1rem 0 .6rem; gap: .5rem 1.25rem; }
+  .el-scene-on .dusk-copy { left: 6vw; right: 6vw; width: auto; top: 50vh; }
+  .dusk-copy h2 { font-size: clamp(2.1rem, 9vw, 2.6rem); margin: .6rem 0 .8rem; }
+  .el-scene-on .readout { left: 6vw; top: auto; bottom: 4vh; gap: 2.2rem; }
+  .readout dd { font-size: 2.6rem; }
+
+  .el-scene-on .n-lead { width: 100vw; }
+  .el-scene-on .n-a { width: 175vw; }
+  .el-scene-on .n-b { width: 190vw; }
+  .el-scene-on .n-c { width: 175vw; }
+  .el-scene-on .n-d { width: 180vw; }
+  .el-scene-on .n-e { width: 180vw; }
+  .el-scene-on .n-end { width: 30vw; }
+  .el-scene-on .cap,
+  .el-scene-on .n-a .cap, .el-scene-on .n-b .cap, .el-scene-on .n-c .cap, .el-scene-on .n-d .cap, .el-scene-on .n-e .cap { left: 6vw; width: 66vw; top: 11vh; will-change: transform; }
+  .cap-text { font-size: 1.0625rem; }
+  .cap-time { font-size: 3.5rem; }
+  .el-scene-on .spot-night { height: 34vh; bottom: 3vh; left: 2vw; }
+  .nwin { left: auto; right: 7vw; top: 42vh; height: 19vh; }
+  html.el-js:not(.el-reduced) .el-scene-on .moonlight {
+    width: 100vw;
+    clip-path: polygon(70% 56%, 84% 56%, 58% 100%, 18% 100%);
+    transform: translate(calc(var(--np, 0) * -16vw), var(--noff, 0px));
+  }
+
+  .el-scene-on .spot-sun { height: 50vh; bottom: 7vh; left: calc(50vw - 17.85vh); }
+  .el-scene-on .spot-sunend { height: 32vh; bottom: 5vh; left: auto; right: -2vw; }
+  .el-scene-on .sun-copy { left: 6vw; right: 6vw; width: auto; top: 11vh; }
+  .el-scene-on .lux { left: 6vw; top: 30vh; }
+  .lux-n { font-size: 27vw; }
+  .el-scene-on .awake-copy { left: 6vw; right: 6vw; width: auto; top: 10vh; }
+  .awake-copy h2 { font-size: clamp(1.9rem, 8.2vw, 2.5rem); }
+  .el-scene-on .figures { left: 6vw; right: auto; bottom: 6vh; width: 48vw; flex-direction: column; gap: 1.1rem; }
+  .fig { font-size: 2.2rem; }
+  .fig-l { font-size: 1rem; }
+
+  .el-scene-on .spot-morning { height: 16vh; bottom: 38.6vh; left: auto; right: 6vw; }
+  .el-scene-on .app-copy { left: 6vw; right: 6vw; width: auto; top: 10vh; }
+  .el-scene-on .ribbon-wrap { top: 60vh; }
+  .ribbon { height: 15vh; min-height: 90px; }
+  .ax-3 { display: none; }
+  .ax-2 { left: 38%; }
+  .el-scene-on .app-line { left: 6vw; right: 6vw; width: auto; top: 81vh; font-size: 1.15rem; }
+
+  .el-scene-on .spot-anat { height: 32vh; top: 30vh; bottom: auto; left: calc(50vw - 11.4vh); }
+  .el-scene-on .anat-head { left: 6vw; right: 6vw; width: auto; top: 9vh; }
+  .anat-head h2 { font-size: 1.7rem; margin-top: .4rem; }
+  .el-scene-on .labels { inset: 64vh 6vw auto 6vw; display: grid; }
+  .el-scene-on .lab { grid-area: 1 / 1; position: relative; width: auto; transform: none; text-align: left; }
+  .el-scene-on .lab::before { display: none; }
+  /* one label at a time on a phone: the old one is gone before the new one fades in */
+  .el-scene-on .lab, .el-scene-on .lab.is-on { opacity: 0; visibility: hidden; transition: none; }
+  .el-scene-on .lab.is-cur { opacity: 1; visibility: visible; transition: opacity .35s ease; }
+  .lab h3 { font-size: 1.4rem; }
+
+  .reserve { grid-template-columns: 1fr; padding: 12vh 6vw 8vh; gap: 2rem; }
+  .spot-reserve { height: 46vh; }
+  .foot-cols { grid-template-columns: 1fr; gap: .8rem; }
+}
+@media (max-width: 767px) and (max-height: 700px) {
+  .lede { font-size: 1rem; }
+  .hero-copy .lede { display: none; }
+  .el-scene-on .hero-copy { top: 54vh; }
+  .el-scene-on .dusk-copy .lede { display: none; }
+  .el-scene-on .figures .fig-l { display: none; }
+  .el-scene-on .app-line { display: none; }
+  .el-scene-on .app-copy .lede { display: none; }
+  .cap-time { font-size: 2.9rem; }
+  .nwin { top: 50vh; height: 15vh; }
+}
+
+/* Exits written as tracks to opacity 0 stay visible in the still page. */
+.el-reduced .sun-copy { opacity: 1 !important; transform: none !important; }
+
+/* ------------------------------------------------------------------ the still page */
+/* Reduced motion or no JavaScript: no performed light. Each section paints the light it would
+   have (evening lamp, the dark night, morning, evening again), and the lamp sits in its place. */
+/* On html, not body: a painted body would hide the fixed field (the engine warns about it). */
+:is(html:not(.el-js), html.el-reduced) { background-color: #F3E6D0; }
+:is(html:not(.el-js), html.el-reduced) .nav { background: rgba(246, 238, 226, .94); color: #21160F; }
+:is(html:not(.el-js), html.el-reduced) .room { display: none; }
+:is(html:not(.el-js), html.el-reduced) section, :is(html:not(.el-js), html.el-reduced) .foot { padding: 14vh 6vw 10vh; }
+:is(html:not(.el-js), html.el-reduced) .reserve { padding: 14vh 6vw 10vh; }
+:is(html:not(.el-js), html.el-reduced) .evening { background: radial-gradient(ellipse 80% 70% at 72% 40%, #FFF1D6, #F1D6AA 55%, #C99E6E); }
+:is(html:not(.el-js), html.el-reduced) .night { background: #120D0A; }
+:is(html:not(.el-js), html.el-reduced) .night [data-ink] { --c: var(--ink-l); --cm: var(--mut-l); }
+:is(html:not(.el-js), html.el-reduced) .sunrise { background: linear-gradient(180deg, #F7D7A4, #F6EEE2 70%); }
+:is(html:not(.el-js), html.el-reduced) .morning, :is(html:not(.el-js), html.el-reduced) .anatomy { background: #F4EEE5; }
+:is(html:not(.el-js), html.el-reduced) .reserve, :is(html:not(.el-js), html.el-reduced) .foot { background: radial-gradient(ellipse 70% 80% at 25% 45%, #FCE8C8, #EBCB9C 60%, #CDA270); }
+:is(html:not(.el-js), html.el-reduced) .spot { display: block; height: 62vh; aspect-ratio: 400 / 560; margin: 0 auto 6vh; }
+:is(html:not(.el-js), html.el-reduced) .spot:empty { display: none; }
+:is(html:not(.el-js), html.el-reduced) .spot-reserve { margin: 0 auto; }
+:is(html:not(.el-js), html.el-reduced) .el-stage > * + * { margin-top: 2.5rem; }
+:is(html:not(.el-js), html.el-reduced) .dusk-copy .kicker, :is(html:not(.el-js), html.el-reduced) .sun-copy .kicker { margin-top: 0; }
+:is(html:not(.el-js), html.el-reduced) .night .el-track { display: grid; gap: 3rem; padding: 0; }
+:is(html:not(.el-js), html.el-reduced) .night .el-panel[aria-hidden] { display: none; }
+:is(html:not(.el-js), html.el-reduced) .readout, :is(html:not(.el-js), html.el-reduced) .lux { display: none; }
+:is(html:not(.el-js), html.el-reduced) .ribbon-wrap { margin: 2.5rem -6vw; }
+

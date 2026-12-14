@@ -1,0 +1,4 @@
+body { margin: 0 auto; max-width: 680px; padding: 40px 24px 60vh; font: 18px/1.6 Georgia, serif; background: #fff; color: #222; }
+h2 { margin-top: 60vh; }
+button { min-height: 44px; padding: 8px 16px; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

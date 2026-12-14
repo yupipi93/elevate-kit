@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GPU fixture: the control</title>
+<link rel="stylesheet" href="gpu.css">
+<script src="gpu.js" defer></script>
+</head>
+<body>
+<header class="nav"><button type="button" data-el-mode-toggle>Light or dark</button></header>
+<main>
+<section class="scene">
+  <h1>A forest you fall through</h1>
+  <!-- the fade is painted into the strip; the tall strip is two pieces that move together -->
+  <div class="strip baked" data-el-anim="0: y 0 | 1: y -50vh"></div>
+  <div class="strip tall" data-el-anim="0: y 0 | 1: y -100vh"></div>
+  <div class="strip tall lo" data-el-anim="0: y 0 | 1: y -100vh"></div>
+  <!-- a fixed-filter copy, crossfaded by opacity -->
+  <div class="sun"></div>
+  <div class="sun soft churn"></div>
+  <p>Light falls through three layers of leaves before it reaches the floor of the forest.</p>
+</section>
+<section class="after"><p>The floor, where the shade plants were born.</p></section>
+</main>
+</body>
+</html>

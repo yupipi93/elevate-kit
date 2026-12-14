@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Elevate demo: theme morph</title>
+<link rel="stylesheet" href="../elevate.css">
+<link rel="stylesheet" href="demo.css">
+<script src="../elevate.js"></script>
+<script src="theme.js"></script>
+<script src="demo.js" defer></script>
+</head>
+<body>
+<header class="nav"><a href="index.html">Elevate demos</a><span class="here">Theme morph</span><button data-el-mode-toggle></button></header>
+<main>
+<section class="hero">
+  <p class="kicker">World change</p>
+  <h1 data-el-reveal="words">The whole page <em>changes colour</em></h1>
+  <p class="lede" data-el-reveal>As each themed section crosses the middle of the screen, the colour tokens on <code>:root</code> blend in OKLab. The nav changes with them. Try the toggle too.</p>
+</section>
+<section class="band tall" data-el-theme="moss">
+  <h2 data-el-reveal="words">Moss, <em>from CSS</em></h2>
+  <p class="lede" data-el-reveal><code>[data-el-theme-def="moss"] { --el-bg: ...; }</code></p>
+</section>
+<section class="band tall" data-el-theme="sea">
+  <h2 data-el-reveal="words">Sea, <em>from JavaScript</em></h2>
+  <p class="lede" data-el-reveal><code>Elevate.theme.define('sea', { bg, ink, accent })</code> in theme.js.</p>
+</section>
+<section class="band tall" data-el-theme="night">
+  <h2 data-el-reveal="words">Night, and the swatches <em>follow</em></h2>
+  <div class="swatches" aria-hidden="true"><i class="sw-bg"></i><i class="sw-ink"></i><i class="sw-accent"></i><i class="sw-surface"></i></div>
+</section>
+<section class="end" data-el-theme="base">
+  <h3>What you saw</h3>
+  <p class="lede">A theme lasts until the next themed section; <code>data-el-theme="base"</code> returns to the <code>:root</code> colours of the current light or dark mode. Use only the <code>--el-*</code> tokens for colour and everything follows.</p>
+  <p><a href="reveal.html">Next: reveal and text</a></p>
+</section>
+</main>
+</body>
+</html>
