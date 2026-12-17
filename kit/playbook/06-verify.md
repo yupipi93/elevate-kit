@@ -12,6 +12,12 @@ In the crew (`crew/README.md`) gate 3 is Stages 4 and 5: `crew/reviewer.md` and
 the JSON verdicts, and score against rubric lines 13 to 19. The loop at the end of this file is
 Stage 6, capped at three audit rounds.
 
+A tool (`Kind: tool`): gate 1 runs `check.py` with `--profile panel` (lint with `--root`, film with
+`--wait-for` and `--steps`), gate 2 is the operator rubric, and both are in `07-panels.md`,
+"Verifying a tool". Gate 3 and the loop follow `crew/tool.md`. The scroll-story checks in the table
+below (`live.intro`, `live.pointer`, `live.states`, `live.pinned`, `live.axis`, `live.strip-cards`,
+`lint.climax-length`, `lint.steps-length`) do not apply to a tool.
+
 ## Gate 1: check.py
 
 Python 3.8+, no packages. It finds Chrome or Chromium itself (`--chrome <path>` or `CHROME_PATH`

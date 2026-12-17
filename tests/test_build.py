@@ -186,6 +186,32 @@ def templates_missing_the_order(text):
     return [b.splitlines()[0][:60] for b in blocks if not b.startswith(ORDER_OPENING)]
 
 
+def example_gaps(page, names):
+    """What the home page misses for each example: its link and its art image."""
+    out = []
+    for name in names:
+        if page.count('href="/examples/%s/"' % name) < 2:
+            out.append("%s: linked fewer than twice (road and skyline)" % name)
+        if 'src="/img/art-%s.webp"' % name not in page:
+            out.append("%s: no /img/art-%s.webp" % (name, name))
+    return out
+
+
+def i18n_gaps(page, i18n_js, site_js):
+    """Keys of the page with no Spanish entry, and script keys missing from either language."""
+    es_part, en_part = i18n_js.split("var EN", 1)
+    es = set(re.findall(r"'([a-z0-9.]+)':", es_part))
+    en = set(re.findall(r"'([a-z0-9.]+)':", en_part.split("function", 1)[0]))
+    page_keys = set(re.findall(r'data-i18n="([^"]+)"', page))
+    out = ["%s: no Spanish" % k for k in sorted(page_keys - es)]
+    for k in sorted(set(re.findall(r"t\.t\('([a-z0-9.]+)'\)", site_js))):
+        if k not in es:
+            out.append("%s: script key with no Spanish" % k)
+        if k not in en and k not in page_keys:
+            out.append("%s: script key with no English" % k)
+    return out
+
+
 def copy_sources(dst):
     """A private copy of what the build reads, to try variations without touching the repo."""
     for d in ("kit", "site", "build"):
@@ -511,6 +537,32 @@ class BuildTest(unittest.TestCase):
         self.assertTrue(templates_missing_the_order("x\n```text\nAudit the site in {SITE}.\n```\n"))
         self.assertTrue(templates_missing_the_order("# Role with no template\n"))
 
+    def test_every_role_routes_a_tool_to_tool_md(self):
+        """A tool (Kind: tool) must reach crew/tool.md from every role and from the entry files."""
+        def unrouted(text):
+            return not any("crew/tool.md" in b for b in templates_of(text))
+        for name in ROLE_FILES:
+            with open(os.path.join(REPO, "kit", "crew", name + ".md"), encoding="utf-8") as fh:
+                text = fh.read()
+            # the routing line sits inside the prompt template the role actually receives
+            self.assertFalse(unrouted(text), name)
+        for rel in ("kit/ELEVATE.md", "build/prompt.md", "kit/crew/00-intake.md", "kit/crew/README.md",
+                    "kit/crew/modes.md", "kit/crew/claude-code-workflow.js", "kit/playbook/07-panels.md"):
+            with open(os.path.join(REPO, rel), encoding="utf-8") as fh:
+                self.assertIn("tool.md", fh.read(), rel)
+        self.assertIn("crew/tool.md", self.kit_files)
+        with open(os.path.join(REPO, "kit", "crew", "tool.md"), encoding="utf-8") as fh:
+            tool = fh.read()
+        heads = re.findall(r"^## (T\d+)\b", tool, re.M)
+        self.assertEqual(heads, ["T%d" % i for i in range(12)])
+        self.assertEqual(templates_missing_the_order(tool), [], "the baseline template opens with the order")
+        # negative controls: a role file with its routing line removed, and a tool.md missing a section
+        with open(os.path.join(REPO, "kit", "crew", "developer.md"), encoding="utf-8") as fh:
+            dev = fh.read()
+        self.assertTrue(unrouted(dev.replace("crew/tool.md", "crew/README.md")))
+        cut = re.sub(r"^## T7\b", "## Creativity", tool, flags=re.M)
+        self.assertNotEqual(re.findall(r"^## (T\d+)\b", cut, re.M), ["T%d" % i for i in range(12)])
+
     def test_creativity_verdict_schema_is_json_and_demands_frames(self):
         with open(os.path.join(REPO, "kit", "crew", "creativity-auditor.md"), encoding="utf-8") as fh:
             text = fh.read()
@@ -690,6 +742,33 @@ class BuildTest(unittest.TestCase):
         if "createObjectURL" in js_text:
             self.assertIn("blob:", directives.get("img-src", []) + directives.get("media-src", []),
                           "a script makes blob: URLs; allow blob: where they are used")
+
+    # -- the home page: its examples and its two languages ----------------------------------------
+
+    def test_every_example_ships_and_is_on_the_home_page(self):
+        """Each kit example is served, linked from the road and the skyline, with its own art."""
+        names = self.examples()
+        self.assertIn("invernadero", names, "the panel example ships")
+        self.assertGreaterEqual(len(names), 5)
+        with open(os.path.join(self.d1, "index.html"), encoding="utf-8") as fh:
+            page = fh.read()
+        self.assertEqual(example_gaps(page, names), [])
+        self.assertTrue(os.path.isfile(os.path.join(self.d1, "kit", "examples", "invernadero", "index.html")))
+        self.assertTrue(os.path.isfile(os.path.join(self.d1, "img", "art-invernadero.webp")))
+        # negative control: an example the page does not show
+        self.assertTrue(example_gaps(page, names + ["vivero"]))
+
+    def test_spanish_covers_every_english_string(self):
+        with open(os.path.join(REPO, "site", "index.html"), encoding="utf-8") as fh:
+            page = fh.read()
+        with open(os.path.join(REPO, "site", "i18n.js"), encoding="utf-8") as fh:
+            js = fh.read()
+        with open(os.path.join(REPO, "site", "site.js"), encoding="utf-8") as fh:
+            site_js = fh.read()
+        self.assertEqual(i18n_gaps(page, js, site_js), [])
+        # negative controls: a new English string with no Spanish, a script key with no English
+        self.assertTrue(i18n_gaps(page + '<p data-i18n="new.key">New</p>', js, site_js))
+        self.assertTrue(i18n_gaps(page, js, site_js + "t.t('only.es');"))
 
     # -- deploy files ---------------------------------------------------------------------------
 

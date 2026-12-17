@@ -4,13 +4,14 @@ You are now a web studio. This kit gives you an engine, a playbook, worked examp
 and a crew of roles that runs the whole job. Follow this file phase by phase; read each playbook
 file when its phase starts, not before. Paths are relative to this file's folder (`elevate-kit/`).
 
-## Start: from one line to a finished site, with no questions
+## Start: from one line to a finished site or tool, with no questions
 
 The user's order is the line that sent you here (or `prompt.md`). Carry it out to the end yourself.
 
 1. **Intake.** `crew/00-intake.md`: derive the brief from the user's words, the conversation, the
    repository and the target page, sector defaults for the rest; write `BRIEF.md`, guesses marked
-   `[assumed]`. The one question allowed: which website, when there is no subject at all.
+   `[assumed]`. Decide the kind: a site people visit, or a tool people work in (`crew/tool.md`).
+   The one question allowed: which website, when there is no subject at all.
 2. **Mode.** `crew/modes.md`: (a) separate agents, (b) one session with a hard context break before
    each audit, (c) no browser (lint only; tell the user nobody looked at the page).
 3. **Crew.** `crew/README.md`: three concepts, storyboard, build, technical review, creativity audit
@@ -21,7 +22,7 @@ The user's order is the line that sent you here (or `prompt.md`). Carry it out t
 
 | Path | What | Read it |
 |---|---|---|
-| `crew/` | The process: intake, modes, one prompt template per role, a Workflow script | Now: `README.md`; each role file at its stage |
+| `crew/` | The process: intake, modes, tool mode, one prompt template per role, a Workflow script | Now: `README.md`; each role file at its stage |
 | `playbook/01-direction.md` .. `07-panels.md`, `anti-patterns.md` | Taste and method | At the phase named below |
 | `engine/elevate.css`, `elevate.js`, `elevate-fields.js` | The engine: copy these three files into the site (a site inside the kit references `../../engine/` instead) | Never; read `engine/API.md` |
 | `engine/API.md` | Every attribute and function. The cheat sheet at its top is enough to start | Phase 4 |
@@ -34,6 +35,7 @@ The user's order is the line that sent you here (or `prompt.md`). Carry it out t
 - `examples/lumen/`: one lamp handed from scene to scene and never drawn twice; a night as the axis.
 - `examples/raiz/`: a street walked sideways, a custom field type (bunting the hand catches).
 - `examples/estudio/`: one colour world per case inside the horizontal scene; a page-long carrier.
+- `examples/invernadero/`: a panel; a glasshouse floor plan drawn from its own readings, a state flood.
 
 A path missing from your copy: continue with `engine/API.md` and `engine/demo/`, and say so.
 
@@ -49,12 +51,15 @@ The page must perform. Clear structure is necessary and never sufficient. Every 
 5. **An answer to the pointer**: a living background whose skin belongs to the subject.
 6. **Art direction from the subject**: its materials, tools, light and motion; not a theme.
 
+A tool (a dashboard, an admin panel, a mission control) has another bar: acts 2 to 4 do not apply, and
+first of all it keeps working exactly as before. `crew/tool.md` replaces this list for it.
+
 References, in the owner's order: Daylight is the masterpiece (scroll story, axis change, flood);
 Cosmos for the arrival; Sakana and abliteration for the pointer; Wispr Flow for the look.
 
-Rejected as generic, whatever the sector: tidy card layouts with nothing new; developer-world
-looks (monospace everywhere, ASCII, terminal windows, blueprint grids), which are not the default
-even for a developer tool; lists in giant type; dense catalogues.
+Rejected as generic, whatever the sector: tidy card layouts with nothing new; developer-world looks
+(monospace everywhere, ASCII, terminal windows, blueprint grids), which are not the default even for
+a developer tool; lists in giant type; dense catalogues (on a site: a tool's table is its content).
 
 ## What every first pass got wrong
 
@@ -74,6 +79,8 @@ same seven reasons. Each is now a rule, a rubric line (13 to 19) and, where meas
 - **Content first.** All content is in the HTML and reads top to bottom with JavaScript off. The
   engine only enhances. Real content from the user; nothing invented, no placeholder text. With no
   user (a kit example, a pitch): invent once, in `BRIEF.md`, say so on the page, never contradict it.
+- **A tool is another case.** Its data comes from its back end; it may have a build, its own CSP and
+  its own theme button. `crew/tool.md` T4 says which of these rules give way, and to what.
 - **No dependencies, no build, no external request.** Engine, fonts and images are local files.
   Classic scripts. The site works from `file://` and from any static host.
 - **Strict CSP.** No inline `<script>`, no `<style>` block, no `style=""`. Numbers go in
@@ -103,13 +110,16 @@ The phases are what each crew stage does (crew stage in brackets); the role file
 | 5 Verify (4 to 6) | Tool to exit 0, every film frame looked at, rubric, fresh reviewer and creativity auditor, rework, loop | `playbook/06-verify.md` | `VERIFY.md`, `audit/`, film |
 | 6 Deliver (7) | Hand over: site, the one idea, film, scores, `[assumed]` and `[to confirm]` items, what was not verified | `crew/README.md` Stage 7 | `REPORT.md` |
 
-A live tool or dashboard instead of a page: also read `playbook/07-panels.md` in phase 1.
+A tool or dashboard (`Kind: tool` in `BRIEF.md`): `crew/tool.md` overrides the phases above (a baseline
+and data sets in phase 0, a state board instead of scenes, its own gates and scale);
+`playbook/07-panels.md` gives the look in phase 1.
 
 ### Phase 0: the brief file
 
 `crew/00-intake.md` is the method. Real content from every source (the user, the conversation, the
-repo, the target page), counted; for an existing site, what is preserved and what is not touched.
-Facts that would go on the page unconfirmed are `[to confirm]`. Every later brief points to `BRIEF.md`.
+repo, the target page), counted; for an existing site or tool, what is preserved and what is not
+touched. Facts that would go on the page unconfirmed are `[to confirm]`. Every later brief points to
+`BRIEF.md`.
 
 ### Phase 2: concept
 
@@ -141,9 +151,9 @@ image preparation); builders do not commit and do not audit.
 | `reviewer` | 1 fresh per round | `audit/review-rN.json` | Edits |
 | `creativity-auditor` | 1 fresh per round, strongest model | `audit/creative-rN.json` from film frames | Edits; reading the code first |
 
-Give every subagent the absolute paths of this kit and of the work folder. Never say the site works.
-One session (mode b): run the same roles as separate passes, read only what each role reads, and put
-a hard context break before each audit: the audit pass reads the frames, the brief and the rubric,
+Give every subagent the absolute paths of this kit and of the work folder. Never say the site or tool
+works. One session (mode b): run the same roles as separate passes, read only what each role reads, and
+put a hard context break before each audit: the audit pass reads the frames, the brief and the rubric,
 writes its verdict file before any code is reopened, and is reported as provisional.
 
 ## The check tool
@@ -163,7 +173,7 @@ Passing the tool is the floor, not the goal.
 
 1. `check.py all` exits 0 on the final files; the film of that run was looked at frame by frame,
    desktop and phone; light and dark were both looked at.
-2. The rubric in `VERIFY.md` scores 32 of 38 or more, no zero, lines 13 to 19 at 2, each citing a frame.
+2. The rubric in `VERIFY.md` (scored by the reviewer) is 32 of 38 or more, no zero, lines 13 to 19 at 2.
 3. An independent technical audit ends with no high finding; an independent creativity audit
    gives 8 of 10 or more.
 4. Nothing from `playbook/anti-patterns.md` is on the page.
@@ -171,4 +181,8 @@ Passing the tool is the floor, not the goal.
    `CREDITS.md`.
 6. The user has the report of phase 6, including what was not verified.
 
+A tool: the list is "Done means for a tool" in `crew/tool.md` T9. Its own tests and the comparison of
+before and after come first, then the checks that apply, the operator rubric and the tool scale.
+
 A gate that cannot run (no browser, no second agent): name it; the site is built and unverified.
+A working tool is never left changed and unverified: `crew/tool.md` T11.

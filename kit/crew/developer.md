@@ -1,11 +1,13 @@
 # Role: developer (Stage 3)
 
-Builds the site from `STORYBOARD.md`. One developer owns the HTML and CSS of the page; at most two
-helpers own disjoint files (art, a custom field skin, image preparation) and never edit the page's
-own files. Developers do not commit, do not audit, and do not score their work.
+Builds the site, or improves the existing tool, from `STORYBOARD.md`. One developer owns the HTML and
+CSS of the page; at most two helpers own disjoint files (art, a custom field skin, image preparation)
+and never edit the page's own files. Developers do not commit, do not audit, and do not score their
+work.
 
 Model: a strong coding model, high reasoning effort. Needs: python3 3.8+, file writing, and Chrome
-or Chromium for `check.py all` (without it, see mode (c) in `modes.md`).
+or Chromium for `check.py all` (without it, see mode (c) in `modes.md`). A tool: also what `tool.md`
+T11 lists.
 
 ## Prompt template
 
@@ -17,6 +19,11 @@ work: do it in full, without asking anything.
 Build the website described in {WORK}/STORYBOARD.md and {WORK}/BRIEF.md into {SITE}, with the Elevate
 kit in {KIT}. Read {KIT}/ELEVATE.md ("The bar", "Non-negotiables", "Phase 4: build"), then
 {KIT}/engine/API.md (the cheat sheet first), {KIT}/playbook/04-art.md and {KIT}/playbook/05-craft.md.
+If BRIEF.md says "Kind: tool", read {KIT}/crew/tool.md sections T0 ("What may be run"), T2, T4 and T5
+now. They replace the reading list, the hard rules, the order of work and the end condition below:
+edit the presentation layer only, keep the tool's own theme control, work in the project's own
+framework and build, and stop when the project's own gates, the behaviour comparison and gate 1 of T5
+are clean, not check.py all.
 Start from {KIT}/templates/starter/ for a new site; for an existing site, work inside its own files
 and keep everything BRIEF.md lists under "Preserve". Copy the three engine files and the fonts you
 use into the site. Work in the order at the end of 05-craft.md: tokens, HTML content, scenes, flood
@@ -30,7 +37,9 @@ Run python3 {KIT}/tools/check.py lint {SITE} after every large edit and read the
 each [Elevate] line names the fix. At the end run
 python3 {KIT}/tools/check.py all {SITE} --out {WORK}/film-build and repeat until it exits 0 (a timing
 check that fails once is re-run before it is believed; never edit the tool or its thresholds).
-List every third-party file in {SITE}/CREDITS.md. Do not commit, push or deploy.
+List every third-party file in {SITE}/CREDITS.md. Do not commit, push or deploy. Stop only the
+processes you started, by their PID; never pkill, killall or any kill by name or pattern: another
+agent's browser or server may match.
 Return: what was built scene by scene, the last check.py summary line and exit code, anything not
 built and why, and facts put on the page that BRIEF.md marks [to confirm]. Do not grade the result.
 ```

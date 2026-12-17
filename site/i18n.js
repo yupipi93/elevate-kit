@@ -22,7 +22,8 @@
     'copy.manual': 'Línea seleccionada: pulsa Ctrl+C o Cmd+C para copiarla.',
     'prompt.note': 'Escribe tu web después de “Website:”, o déjalo y el agente trabaja sobre el proyecto en el que está.',
     'prompt.field': 'Tu web, después de Website:',
-    'hero.see': 'Ver cuatro webs que ha construido',
+    'prompt.tool': '¿Ya tienes una herramienta, un panel de administración o un cuadro de mando? Se eleva donde está, sin romperlo: el agente guarda una copia, compara el antes y el después, y solo cambia la capa de presentación.',
+    'hero.see': 'Ver cinco mundos que ha construido',
     'hero.how': 'Qué pasa cuando la pegas',
     'hero.src': 'Leer el código en GitHub',
     'same.kicker': 'La página que hace cualquier agente',
@@ -54,8 +55,8 @@
     'badge.r1': 'Ronda 1',
     'badge.r2': 'Ronda 2',
     'road.kicker': 'Hechas con el kit, una línea cada una',
-    'road.title': 'Cuatro webs, <em>cuatro mundos</em>.',
-    'road.p': 'Cada una hecha por el mismo equipo para un cliente inventado para ponerlo a prueba. Recórrelas; abre la que quieras.',
+    'road.title': 'Cinco encargos, <em>cinco mundos</em>.',
+    'road.p': 'Cuatro webs y un panel de trabajo, cada uno hecho por el mismo equipo para un cliente inventado para ponerlo a prueba. Recórrelos; abre el que quieras.',
     'selva.kind': 'Una tienda de plantas en Mánchester',
     'selva.p': 'Bajas desde la copa hasta el suelo del bosque.',
     'selva.open': 'Abrir Selva',
@@ -68,6 +69,10 @@
     'marea.kind': 'Un estudio de marca',
     'marea.p': 'Sube la marea, y cada cliente es un mar de su propio color.',
     'marea.open': 'Abrir Marea',
+    'inv.tag': 'Una herramienta, no una web',
+    'inv.kind': 'El monitor de un invernadero',
+    'inv.p': 'Doce mesas de cultivo de un vistazo: cuál necesita agua primero y cuál pasará frío esta noche.',
+    'inv.open': 'Abrir Invernadero',
     'exit.kicker': 'Lo siguiente en el camino',
     'exit.title': 'Y después, <em>la tuya</em>.',
     'plain.url0': 'tu página',
@@ -85,8 +90,8 @@
     'part.3.p': 'Seis papeles con sus instrucciones, del encargo a la auditoría creativa.',
     'part.4.t': 'La herramienta de control',
     'part.4.p': 'Una película de la página y vida medida. Pasa, o dice qué arreglar.',
-    'part.5.t': 'Cuatro ejemplos',
-    'part.5.p': 'Webs completas con sus guiones, para ver el abanico, nunca para copiar.',
+    'part.5.t': 'Cinco ejemplos',
+    'part.5.p': 'Cuatro webs y un panel, con sus guiones, para ver el abanico, nunca para copiar.',
     'top.kicker': 'Última planta',
     'top.title': 'Copia la línea. <em>Tu agente sigue desde aquí.</em>',
     'get.zip': 'Descargar el kit',
@@ -138,7 +143,7 @@
       if (foot) foot.textContent = foot.textContent
         .replace(/^Version (\S+), release (\S+), (\S+) files\./, 'Versión $1, publicación $2, $3 archivos.')
         .replace('This page was built with the kit it gives away, on the same engine.', 'Esta página se hizo con el kit que regala, sobre el mismo motor.')
-        .replace('The four examples are made-up clients, invented to test the kit.', 'Los cuatro ejemplos son clientes inventados para poner a prueba el kit.');
+        .replace('The five examples are made-up clients, invented to test the kit.', 'Los cinco ejemplos son clientes inventados para poner a prueba el kit.');
     }
     var btn = document.querySelector('[data-lang-toggle]');
     if (btn) {

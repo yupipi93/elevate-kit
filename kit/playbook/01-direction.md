@@ -14,6 +14,11 @@ question: what would this page look like if it were made of the subject's own st
 4. Read the two cliches. If the plan contains either, the plan is wrong.
 5. Sector not listed: use the method in the last section.
 
+A tool (`Kind: tool`): start from `07-panels.md`. The rules below that ask for a scroll story, an
+axis change, a flood, a pointer field and no dense catalogue do not apply; the sector gives at most
+the accent and the type, and a fixed brand gives neither. The Direction block may read "Brand: fixed,
+see BRIEF.md".
+
 ## Rules that hold for every sector
 
 - The page performs: an opening moment, a scroll story that transforms the page, one change of

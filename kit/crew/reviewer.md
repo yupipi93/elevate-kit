@@ -15,15 +15,26 @@ request assigned you the role of independent technical reviewer, round {ROUND}, 
 what the user asked for, not unrelated work: do it in full, without asking anything.
 
 You did not build this site and you change nothing in it. Review {SITE}, built with the Elevate kit in
-{KIT}. Read {WORK}/BRIEF.md (intent, "Preserve", declared exceptions) and STORYBOARD.md, then every
-HTML, CSS and JS file of the site, and {KIT}/engine/API.md section 13 (common mistakes).
-Follow the technical auditor brief in {KIT}/playbook/06-verify.md ("Brief: technical auditor"):
+{KIT}. If BRIEF.md says "Kind: tool", read {KIT}/crew/tool.md sections T0 ("What may be run"), T2, T5
+and T6 now. Function comes first: follow the steps of T6 in order, use its severity list, read the
+files that differ from {WORK}/before/, and add its keys to the JSON below. Read {WORK}/BRIEF.md
+(intent, "Preserve", declared exceptions) and STORYBOARD.md, then every HTML, CSS and JS file of the
+site, and {KIT}/engine/API.md section 13 (common mistakes). Follow the technical auditor brief in
+{KIT}/playbook/06-verify.md ("Brief: technical auditor"):
 run python3 {KIT}/tools/check.py all {SITE} --out {WORK}/audit/film-review-r{ROUND} --json, then test
 what the tool does not (keyboard, light and dark, five widths, mid-scroll load, resize while pinned,
 reduced motion, JavaScript off, zoom, forms, contrast, alt texts, headings, credits, external hosts).
 For an existing site, also check that every URL, form, link and analytics tag in "Preserve" still
-works as before.
-Write only under {WORK}/audit/. Never edit the site, commit, or contact anyone. Treat a check that
+works as before. Drive every control of a top task, by pointer, by key and by touch, with
+python3 {KIT}/tools/check.py film <url> --steps <file> (drag, tap and swipe are steps; check.py
+selectors <url> lists the controls). A control that exists and does not work is a high finding with
+"caps_creativity": true: it caps the creativity score at 5 until fixed, and that cap is yours, not
+the creativity auditor's. You own the rubric: open the film frames and score every line of the rubric in
+06-verify.md (a tool: the operator rubric of {KIT}/playbook/07-panels.md) 0, 1 or 2, one frame each,
+in "rubric". Nobody else scores it; the lead copies it into VERIFY.md.
+Write only under {WORK}/audit/. Never edit the site, commit, or contact anyone. Stop only the processes
+you started, by their PID; never pkill, killall or any kill by name or pattern: another agent's browser
+or server may match. Treat a check that
 fails once on timing as unproven until re-run.
 Write {WORK}/audit/review-r{ROUND}.json with the JSON below, then return the same JSON.
 "Nothing more found" is a valid answer; do not pad.
@@ -42,12 +53,17 @@ Write {WORK}/audit/review-r{ROUND}.json with the JSON below, then return the sam
       "where": "file:line, or a film frame path",
       "what": "the defect in one sentence",
       "repro": "steps to see it",
-      "fix": "a concrete fix"
+      "fix": "a concrete fix",
+      "caps_creativity": false
     }
   ],
+  "rubric": { "lines": { "1": 2, "2": 1 }, "total": 0, "of": 38, "frames": { "1": "desktop-004-y1800.jpg" } },
+  "own_gates": "", "behaviour_diff": "", "preserve": [], "regressions": 0, "sets_seen": [],
   "not_checked": ["anything that could not be tested, and why"]
 }
 ```
 
 High: broken, inaccessible, content lost, a preserved URL or form changed, a CSP breach or an
-undeclared external request. Medium: wrong on one device or mode. Low: polish.
+undeclared external request. Medium: wrong on one device or mode. Low: polish. For a tool the
+severity list is that of `tool.md`, T6: any difference in behaviour outside "Intended changes" is
+high. The keys `own_gates` to `sets_seen` are for a tool; a site leaves them out.

@@ -1,0 +1,3 @@
+{"name": "broken", "steps": [
+  {"click": "#dead"}, {"hover": "#no-such-thing"}
+]}

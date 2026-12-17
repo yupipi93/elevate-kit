@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Elevate core test: the engine as an add-on layer</title>
+<link rel="stylesheet" href="addon.css">
+<link rel="stylesheet" href="../../elevate.css">
+<link rel="stylesheet" href="../../elevate-panel.css">
+<script src="../../elevate.js"></script>
+<script src="../../elevate-panel.js" defer></script>
+</head>
+<body>
+<header>
+  <button id="t-empty" type="button" data-el-mode-toggle></button>
+  <button id="t-own" type="button" data-el-mode-toggle>Theme</button>
+  <button id="t-ext" type="button" data-el-mode-toggle="external">Own theme</button>
+  <button id="t-sys" type="button" data-el-mode-toggle="system">Auto</button>
+</header>
+<main>
+  <h1>Costs</h1>
+  <table class="el-table" id="tbl"><thead><tr><th>Name</th><th data-el-num>Cost</th></tr></thead>
+    <tbody id="rows" data-el-live>
+      <tr><td>alpha</td><td data-el-num data-el-bar="0.4"><span data-el-count="live">1,240</span></td></tr>
+    </tbody></table>
+  <p id="spark" data-el-spark="3,5,4,9,12"></p>
+</main>
+</body>
+</html>

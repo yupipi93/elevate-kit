@@ -70,7 +70,8 @@ PROMPT_SOURCE = os.path.join("build", "prompt.md")
 # The crew: the autonomous process the prompt starts. The build refuses a kit without it.
 CREW_FILES = ("crew/README.md", "crew/00-intake.md", "crew/modes.md", "crew/brief-extractor.md",
               "crew/creative-director.md", "crew/developer.md", "crew/reviewer.md",
-              "crew/creativity-auditor.md", "crew/rework-developer.md", "crew/claude-code-workflow.js")
+              "crew/creativity-auditor.md", "crew/rework-developer.md", "crew/tool.md",
+              "crew/claude-code-workflow.js")
 # ELEVATE.md must route an agent into the crew: it must name these paths.
 ELEVATE_LINKS = ("crew/README.md", "crew/00-intake.md", "crew/modes.md")
 

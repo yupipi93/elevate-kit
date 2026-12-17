@@ -1,7 +1,8 @@
 # Elevate 2 engine API
 
-The only reference you need for `elevate.js` + `elevate.css` (the core) and `elevate-fields.js`
-(living backgrounds and procedural art). Every attribute and function is here with its default and a
+The only reference you need for `elevate.js` + `elevate.css` (the core), `elevate-fields.js`
+(living backgrounds and procedural art) and `elevate-panel.js` + `elevate-panel.css` (primitives for
+data-heavy tools, section 15). Every attribute and function is here with its default and a
 short example. Working pages for each capability live in `kit/engine/demo/` (start at `demo/index.html`;
 `demo/kitchen-sink.html` chains everything).
 
@@ -49,6 +50,10 @@ Elevate.on('ready', () => {          // sticky: runs even if ready already fired
 | Scroll-scrubbed frames | `<img data-el-sequence="seq/f_{000}.webp" data-el-frames="120">` |
 | Living background | `data-el-field="flock\|glyphs\|drift\|threads\|stream\|nebula\|light"` + `data-el-*` options |
 | Procedural art | `data-el-art="tree\|branch\|leaf\|blob\|waves" data-el-grow="view\|scene\|0.5"`, `data-el-grain="0.06"` |
+| Rows that land after a fetch | container `data-el-live` (or `<html data-el-profile="panel">`): set up on insert (section 15) |
+| Page ground from data (state flood) | `<html data-el-theme-hold="failing">` or `Elevate.theme.hold('failing')` |
+| Live number, flash, stale marker, bar, sparkline, keys | `elevate-panel.js`: `data-el-count="live"`, `data-el-flash`, `data-el-updated`, `data-el-bar`, `data-el-spark`, `data-el-key` |
+| A live list that keeps the keyboard focus | `Elevate.panel.patch(list, html)` instead of `list.innerHTML = html` (section 15.4) |
 | Debug overlay | `?el-debug` in the URL; `?el-reduced` forces reduced motion; `?el-intro` replays the intro |
 
 JS in one breath: `Elevate.on('ready'|'introend'|'themechange'|..., fn)`, `Elevate.onFrame((ms, dt) => {})`,
@@ -106,8 +111,9 @@ body { color: var(--el-ink); }   /* no background here: html already has it (rul
 
 | Attribute / call | Meaning | Default |
 |---|---|---|
-| `<button data-el-mode-toggle>` | Flips light/dark, remembers it (`localStorage` key `el-mode`), sets `aria-pressed` and `aria-label`, inserts a sun/moon icon when empty, hidden without JS | follows the system until clicked |
-| `data-el-mode-toggle="system"` | Button that returns to the system setting | |
+| `<button data-el-mode-toggle>` | Flips light/dark, remembers it (`localStorage` key `el-mode`), sets `aria-pressed` and `aria-label`, inserts a sun/moon icon when empty; without JS it is hidden only when empty | follows the system until clicked |
+| `data-el-mode-toggle="system"` (also `light`, `dark`) | Button that sets that mode; hidden without JS | |
+| `data-el-mode-toggle="external"` | The page's own button with its own handler: the engine binds no click, adds no icon, never hides it, and only mirrors `aria-pressed` | |
 | `<html data-el-mode-lock="light">` | Site with one mode only | none |
 | `Elevate.theme.setMode('light'\|'dark'\|'system')` | Set the mode; colours fade over 0.45 s | |
 | `Elevate.theme.toggle()`, `Elevate.theme.mode` | Flip; current choice | |
@@ -241,6 +247,11 @@ passage through the viewport (0.5 = its centre at the viewport centre).
 
 ### 3.4 Mask wipe, `data-el-wipe`
 
+GPU cost: a wipe changes a mask on every frame. On an element that covers an eighth of the screen or
+more, `check.py` fails it (`live.filter-churn`, and `live.gpu-effects` when the element also moves or
+spans over 1.5 screens). Keep wipes on headlines and small pieces; for a large exit use a `clip` track
+(section 16).
+
 `"direction [in|out] [a b]"`, direction `left right up down`. Driven by `--wipe` (1 shows all, 0 hides
 all). Edge softness `--el-wipe-soft` (default `10%`). `data-el-wipe-phone="none"` keeps the element
 whole on a phone: an exit wipe made for an overlap leaves an empty screen where nothing slides in (a
@@ -344,6 +355,8 @@ so the whole page, navigation included, changes colour. A theme lasts until the 
 | `Elevate.theme.define(name, { bg, ink, muted, accent, accentInk, surface, line })` | Define from JS | |
 | `Elevate.theme.addToken('--brand')` | Morph an extra colour token too | |
 | `Elevate.theme.current` / `.get(name)` | `{ name, tokens, rgb, dark }` | |
+| `<html data-el-theme-hold="<name>">` / `Elevate.theme.hold(name)` | Hold the page in a theme chosen by data, not by the scroll (a tool's state flood); `hold(null)` or removing the attribute releases it; `Elevate.theme.held` reads it | none |
+| `<html data-el-theme-fade>` / `hold(name, { duration })` | Seconds of the calm fade into a held theme; one step under reduced motion | `1.2` |
 
 ```css
 [data-el-theme-def="night"],
@@ -369,6 +382,11 @@ bare blend between a light and a dark world passes through grey: prefer a flood 
 behind an object) or a dark world reached by panels, and keep a bare blend for two worlds of similar
 lightness. `Elevate.theme.addToken` and `define` go at the top level of a deferred page script, before
 the engine reads the themes on `DOMContentLoaded`.
+
+A held theme goes through the same contrast guard as the scroll blend, so the text stays readable
+during the fade. The attribute and the call are the same switch (each mirrors the other), so a tool
+can set the attribute from its own code without loading anything else. Event `statechange`
+`{ name, previous }` on each hold or release.
 
 Event `themechange` `{ name, tokens: {'--el-bg': 'rgb(...)'}, rgb: {'--el-bg': [r, g, b, a]}, dark }`,
 at most once per frame. Demo: `demo/theme.html` (`theme.js` shows `define`).
@@ -440,6 +458,11 @@ The text is the final number; it rolls from 0 when it enters the viewport and ke
 <span data-el-count data-el-duration="2.4">98.6%</span>
 <script src="page.js" defer></script>  <!-- Elevate.text.odometer(el, 13021) rolls to a new value -->
 ```
+
+A new value that arrives while the number is still rolling carries on from where each digit is (no
+restart from zero), and a value that falls rolls down. `Elevate.text.odometer(el, value, { duration,
+instant })`: `instant: true` sets the value with no roll. For a number that a tool updates, use
+`data-el-count="live"` from `elevate-panel.js` (section 15): it never counts up from zero.
 
 Each digit column takes the width of its settled digit, so proportional figures (a narrow `1`) leave no
 gap; the rolling digits are centred over it. Tabular figures (`font-variant-numeric: tabular-nums`) still
@@ -943,7 +966,7 @@ Elevate.debug(true | false)
   `Elevate.destroy(el)` then `Elevate.init(el)` with the attribute kept sets the effect up again, once.
 
 Events: `ready` (sticky), `introstart`, `introend` (sticky), `resize`, `reduced`, `themechange`,
-`modechange`, `scene:enter`, `scene:leave`, `scene:step`, `at`, `degrade`, `destroy`. Each is also dispatched on
+`modechange`, `statechange`, `scene:enter`, `scene:leave`, `scene:step`, `at`, `degrade`, `destroy`. Each is also dispatched on
 `document` as `el:<event>`.
 
 ## 13. Common mistakes
@@ -1011,4 +1034,175 @@ Events: `ready` (sticky), `introstart`, `introend` (sticky), `resize`, `reduced`
   exactly the deployed CSP, so `blob:` images and video are blocked as in production;
   `FIELDS_SHOTS=<dir>` keeps the screenshots). The pages load the real `elevate.js`, so they also test
   the contract: intro bursts, the stream waiting for a played intro, a field on a scene host, dark mode.
-- Demos: `kit/engine/demo/`, one page per capability; `kitchen-sink.html` chains them.
+- Live content, add-on layer and panels: the same runner, `--only live,addon,panel,panelsize`. Rows
+  inserted after boot in a live container are revealed (negative control: the same rows in a plain
+  container stay hidden), a re-render does not replay, the stagger stops after six rows, the late-row
+  failsafe with a dead engine, the panel profile, the state flood (calm fade, contrast, reduced
+  motion), the tool's own ground winning, toggles with JS off, the page with `elevate.js` blocked, and
+  every panel primitive; `panelsize` holds `elevate-panel.js` under 8 KB gzip (negative control: 9 KB of
+  random bytes fails the same rule).
+- Demos: `kit/engine/demo/`, one page per capability; `kitchen-sink.html` chains them;
+  `panel.html` shows every panel primitive with seeded data, light and dark.
+
+## 15. Panels: the engine as an add-on layer for tools
+
+A dashboard or admin panel already works before the engine arrives: it fetches data and renders rows
+after boot. The rule is "the tool works first, the engine adds".
+
+### 15.1 The add-on contract
+
+What the engine promises a working tool:
+
+1. **Nothing hidden without the engine.** With `elevate.js` blocked, failing or switched off, no
+   content, number or control is hidden: every hidden state is keyed on `html.el-js`, which only the
+   script sets, and the only rule that hides anything without it covers the engine's own toggles (an
+   empty `data-el-mode-toggle` it fills with its icon, and the `system`, `light` and `dark` buttons). A
+   button with its own content keeps showing; mark it `data-el-mode-toggle="external"` when it has its
+   own handler (the engine then binds no click and only mirrors `aria-pressed`).
+2. **Nothing inserted late stays hidden.** Content inserted inside `data-el-live` (or anywhere under
+   `<html data-el-profile="panel">`) is set up when it lands. If the script dies after it started, a
+   CSS failsafe shows any reveal there 3 s after it landed.
+3. **The tool's ground wins.** `elevate.css` paints `html` through `:where(html)` (zero specificity),
+   so a tool's own `html { background: ... }` wins wherever its stylesheet sits. A tool with one look
+   sets `<html data-el-mode-lock="light">`; a tool with its own theme system calls
+   `Elevate.theme.setMode` from it.
+4. **Never hide from your own CSS under `html.el-js`.** That class means "the engine runs", not "the
+   tool's data is there". Hide script-only parts from a stylesheet inside `<noscript>`, or with the
+   `hidden` attribute that your own script removes.
+5. **The optional panel file adds, never takes away.** `elevate-panel.js` reads text and attributes
+   the tool already writes; without it the numbers, bars' values and times stay plain text.
+
+Load order for a tool:
+
+```html
+<html lang="en" data-el-profile="panel">
+<head>
+  <link rel="stylesheet" href="engine/elevate.css">
+  <link rel="stylesheet" href="engine/elevate-panel.css">
+  <link rel="stylesheet" href="app.css">                      <!-- the tool's own CSS, after -->
+  <script src="engine/elevate.js"></script>
+  <script src="engine/elevate-panel.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+```
+
+### 15.2 Live containers, `data-el-live`
+
+| Attribute | Meaning | Default |
+|---|---|---|
+| `data-el-live` | Watch this container: elements added after boot are set up (reveals, counts, bars, every `data-el-*`), removed ones are let go, once per frame | off |
+| `data-el-live="each"` | Every batch plays its reveals (a feed), not only the first | first batch only |
+| `<html data-el-profile="panel">` | The whole body is a live container, and reveals arrive short | off |
+
+Only the container's first batch (and anything within 0.4 s of it) plays its reveals: that is the
+arrival. Later batches appear at once, so a table that re-renders on every poll never replays its
+entrance. In a live container the stagger stops after six items (the whole arrival takes about 0.4 s),
+reveals last 0.32 s and rise 6 px (`--el-reveal-dur`, `--el-rise` on the container). A container that
+already holds reveals at boot has had its arrival. A new `data-el-live` container inserted outside any
+other one still needs `Elevate.init(root)`.
+
+```html
+<tbody id="rows" data-el-live></tbody>
+<script src="app.js" defer></script>  <!-- rows.innerHTML = ...: each new <tr data-el-reveal> is set up -->
+```
+
+### 15.3 State flood from data
+
+The ground of the whole page carries the system's state: calm, watch, alarm. Define the worlds as
+themes, then hold one from the data (section 4). Calm is the default; the change fades in 1.2 s, in one
+step under reduced motion; the text keeps its contrast through the fade. Never the only signal: say
+the state in words too.
+
+```css
+[data-el-theme-def="watch"]   { --el-bg: #f6efe0; --el-ink: #1d1a12; --el-accent: #9a6400; }
+[data-el-theme-def="failing"] { --el-bg: #3d0f0c; --el-ink: #fbe9e4; --el-accent: #ffb199; }
+```
+
+```js
+document.documentElement.setAttribute('data-el-theme-hold', failing ? 'failing' : 'calm');  // or
+Elevate.theme.hold(failing ? 'failing' : null);                                             // null = base
+```
+
+### 15.4 Panel primitives, `elevate-panel.js` + `elevate-panel.css`
+
+Optional, about 6 KB gzip (a test holds it under 8 KB), after the core with `defer`. Everything below
+also works on content that lands later inside a live container.
+
+| Attribute / class | Meaning | Default |
+|---|---|---|
+| `data-el-count="live"` | A number the tool updates: write its text as usual (`el.textContent = '1,300'`) or call `Elevate.panel.set(el, v)`. The first value shows as written; each change rolls from the current digits (down when it falls); `data-el-value` keeps the plain number (`1300`) for tests and copy | roll `0.6` s (`data-el-duration`) |
+| `data-el-flash` | On a text change, adds `el-up`, `el-down` (a number moved) or `el-changed` for 1.2 s (`data-el-flash="2s"`); at most 8 flashes a second on the page (`Elevate.panel.flashLimit`); a still tint under reduced motion | `1.2s` |
+| `data-el-updated="<ISO time or epoch ms>"` | Freshness of a source. Sets `data-el-age="fresh\|aging\|stale\|unknown"` (aging from half the limit) and `--el-age` 0..1; fills `[data-el-ago]` ("3 min ago", with the full time as `title`), `[data-el-at]` (the last good time) and shows `[data-el-stale-chip]` only when stale | |
+| `data-el-stale-after` | Limit for stale: `90s`, `2m`, `1h`, or seconds | `120` s |
+| `.el-table` | Dense table: sticky header on an opaque ground (`--el-sticky-top`), tabular numerals, 1 px dividers, hover, `aria-selected`, focus ring, `scroll-margin` | rows 40 px |
+| `.el-table[data-el-density="compact\|relaxed"]` | Row height 32 or 48 px (`--el-row-h`) | regular |
+| `data-el-num` | On a `th` or `td`: end aligned, tabular, no wrap | |
+| `data-el-bar="0.62"` | In-cell bar behind the content: `0.62`, `62%` or `31/50`; becomes `--el-v`; `--el-bar-h: 3px` for a thin underline, `--el-bar-color` | full height |
+| `data-el-spark="3,5,4,9,12"` | Sparkline (inline SVG): line, last point marked, `role="img"` and a label with first, last, low and high (`data-el-label` names it); `data-el-spark-fill` adds the area, `data-el-spark-range="0 100"` fixes the scale; a new value list of the same length slides in 0.3 s | |
+| `.el-skeleton` | Placeholder that keeps the final size, a slow pulse (still under reduced motion); on a `tr`, every empty cell gets a bar (`--el-skeleton-w`) | |
+| `data-el-key="/"` | Shortcut: the key focuses a field or clicks a button or link; sets `aria-keyshortcuts` | |
+
+```html
+<span id="src" data-el-updated="2026-12-16T10:02:00Z" data-el-stale-after="90s">
+  as of <time data-el-ago></time>, last good <span data-el-at></span>
+  <span data-el-stale-chip hidden>Stale</span></span>
+<strong data-el-count="live" data-el-flash>1,240</strong>
+<table class="el-table"><thead><tr><th scope="col">Machine</th><th scope="col" data-el-num>Cost (EUR)</th><th scope="col">7 days</th></tr></thead>
+  <tbody data-el-live>
+    <tr><td>runner-01</td><td data-el-num data-el-bar="0.62">41.20</td><td><span data-el-spark="3,5,4,9,12" data-el-label="Cost"></span></td></tr>
+  </tbody></table>
+<input type="search" data-el-key="/" aria-label="Filter"> <button type="button" data-el-key="r">Refresh</button>
+```
+
+```js
+Elevate.panel.set('#total', '1,300');                  // same as writing textContent
+Elevate.panel.touch('#src');                           // data-el-updated = now (after each good read)
+Elevate.panel.spark('#trend', [4, 6, 5, 9]);           // or change data-el-spark
+const off = Elevate.panel.keys({ '?': { run: openHelp, label: 'Help' }, Escape: closeDetail });
+Elevate.panel.keys.list();                             // [{ key, label }] for a "?" help sheet
+Elevate.panel.format.ago = (ms) => '...';              // words for another language; also .at(date)
+```
+
+**A live list keeps the keyboard focus with `Elevate.panel.patch(list, html)`.** A list rebuilt with
+`innerHTML` on every packet throws away the button a keyboard user is on, and `live.keyboard-reach`
+then fails with no hint why. `patch` takes the same HTML string and changes the list in place: a child
+whose key (`data-key`, `data-id` or `id`) is still there keeps its element, and only the attributes,
+words and nodes the new HTML changed are written; new keys are added, gone keys removed, the order
+follows the new HTML. Children without a key match by tag and order (a "more" button at the end). The
+engine's own `el-*` classes, `data-el-*` attributes and inline style on a kept element stay. When a
+kept child's inner structure changes (another number of nodes), its content is replaced as before.
+
+```js
+Elevate.panel.patch('#alerts', alerts.map((a) =>
+  `<li data-id="${a.id}"><p>${a.what}</p><button type="button" data-act="ack">Acknowledge</button></li>`).join(''));
+```
+
+**Start live timers inside the `ready` handler.** A poll, a clock or a simulated feed started at the top
+of a script can render into a page that is not built yet (it showed only under the virtual time of
+`check.py film --opening`). Start them in `Elevate.on('ready', () => { ... })`, which runs at once if
+ready already fired.
+
+Shortcuts never fire while typing in a field (except `Escape`) and ignore Ctrl, Alt and Meta
+combinations. The stale timer runs at most every 5 s, only while something carries `data-el-updated`,
+and pauses while the tab is hidden. Nothing here loops while the data is still.
+
+Kept out on purpose (copy a recipe instead): a command palette, charts with axes, data grids (sort,
+resize, virtual scroll), toasts, modals, fetch and polling.
+
+Demo: `demo/panel.html` (seeded data, every primitive, light and dark, the state flood).
+
+## 16. GPU cost: what the check tool rejects
+
+`check.py live` walks the page and fails effects that a software renderer draws fine and a real graphics
+card answers with flicker (`playbook/05-craft.md` rule C5). These engine features are the usual cause:
+
+| Engine feature | Check that fails | When | Safe alternative |
+|---|---|---|---|
+| `data-el-wipe` (mask wipe) and a `wipe` track | `live.filter-churn` | the mask changes on 6 scroll steps in a row on an element of an eighth of the screen or more | keep wipes on headlines and small pieces; for a large element use a `clip` track or `data-el-reveal="clip"` (clip-path is not a mask) |
+| `data-el-reveal="mask"` on a large block | `live.gpu-effects` | the element also moves (`data-el-anim`, `data-el-depth`, `will-change`), holds one that moves, or is over 1.5 screens | `clip` or `fade` reveal |
+| `mix-blend-mode` (your CSS, often on a flood or a field) | `live.gpu-effects` | same as above | a plain semi-transparent layer, or a picture pre-coloured once per theme |
+| `backdrop-filter` (glass bars) | `live.gpu-effects` | same as above | an opaque or semi-transparent surface colour; glass only on a small sticky bar that does not move |
+| `blur`, `brightness`, `saturate`, `grayscale` in `data-el-anim` | `live.filter-churn` | the filter value changes on 6 scroll steps in a row, at any size | crossfade with an `opacity` track over a copy that has the fixed filter |
+| An engine-moved element whose box spans over 2.5 screens | `live.gpu-layer-size` (warn) | | split it into pieces that each carry their own track |
+| Heavy SVG masks (section 13, mistake 26) | `live.gpu-memory` | estimated texture memory over 256 MB at 2x | rasterise to WebP |
+

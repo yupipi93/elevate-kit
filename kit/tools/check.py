@@ -8,6 +8,7 @@ DevTools Protocol with its own minimal WebSocket client.
   check.py film <url|dir> --out D screenshots along the scroll + film.html
   check.py live <url|dir>         measured liveness (motion, pointer, phone, ...)
   check.py all  <url|dir>         everything; exit 0 only when all pass
+  check.py selectors <url|dir>    the page's controls, a selector each, for --steps
 
 Every subcommand takes --json. Exit codes: 0 all checks pass (warnings allowed),
 1 at least one check failed, 2 bad usage or unreachable target, 3 no browser or
@@ -19,11 +20,31 @@ frames and in the page's own simulated time (frame steps capped at 0.05 s, as th
 engine caps them), not in wall-clock seconds; scroll positions are read once the
 page has settled (unchanged over consecutive frames). Only live.pacing measures
 speed, and it only warns.
+
+Panels (dashboards, admin screens: a tool served by its own back end). Put
+<html data-el-profile="panel" data-el-ready="#rows tr"> in the page, or pass
+--profile panel and --wait-for. The story checks (opening, canvas pointer, scroll
+states, pins, axis, nojs ratio) are reported as skip with their reason, and panel
+checks run instead: hover answer, keyboard reach and focus, dense text and
+numerals, theme, widths 1366 and 2560, DOM size, declared states, no-JS shell.
+
+  check.py lint http://127.0.0.1:8000/                     fetch the page and its files
+  check.py lint app/templates --root app --map /static=app/static --route '/api/*'
+  check.py live http://127.0.0.1:8000/ --profile panel --wait-for '#rows tr'
+  check.py live URL --state empty='?fixture=empty' --state loading='?fixture=loading'
+                    --state error='?fixture=error' --state stale='?fixture=stale'
+  check.py film http://127.0.0.1:8000/ --steps steps.json --device laptop
+  check.py selectors http://127.0.0.1:8000/ --device phone    controls to drive
+  check.py all http://127.0.0.1:8000/ --profile panel      lint by HTTP + film + live
+
+The tool starts one Chrome in its own process group, prints its pid, and closes
+it on exit, error, Ctrl-C, SIGTERM or --timeout: never kill Chrome by pattern.
 """
 
 import argparse
 import atexit
 import base64
+import fnmatch
 import hashlib
 import html
 import html.parser
@@ -41,6 +62,7 @@ import sys
 import tempfile
 import threading
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 import zlib
@@ -140,6 +162,7 @@ THRESHOLDS = {
     "film_empty_ink": 0.005,          # a frame where under 0.5 % of the pixels differ from its own background colour is an empty screen (measured: blank 0.0 %, one heading and a line 0.65 %, one 56 px sentence 1.1 %, a hero 2 to 4 %)
     "film_ink_tolerance": 32,         # channel distance from the background colour that counts as ink (absorbs grain and soft light layers)
     "film_nav_band": 0.1,             # the top 10 % of a frame holds the navigation: it does not count as content
+    "film_bare_rows": 0.2,            # film.bare warns when under 20 % of a frame's rows (below the navigation) hold any ink: mostly bare ground (bakery field test)
     "film_still_change": 0.01,        # two consecutive frames that differ on under 1 % of their pixels are the same picture
     "film_still_viewports": 1.5,      # the same picture for 1.5 viewports of scroll or more is a dead stretch (the audits found 2.5 viewports with two states)
     "opening_step_ms": 250,           # film --opening: one frame per 250 ms of page time (virtual time, so a slow machine gives the same frames)
@@ -159,11 +182,61 @@ THRESHOLDS = {
     "text_opaque": 0.8,               # only text at 80 % opacity or more counts in a collision (a cross-fade is not an overprint)
     "strip_equal_width": 1.1,         # panels within 10 % of each other's width are equal
     "strip_min_panels": 3,            # with three content panels or more a row of equals reads as a card row
+    # Panels (data-heavy tools: dashboards, admin screens), used by the panel profile's own checks
+    "data_text_min_px": 12,           # text inside a table, grid, dl or [data-el-num] under 12 px warns
+    "data_text_fail_px": 11,          # and under 11 px fails: a dense number still has to be read
+    "ready_cap_s": 30.0,              # --wait-for: how long a selector may take to appear (polled every 2 frames)
+    "step_answer_change": 0.005,      # film --steps: hover, click or type must change 0.5 % of the region around the target (or of the screen)
+    "step_settle_frames": 12,         # frames after an action before its answer is read
+    "step_answer_level": 2.0,         # or the region's mean channel change (0-255): a row tint under pixel_tolerance still answers
+    "step_drag_moves": 10,            # film --steps drag and swipe: intermediate pointer moves between press and release
+    "hover_min_level": 2.0,           # live.hover-answer: mean channel change (0-255) around the hovered target
+    "hover_vs_idle_ratio": 2.0,       # and at least twice what the same region does alone over the same frames
+    "hover_max_targets": 6,           # rows and pointer-cursor elements tried when none are declared with --hover
+    "theme_min_change": 0.05,         # live.theme: the toggle must change 5 % of the screen
+    "nojs_shell_chars": 40,           # live.nojs-shell: a title and one sentence without scripts
+    "state_min_change": 0.01,         # live.state-coverage: every two declared states differ on 1 % of the screen or more
+    "keys_max_tabs": 80,              # live.keyboard-reach: Tab presses at most
+    "focus_min_change": 0.005,        # live.focus-visible: focused and unfocused differ on 0.5 % of the control's box + 6 px
+    "focus_max_samples": 12,          # focus rings measured on the first 12 stops (two captures each)
+    "list_nodes_warn": 20000,         # live.long-list: DOM nodes (elements and text) after load
+    "list_nodes_fail": 50000,
 }
+
+# Profiles. "story" (the default) is the scroll-story site the kit was built for. "panel" is a
+# data-heavy tool served by its own back end (dashboard, admin screen): the story checks are shown as
+# skip with their reason, some checks are replaced by panel ones, and a few thresholds change.
+# Chosen with --profile, or by <html data-el-profile="panel"> in the page (the flag wins).
+PANEL_SKIP = {
+    "lint.climax-length": "no flood in a tool (playbook/07-panels.md)",
+    "lint.steps-length": "no pinned steps in a tool",
+    "film.still": "a one-screen tool or a uniform list passes on nothing or means nothing",
+    "live.intro": "a tool opened twenty times a day must not stage an opening",
+    "live.pointer": "replaced by live.hover-answer: a panel answers the pointer on its data, not on a canvas",
+    "live.states": "a panel's states come from its data: live.state-coverage (--state) judges them",
+    "live.pinned": "no pinned scene in a tool",
+    "live.axis": "no horizontal act in a tool",
+    "live.strip-cards": "no horizontal track in a tool",
+    "live.nojs-content": "replaced by live.nojs-shell: fetched data cannot be there without scripts",
+}
+PROFILES = {
+    "story": {"skip": {}, "warn": {}, "thresholds": {}},
+    "panel": {
+        "skip": PANEL_SKIP,
+        # a tool may own its theme switch: the static rule only warns, live.theme measures it
+        "warn": {"lint.theme-toggle": "a tool may own its theme switch; live.theme measures it"},
+        "thresholds": {"body_text_min_px": 14, "body_text_fail_px": 13, "tap_min_px": 40},
+    },
+}
+PROFILE_ATTR = "data-el-profile"
+READY_ATTR = "data-el-ready"
 
 DESKTOP = {"name": "desktop", "width": 1440, "height": 900, "scale": 1, "mobile": False}
 PHONE = {"name": "phone", "width": 390, "height": 844, "scale": 2, "mobile": True}
 RETINA = {"name": "retina", "width": 1920, "height": 1080, "scale": 2, "mobile": False}  # the window that blinked
+LAPTOP = {"name": "laptop", "width": 1366, "height": 768, "scale": 1, "mobile": False}  # where tools are used
+WIDE = {"name": "wide", "width": 2560, "height": 1440, "scale": 1, "mobile": False}
+DEVICES = {d["name"]: d for d in (DESKTOP, PHONE, LAPTOP, WIDE)}
 PHONE_UA = ("Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 "
             "(KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36")
 LONG_DASH = chr(0x2014)  # built, so this file never contains the character it hunts
@@ -179,6 +252,7 @@ FETCHING_RELS = {"stylesheet", "preload", "modulepreload", "icon", "apple-touch-
                  "prefetch", "preconnect", "dns-prefetch", "prerender"}
 
 THEME_TOGGLE = "data-el-mode-toggle"  # the engine's light/dark switch (elevate.js register('mode-toggle'))
+OWN_THEME_TOGGLE = "data-el-theme-toggle"  # a tool's own working theme switch, declared for the panel profile
 
 EXIT_OK, EXIT_FAIL, EXIT_USAGE, EXIT_BROWSER, EXIT_INCONCLUSIVE = 0, 1, 2, 3, 4
 INCONCLUSIVE = "inconclusive"  # a status: the machine was too slow to decide; never a pass, never a fail
@@ -233,7 +307,8 @@ LAYOUT_PROPS = re.compile(
 URL_IN_CSS = re.compile(r"url\(\s*(['\"]?)([^'\")]+)\1\s*\)", re.I)
 IMPORT_IN_CSS = re.compile(r"@import\s+(?:url\()?\s*['\"]([^'\"]+)['\"]", re.I)
 FETCHING_ATTRS = {"src", "href", "poster", "data", "srcset", "xlink:href", "imagesrcset"}
-SKIP_DIRS = {".git", "node_modules", "__pycache__", ".treehouse"}
+SKIP_DIRS = {".git", "node_modules", "__pycache__", ".treehouse", ".venv", "venv", ".tox", "site-packages",
+             ".mypy_cache", ".pytest_cache"}  # dist/ and build/ stay: a built site often lives there
 TEXT_EXT = {".html", ".htm", ".css", ".js", ".md", ".txt", ".svg", ".json"}
 
 
@@ -331,24 +406,129 @@ def line_of(text, index):
     return text.count("\n", 0, index) + 1
 
 
-def lint_page(page, root, fails):
-    """Run the per-page rules; append (rule, where, note) to fails. Returns assets."""
-    raw = read_text(page)
+class FileSource:
+    """Lint reads local files. root is the folder that the URL path / maps to; maps are
+    (URL prefix, folder) pairs for static files served under another prefix (/assets from
+    app/static); routes are fnmatch patterns of paths the back end answers (/favicon.ico, /api/*)."""
+    kind = "file"
+
+    def __init__(self, root, maps=(), routes=()):
+        self.root = os.path.abspath(root)
+        self.maps = sorted(((("/" + p.strip("/")) if p.strip("/") else "/", os.path.abspath(d)) for p, d in maps),
+                           key=lambda m: -len(m[0]))
+        self.routes = list(routes)
+
+    def resolve(self, base, ref):
+        path = urllib.parse.unquote(urllib.parse.urlsplit(ref).path)
+        if not path:
+            return None
+        if path.startswith("/"):
+            for prefix, folder in self.maps:
+                if prefix == "/" or path == prefix or path.startswith(prefix + "/"):
+                    return os.path.normpath(os.path.join(folder, path[len(prefix):].lstrip("/")))
+            return os.path.normpath(os.path.join(self.root, path.lstrip("/")))
+        return os.path.normpath(os.path.join(os.path.dirname(base), path))
+
+    def exists(self, key):
+        return os.path.exists(key)
+
+    def readable(self, key):
+        return os.path.isfile(key)
+
+    def read(self, key):
+        return read_text(key)
+
+    def size(self, key):
+        return os.path.getsize(key) if os.path.isfile(key) else 0
+
+    def rel(self, key):
+        return os.path.relpath(key, self.root)
+
+    def is_route(self, base, ref):
+        if not self.routes:
+            return False
+        paths = {urllib.parse.unquote(urllib.parse.urlsplit(ref).path)}
+        key = self.resolve(base, ref)
+        if key and os.path.commonpath([self.root, key]) == self.root:
+            paths.add("/" + os.path.relpath(key, self.root).replace(os.sep, "/"))
+        return any(fnmatch.fnmatchcase(p, pat) for p in paths for pat in self.routes)
+
+
+class HttpSource:
+    """Lint reads what the browser gets: the page and every file it references are fetched from
+    the same host, so templates, routes and URL prefixes need no flags (status 200 means the file
+    exists, the body is what is read, its length what is weighed)."""
+    kind = "http"
+
+    def __init__(self, url, routes=()):
+        self.url, self.routes, self.cache = url, list(routes), {}
+
+    def fetch(self, url):
+        if url not in self.cache:
+            req = urllib.request.Request(url, headers={"User-Agent": "elevate-check/" + VERSION})
+            try:
+                with urllib.request.urlopen(req, timeout=20) as r:
+                    self.cache[url] = (r.status, r.read())
+            except urllib.error.HTTPError as e:
+                self.cache[url] = (e.code, b"")
+            except (OSError, ValueError) as e:
+                self.cache[url] = (0, str(e).encode())
+        return self.cache[url]
+
+    def resolve(self, base, ref):
+        return urllib.parse.urldefrag(urllib.parse.urljoin(base, ref))[0]
+
+    def exists(self, key):
+        return 200 <= self.fetch(key)[0] < 400
+
+    readable = exists
+
+    def read(self, key):
+        return self.fetch(key)[1].decode("utf-8", "replace")
+
+    def size(self, key):
+        return len(self.fetch(key)[1]) if self.exists(key) else 0
+
+    def rel(self, key):
+        u = urllib.parse.urlsplit(key)
+        return (u.path or "/") + ("?" + u.query if u.query else "")
+
+    def is_route(self, base, ref):
+        path = urllib.parse.urlsplit(urllib.parse.urljoin(base, ref)).path
+        return any(fnmatch.fnmatchcase(path, pat) for pat in self.routes)
+
+    def status(self, key):
+        code = self.fetch(key)[0]
+        return "HTTP %d" % code if code else "unreachable"
+
+
+def lint_page(page, src, fails, skips=None, served=None):
+    """Run the per-page rules; append (rule, where, note) to fails. Returns a dict: assets (keys of
+    everything weighed), text, attrs (of <html>) and own_toggle. src is a FileSource or HttpSource
+    (a folder name is taken as the FileSource root). A stylesheet or script that cannot be read is
+    noted in skips, so the rules that needed it say skip, never pass."""
+    if isinstance(src, str):
+        src = FileSource(src)
+    skips = {} if skips is None else skips
+    served = [] if served is None else served
+    raw = src.read(page)
     parser = PageParser()
     parser.feed(raw)
-    rel = os.path.relpath(page, root)
+    rel = src.rel(page)
     assets = {page}
     css_files, js_files = [], []
 
     def add(rule, line, note):
         fails.setdefault(rule, []).append("%s:%s %s" % (rel, line, note))
 
-    def resolve(ref):
-        path = urllib.parse.unquote(urllib.parse.urlsplit(ref).path)
-        if path.startswith("/"):
-            return os.path.normpath(os.path.join(root, path.lstrip("/")))
-        return local_path(page, ref)
+    page_unread = set()
 
+    def unread(rules, what):
+        for r in rules:
+            page_unread.add(r)
+            skips.setdefault(r, []).append("%s: %s" % (rel, what))
+
+    missing = "does not exist" if src.kind == "file" else None
     html_attrs = {}
     h1 = 0
     for tag, a, line in parser.tags:
@@ -356,7 +536,7 @@ def lint_page(page, root, fails):
             html_attrs = a
         if tag == "h1":
             h1 += 1
-        if tag == "script" and "src" not in a:
+        if tag == "script" and "src" not in a and a.get("type", "").lower() not in ("application/json", "application/ld+json", "importmap"):
             add("csp-inline-script", line, "<script> without src")
         if tag == "style":
             add("csp-style-element", line, "<style> element")
@@ -381,13 +561,24 @@ def lint_page(page, root, fails):
                 if is_external(ref):
                     add("external-host", line, "<%s %s=%r>" % (tag, attr, ref))
                 elif is_local_ref(ref) and not ref.startswith("data:"):
-                    path = resolve(ref)
+                    if "{{" in ref or "{%" in ref:
+                        continue  # a template expression: the HTTP source sees what it renders to
+                    if src.is_route(page, ref):
+                        served.append("%s:%s <%s %s=%r> served by the back end (--route)" % (rel, line, tag, attr, ref))
+                        is_css = tag == "link" and "stylesheet" in a.get("rel", "").lower()
+                        if is_css or tag == "script":
+                            unread(("fonts-exist", "keyframes-layout", "reduced-motion", "page-weight") if is_css
+                                   else ("reduced-motion", "page-weight"), "%s is a --route, not read" % ref)
+                        continue
+                    path = src.resolve(page, ref)
                     if path is None:
                         continue
-                    if tag == "a":
-                        continue
-                    if not os.path.exists(path):
-                        add("missing-asset", line, "<%s %s=%r> does not exist" % (tag, attr, ref))
+                    if not src.exists(path):
+                        add("missing-asset", line, "<%s %s=%r> %s" % (tag, attr, ref, missing or src.status(path)))
+                        if tag == "link" and "stylesheet" in a.get("rel", "").lower():
+                            unread(("fonts-exist", "keyframes-layout", "reduced-motion", "page-weight"),
+                                   "stylesheet %s not found" % ref)
+                        # a missing script is judged without it, as the browser runs the page without it
                         continue
                     assets.add(path)
                     if tag == "link" and "stylesheet" in a.get("rel", "").lower():
@@ -402,6 +593,7 @@ def lint_page(page, root, fails):
     if h1 != 1:
         add("one-h1", 1, "found %d <h1> elements" % h1)
     toggles = [(a, l) for t, a, l in parser.tags if THEME_TOGGLE in a]
+    own_toggle = any(OWN_THEME_TOGGLE in a and "hidden" not in a for _, a, _ in parser.tags)
     if not toggles:
         add("theme-toggle", 1, "no element with %s" % THEME_TOGGLE)
     elif all("hidden" in a for a, _ in toggles):
@@ -421,38 +613,46 @@ def lint_page(page, root, fails):
         if css_path in seen_css:
             continue
         seen_css.add(css_path)
-        css_raw = read_text(css_path)
+        if not src.readable(css_path):
+            unread(("fonts-exist", "keyframes-layout", "reduced-motion"), "stylesheet %s not readable" % src.rel(css_path))
+            continue
+        css_raw = src.read(css_path)
         css = strip_css_comments(css_raw)
         css_texts.append(css)
-        crel = os.path.relpath(css_path, root)
+        crel = src.rel(css_path)
         for m in IMPORT_IN_CSS.finditer(css):
             ref = m.group(1)
             if is_external(ref):
                 fails.setdefault("external-host", []).append("%s:%d @import %s" % (crel, line_of(css, m.start()), ref))
             elif is_local_ref(ref):
-                p = local_path(css_path, ref)
-                if p and os.path.exists(p):
+                p = src.resolve(css_path, ref)
+                if p and src.exists(p):
                     assets.add(p)
                     queue.append(p)
+                elif p:
+                    unread(("fonts-exist", "keyframes-layout", "reduced-motion"), "@import %s not found" % ref)
         for fm in re.finditer(r"@font-face\s*\{([^}]*)\}", css, re.I):
             for um in URL_IN_CSS.finditer(fm.group(1)):
                 ref = um.group(2)
                 if is_local_ref(ref):
-                    p = local_path(css_path, ref)
-                    if p and not os.path.exists(p):
+                    p = src.resolve(css_path, ref)
+                    if p and not src.exists(p):
                         fails.setdefault("fonts-exist", []).append(
-                            "%s:%d font %s does not exist" % (crel, line_of(css, fm.start()), ref))
+                            "%s:%d font %s %s" % (crel, line_of(css, fm.start()), ref, missing or src.status(p)))
         for um in URL_IN_CSS.finditer(re.sub(r"@import[^;]*;", lambda m: " " * len(m.group(0)), css)):
             ref = um.group(2).strip()
             where = "%s:%d" % (crel, line_of(css, um.start()))
             if is_external(ref):
                 fails.setdefault("external-host", []).append("%s url(%s)" % (where, ref))
-            elif is_local_ref(ref):
-                p = local_path(css_path, ref)
-                if p and os.path.exists(p):
+            elif is_local_ref(ref) and not ref.startswith("data:"):
+                if src.is_route(css_path, ref):
+                    served.append("%s url(%s) served by the back end (--route)" % (where, ref))
+                    continue
+                p = src.resolve(css_path, ref)
+                if p and src.exists(p):
                     assets.add(p)
                 elif p and not ref.lower().split("?")[0].endswith((".woff2", ".woff", ".ttf", ".otf")):
-                    fails.setdefault("missing-asset", []).append("%s url(%s) does not exist" % (where, ref))
+                    fails.setdefault("missing-asset", []).append("%s url(%s) %s" % (where, ref, missing or src.status(p)))
         for name, body in css_blocks(css, "keyframes"):
             for pm in re.finditer(r"([a-z-]+)\s*:", body, re.I):
                 if LAYOUT_PROPS.match(pm.group(1).lower()):
@@ -461,12 +661,14 @@ def lint_page(page, root, fails):
                     break
 
     story_lint(parser.tags, add)
-    js_texts = [strip_js_comments(read_text(p)) for p in js_files]
-    engine = any(re.search(r"elevate(\.min)?\.js$", p) for p in js_files)
+    js_texts = [strip_js_comments(src.read(p)) for p in js_files if src.readable(p)]
+    engine = any(re.search(r"elevate(\.min)?\.js$", urllib.parse.urlsplit(p).path if src.kind == "http" else p)
+                 for p in js_files)
     rm = any("prefers-reduced-motion" in t for t in css_texts + js_texts)  # comments stripped: a TODO is not handling
-    if not (engine or rm):
+    if not (engine or rm) and "reduced-motion" not in page_unread:
         add("reduced-motion", 1, "no elevate.js and no prefers-reduced-motion in its CSS or JS")
-    return assets, text
+    return {"assets": assets, "text": text, "attrs": html_attrs, "own_toggle": own_toggle,
+            "texts": [raw] + css_texts + js_texts}
 
 
 def scene_length(a):
@@ -499,35 +701,76 @@ def story_lint(tags, add):
                 % (n, n - 1))
 
 
-def lint(target):
-    """Static rules over every HTML page under target. Returns a list of results."""
-    if not os.path.exists(target):
-        raise UsageError("lint needs a directory or an HTML file: %s does not exist" % target)
-    root = target if os.path.isdir(target) else os.path.dirname(os.path.abspath(target))
-    root = os.path.abspath(root)
-    pages = find_pages(target)
-    if not pages:
-        raise UsageError("no .html file found under %s" % target)
-    fails = {}
-    weights = []
+def lint(target, root=None, maps=(), routes=(), profile="auto"):
+    """Static rules over every HTML page under target (a folder, an HTML file, or a URL whose page
+    and referenced files are fetched). root: the folder the URL path / maps to (default: the
+    target folder); maps: [(URL prefix, folder)]; routes: fnmatch patterns the back end answers.
+    Returns a list of results."""
+    if re.match(r"^https?://", target or ""):
+        src = HttpSource(target, routes)
+        status = src.fetch(target)[0]
+        if not 200 <= status < 400:
+            raise UsageError("lint cannot fetch %s (%s)" % (target, src.status(target)))
+        pages = [target]
+    else:
+        if not os.path.exists(target):
+            raise UsageError("lint needs a directory, an HTML file or a URL: %s does not exist" % target)
+        base = target if os.path.isdir(target) else os.path.dirname(os.path.abspath(target))
+        if root and not os.path.isdir(root):
+            raise UsageError("--root %s is not a directory" % root)
+        for prefix, folder in maps:
+            if not os.path.isdir(folder):
+                raise UsageError("--map %s=%s: %s is not a directory" % (prefix, folder, folder))
+        src = FileSource(root or base, maps, routes)
+        pages = find_pages(target)
+        if not pages:
+            raise UsageError("no .html file found under %s" % target)
+    fails, skips, served = {}, {}, []
+    weights, infos = [], []
     for page in pages:
-        assets, _ = lint_page(page, root, fails)
-        sizes = {p: os.path.getsize(p) for p in assets if os.path.isfile(p)}
+        info = lint_page(page, src, fails, skips, served)
+        infos.append(info)
+        sizes = {p: src.size(p) for p in info["assets"]}
         weights.append((page, sum(sizes.values()), sizes))
     long_dash = []
-    for dirpath, dirs, files in os.walk(root):
-        dirs[:] = sorted(d for d in dirs if d not in SKIP_DIRS)
-        for f in sorted(files):
-            if os.path.splitext(f)[1].lower() in TEXT_EXT:
-                path = os.path.join(dirpath, f)
-                body = read_text(path)
+    if src.kind == "file":
+        walked = set()
+        for top in [src.root] + [d for _, d in src.maps]:
+            for dirpath, dirs, files in os.walk(top):
+                dirs[:] = sorted(d for d in dirs if d not in SKIP_DIRS)
+                for f in sorted(files):
+                    path = os.path.join(dirpath, f)
+                    if os.path.splitext(f)[1].lower() not in TEXT_EXT or path in walked:
+                        continue
+                    walked.add(path)
+                    body = read_text(path)
+                    m = LONG_DASH_RE.search(body)
+                    if m:
+                        long_dash.append("%s:%d %s" % (os.path.relpath(path, src.root), line_of(body, m.start()),
+                                                       "character" if m.group(0) == LONG_DASH else m.group(0)))
+    else:
+        for info in infos:
+            for body in info["texts"]:
                 m = LONG_DASH_RE.search(body)
                 if m:
-                    long_dash.append("%s:%d %s" % (os.path.relpath(path, root), line_of(body, m.start()),
-                                                   "character" if m.group(0) == LONG_DASH else m.group(0)))
+                    long_dash.append("%s %s" % (src.rel(pages[0]), "character" if m.group(0) == LONG_DASH else m.group(0)))
     if long_dash:
         fails["long-dash"] = long_dash
-    return lint_results(fails, weights, root, len(pages))
+    if profile == "auto":
+        profile = "panel" if any(i["attrs"].get(PROFILE_ATTR, "").strip().lower() == "panel" for i in infos) else "story"
+    if profile == "panel":
+        # a tool's own declared, working switch (data-el-theme-toggle) answers the rule
+        own = {src.rel(p) for p, i in zip(pages, infos) if i["own_toggle"]}
+        left = [h for h in fails.get("theme-toggle", []) if h.split(":")[0] not in own]
+        if left:
+            fails["theme-toggle"] = left
+        else:
+            fails.pop("theme-toggle", None)
+    out = lint_results(fails, weights, src, len(pages), skips)
+    if served:
+        out.append(result("lint.routes", "pass", "%d reference(s) answered by the back end (--route), not read and not "
+                          "weighed" % len(served), measured=len(served), details=served[:20]))
+    return apply_profile(out, profile)
 
 
 LINT_RULES = [
@@ -575,7 +818,14 @@ LINT_RULES = [
 ]
 
 
-def lint_results(fails, weights, root, n_pages):
+def lint_results(fails, weights, src, n_pages, skips=None):
+    """src is the lint source (or, as before, the root folder). A rule that found no problem but
+    could not read what it needed (a stylesheet or script not found, or a --route) is a skip with
+    the reason, never a pass."""
+    if isinstance(src, str):
+        src = FileSource(src)
+    skips = skips or {}
+    rel = src.rel
     out = []
     for rule_spec in LINT_RULES:
         rule, ok_text, threshold, fix = rule_spec[:4]
@@ -584,6 +834,9 @@ def lint_results(fails, weights, root, n_pages):
         if hits:
             out.append(result("lint." + rule, severity, "%d problem(s): %s" % (len(hits), hits[0]),
                               measured=len(hits), threshold=threshold, fix=fix, details=hits[:20]))
+        elif rule in skips:
+            out.append(result("lint." + rule, "skip", "not run on every file: %s" % skips[rule][0],
+                              threshold=threshold, details=skips[rule][:20]))
         else:
             out.append(result("lint." + rule, "pass", ok_text + " (%d page(s))" % n_pages,
                               measured=0, threshold=threshold))
@@ -591,23 +844,50 @@ def lint_results(fails, weights, root, n_pages):
     heavy = [(p, w) for p, w, _ in weights if w > budget]
     worst = max(weights, key=lambda x: x[1])
     if heavy:
-        out.append(result("lint.page-weight", "fail", "%s weighs %s" % (os.path.relpath(heavy[0][0], root), kb(heavy[0][1])),
+        out.append(result("lint.page-weight", "fail", "%s weighs %s" % (rel(heavy[0][0]), kb(heavy[0][1])),
                           measured=heavy[0][1], threshold="<= %s per page (HTML + CSS + JS + images + fonts it references)" % kb(budget),
                           fix="resize photos to at most 1600 px wide JPEG/WebP at quality 75 and drop unused fonts",
-                          details=["%s %s" % (os.path.relpath(p, root), kb(w)) for p, w in heavy]))
+                          details=["%s %s" % (rel(p), kb(w)) for p, w in heavy]))
+    elif "page-weight" in skips:
+        out.append(result("lint.page-weight", "skip", "heaviest page %s is %s, but not every file was weighed: %s"
+                          % (rel(worst[0]), kb(worst[1]), skips["page-weight"][0]),
+                          measured=worst[1], threshold="<= %s" % kb(budget), details=skips["page-weight"][:20]))
     else:
-        out.append(result("lint.page-weight", "pass", "heaviest page %s is %s" % (os.path.relpath(worst[0], root), kb(worst[1])),
+        out.append(result("lint.page-weight", "pass", "heaviest page %s is %s" % (rel(worst[0]), kb(worst[1])),
                           measured=worst[1], threshold="<= %s" % kb(budget)))
     big = sorted({(p, s) for _, _, sizes in weights for p, s in sizes.items() if s > asset_budget}, key=lambda x: -x[1])
     if big:
-        out.append(result("lint.asset-size", "fail", "%s is %s" % (os.path.relpath(big[0][0], root), kb(big[0][1])),
+        out.append(result("lint.asset-size", "fail", "%s is %s" % (rel(big[0][0]), kb(big[0][1])),
                           measured=big[0][1], threshold="<= %s per file" % kb(asset_budget),
                           fix="resize or recompress the file (images 1600 px wide max, fonts subset to the needed glyphs)",
-                          details=["%s %s" % (os.path.relpath(p, root), kb(s)) for p, s in big[:10]]))
+                          details=["%s %s" % (rel(p), kb(s)) for p, s in big[:10]]))
     else:
         largest = max(((p, s) for _, _, sizes in weights for p, s in sizes.items()), key=lambda x: x[1])
-        out.append(result("lint.asset-size", "pass", "largest file %s is %s" % (os.path.relpath(largest[0], root), kb(largest[1])),
+        out.append(result("lint.asset-size", "pass", "largest file %s is %s" % (rel(largest[0]), kb(largest[1])),
                           measured=largest[1], threshold="<= %s" % kb(asset_budget)))
+    return out
+
+
+def base_id(check_id):
+    """film.still.desktop -> film.still: per-device results share their check's verdict."""
+    for dev in DEVICES:
+        if check_id.endswith("." + dev):
+            return check_id[:-len(dev) - 1]
+    return check_id
+
+
+def apply_profile(checks, profile):
+    """Checks that do not apply to the profile become a visible skip with the reason; the ones it
+    relaxes turn a fail into a warning. Nothing is dropped from the report."""
+    prof = PROFILES.get(profile) or PROFILES["story"]
+    out = []
+    for c in checks:
+        bid = base_id(c["id"])
+        if bid in prof["skip"]:
+            c = result(c["id"], "skip", "not applicable to a %s: %s" % (profile, prof["skip"][bid]))
+        elif bid in prof["warn"] and c["status"] == "fail":
+            c = dict(c, status="warn", summary="%s (a warning for a %s: %s)" % (c["summary"], profile, prof["warn"][bid]))
+        out.append(c)
     return out
 
 
@@ -1178,6 +1458,13 @@ def install_signal_handlers():
             signal.signal(getattr(signal, name), handler)
 
 
+KEYS = {"Tab": ("Tab", 9, None), "Enter": ("Enter", 13, "\r"), "Escape": ("Escape", 27, None),
+        "Space": ("Space", 32, " "), " ": ("Space", 32, " "), "Backspace": ("Backspace", 8, None),
+        "ArrowUp": ("ArrowUp", 38, None), "ArrowDown": ("ArrowDown", 40, None), "ArrowLeft": ("ArrowLeft", 37, None),
+        "ArrowRight": ("ArrowRight", 39, None), "Home": ("Home", 36, None), "End": ("End", 35, None),
+        "PageUp": ("PageUp", 33, None), "PageDown": ("PageDown", 34, None), "Delete": ("Delete", 46, None)}
+
+
 class Browser:
     """One headless Chrome with one page, driven over CDP. Always use as a context manager."""
 
@@ -1206,6 +1493,10 @@ class Browser:
             self._cleanup()
             raise BrowserError("cannot start %s: %s" % (self.chrome, e))
         LIVE_BROWSERS.add(self)
+        # the only process an agent may ever kill for this run: this group, closed by the tool itself on
+        # exit, error, Ctrl-C, SIGTERM or the --timeout watchdog (never pkill by a name pattern)
+        sys.stderr.write("check.py: Chrome pid %d (process group %d), closed by check.py when it ends\n"
+                         % (self.proc.pid, self.proc.pid))
         self.watchdog = threading.Timer(self.timeout, self._expire)
         self.watchdog.daemon = True
         self.watchdog.start()
@@ -1243,7 +1534,29 @@ class Browser:
             time.sleep(0.1)
         if not targets:
             raise BrowserError("Chrome has no page target")
+        self.port, self.target_id = port, targets[0].get("id")
         self.ws = WebSocket(targets[0]["webSocketDebuggerUrl"])
+
+    def fresh_page(self):
+        """Close this page and drive a new one. Virtual time (film --opening) can not be switched off
+        once a page used it: under the 'advance' policy its clock jumps over every idle timer, so a
+        later load of the same page reads hours of page time ('ready after 15034300 ms'). A new
+        page has a real clock. The caller enables its domains again (enable_domains)."""
+        req = urllib.request.Request("http://127.0.0.1:%d/json/new?about:blank" % self.port, method="PUT")
+        try:
+            with urllib.request.urlopen(req, timeout=10) as r:
+                info = json.load(r)
+        except (OSError, ValueError) as e:
+            raise BrowserError("cannot open a fresh page: %s" % e)
+        old_ws, old_id = self.ws, self.target_id
+        self.ws, self.target_id = WebSocket(info["webSocketDebuggerUrl"]), info.get("id")
+        del self.pending[:]
+        try:
+            old_ws.close()
+            if old_id:
+                urllib.request.urlopen("http://127.0.0.1:%d/json/close/%s" % (self.port, old_id), timeout=10).close()
+        except OSError:
+            pass  # the old page is closed with the browser at the latest
 
     def _expire(self):
         self.timed_out = True
@@ -1393,6 +1706,62 @@ class Browser:
                       clip={"x": x, "y": y, "width": int(dev["width"] * k) / k,
                             "height": int(dev["height"] * k) / k, "scale": k})
         return decode_png(base64.b64decode(r["data"]))
+
+    def clip(self, x, y, w, h, scale=0.5):
+        """A region of the viewport (CSS px, viewport coordinates) as an Image, at scale: small
+        enough for the pure Python decoder, sharp enough to see a hover or a focus ring."""
+        sx, sy, vw, vh = self.eval("[scrollX, scrollY, innerWidth, innerHeight]")
+        x0, y0 = max(0, int(x)), max(0, int(y))
+        x1, y1 = min(int(vw), int(math.ceil(x + w))), min(int(vh), int(math.ceil(y + h)))
+        if x1 - x0 < 2 or y1 - y0 < 2:
+            return None
+        r = self.call("Page.captureScreenshot", format="png", captureBeyondViewport=False,
+                      clip={"x": sx + x0, "y": sy + y0, "width": x1 - x0, "height": y1 - y0, "scale": scale})
+        return decode_png(base64.b64decode(r["data"]))
+
+    def mouse(self, kind, x, y):
+        """move, hover (= move), or click (move, press, release) at a viewport point."""
+        self.call("Input.dispatchMouseEvent", type="mouseMoved", x=x, y=y)
+        if kind == "click":
+            for typ in ("mousePressed", "mouseReleased"):
+                self.call("Input.dispatchMouseEvent", type=typ, x=x, y=y, button="left", clickCount=1)
+
+    def press_path(self, points, touch=False, before_release=None):
+        """Press at points[0], move through every point (the left button held, or one finger down),
+        release at the last. before_release: called while still pressed (a shot of the held state)."""
+        (x0, y0), (x1, y1) = points[0], points[-1]
+        if touch:
+            self.call("Input.dispatchTouchEvent", type="touchStart", touchPoints=[{"x": x0, "y": y0}])
+            for x, y in points[1:]:
+                self.call("Input.dispatchTouchEvent", type="touchMove", touchPoints=[{"x": x, "y": y}])
+                self.wait_frames(1, 16)
+        else:
+            self.call("Input.dispatchMouseEvent", type="mouseMoved", x=x0, y=y0)
+            self.call("Input.dispatchMouseEvent", type="mousePressed", x=x0, y=y0, button="left", buttons=1,
+                      clickCount=1)
+            for x, y in points[1:]:
+                self.call("Input.dispatchMouseEvent", type="mouseMoved", x=x, y=y, button="left", buttons=1)
+                self.wait_frames(1, 16)
+        if before_release:
+            before_release()
+        if touch:
+            self.call("Input.dispatchTouchEvent", type="touchEnd", touchPoints=[])
+        else:
+            self.call("Input.dispatchMouseEvent", type="mouseReleased", x=x1, y=y1, button="left", buttons=0,
+                      clickCount=1)
+
+    def key(self, name):
+        """Press and release one key (Tab, Enter, Escape, arrows, a letter) in the focused element."""
+        code, vk, text = KEYS.get(name, (None, None, None))
+        if code is None:
+            if len(name) != 1:
+                raise UsageError("unknown key %r (known: %s, or one character)" % (name, ", ".join(sorted(KEYS))))
+            code, vk, text = "Key" + name.upper(), ord(name.upper()), name
+        down = {"type": "keyDown", "key": name, "code": code, "windowsVirtualKeyCode": vk}
+        if text:
+            down["text"] = text
+        self.call("Input.dispatchKeyEvent", **down)
+        self.call("Input.dispatchKeyEvent", type="keyUp", key=name, code=code, windowsVirtualKeyCode=vk)
 
     def jpeg(self, path, quality, timeout=30):
         r = self.call("Page.captureScreenshot", timeout=timeout, format="jpeg", quality=quality, captureBeyondViewport=False)
@@ -1585,8 +1954,10 @@ def serve_root(page):
 class Target:
     """What a subcommand works on: a URL, plus the local directory when there is one."""
 
-    def __init__(self, spec, port=0, root=None):
+    def __init__(self, spec, port=0, root=None, maps=()):
         self.spec, self.port, self.server, self.dir, self.url, self.served = spec, port, None, None, None, False
+        self.maps = sorted(((("/" + p.strip("/")) if p.strip("/") else "/", os.path.abspath(d)) for p, d in maps),
+                           key=lambda m: -len(m[0]))
         self.root, self.page = None, ""
         if re.match(r"^https?://", spec):
             self.url = spec
@@ -1615,11 +1986,22 @@ class Target:
                 raise UsageError("%s is not a directory" % self.dir)
             if not self.page and not os.path.exists(os.path.join(self.dir, "index.html")):
                 raise UsageError("%s has no index.html; pass the page file instead" % self.dir)
-            directory = self.root
+            directory, maps = self.root, self.maps
 
             class Handler(QuietCSPHandler):
                 def __init__(self, *a, **kw):
                     super().__init__(*a, directory=directory, **kw)
+
+                def translate_path(self, path):
+                    # --map /assets=app/static: the same prefixes lint resolves, so lint, film and live agree
+                    clean = urllib.parse.unquote(urllib.parse.urlsplit(path).path)
+                    for prefix, folder in maps:
+                        if prefix != "/" and (clean == prefix or clean.startswith(prefix + "/")):
+                            rest = os.path.normpath(clean[len(prefix):].lstrip("/"))
+                            if rest.startswith(".."):
+                                break
+                            return os.path.join(folder, "" if rest == "." else rest)
+                    return super().translate_path(path)
 
             try:
                 self.server = http.server.ThreadingHTTPServer(("127.0.0.1", self.port), Handler)
@@ -1658,8 +2040,11 @@ class Watcher:
         self.local_hosts = local_hosts
         self.console, self.failed, self.external = [], [], []
         self.urls = {}
+        self.paused = False  # while fixture states that fail on purpose (an error state) are loaded
 
     def __call__(self, msg):
+        if self.paused:
+            return
         m, p = msg["method"], msg.get("params", {})
         if m == "Network.requestWillBeSent":
             url = p.get("request", {}).get("url", "")
@@ -1694,9 +2079,9 @@ class Watcher:
             bucket.append(item)
 
 
-def open_page(b, target, dev, reduced=False, scripts=True, film=None, dark=False):
-    """Configure the emulation and load the target; returns the DOMContentLoaded time.
-    With film (a Screencast), frames are recorded from the very first paint."""
+def open_page(b, target, dev, reduced=False, scripts=True, film=None, dark=False, url=None):
+    """Configure the emulation and load the target (or url, a state of it); returns the
+    DOMContentLoaded time. With film (a Screencast), frames are recorded from the very first paint."""
     b.device(dev)
     b.call("Emulation.setEmulatedMedia", features=[
         {"name": "prefers-reduced-motion", "value": "reduce" if reduced else "no-preference"},
@@ -1705,7 +2090,7 @@ def open_page(b, target, dev, reduced=False, scripts=True, film=None, dark=False
     b.navigate("about:blank")
     if film:
         film.start(dev)
-    return b.navigate(target.url)
+    return b.navigate(url or target.url)
 
 
 # Injected by DevTools (not subject to the page CSP): when did web fonts become ready?
@@ -1714,7 +2099,25 @@ JS_FONT_MARK = """(() => { try { document.fonts.ready.then(() => {
   window.__elevateFontsAt = performance.timeOrigin + performance.now(); }); } catch (e) {} })();"""
 
 
+class Inflight:
+    """Requests the page is still waiting for (documents, scripts, styles, fetch and XHR): a selector
+    that is absent while some are pending is undecided, not missing. Long-lived streams do not count."""
+    KINDS = {"Document", "Script", "Stylesheet", "Fetch", "XHR", "Image", "Font"}
+
+    def __init__(self):
+        self.pending = {}
+
+    def __call__(self, msg):
+        m, p = msg["method"], msg.get("params", {})
+        if m == "Network.requestWillBeSent" and p.get("type") in self.KINDS:
+            self.pending[p.get("requestId")] = p.get("request", {}).get("url", "")
+        elif m in ("Network.loadingFinished", "Network.loadingFailed"):
+            self.pending.pop(p.get("requestId"), None)
+
+
 def enable_domains(b):
+    b.inflight = Inflight()
+    b.listeners.append(b.inflight)
     for d in ("Page.enable", "Runtime.enable", "Network.enable", "Log.enable"):
         b.call(d)
     b.call("Network.setCacheDisabled", cacheDisabled=True)
@@ -1749,6 +2152,47 @@ class Screencast:
         self.on = False
         self.b.call("Page.stopScreencast")
         return self.frames
+
+
+JS_WAIT_SELECTOR = r"""new Promise(done => {
+  const sel = %s, gone = %s, capMs = %d, t0 = performance.now(); let n = 0;
+  const f = () => {
+    n++; let el = null;
+    try { el = document.querySelector(sel); } catch (e) { return done([false, 0, n, 'not a valid CSS selector']); }
+    const dt = performance.now() - t0;
+    if (gone ? !el : !!el) return done([true, Math.round(dt), n, '']);
+    if (dt >= capMs) return done([false, Math.round(dt), n, '']);
+    requestAnimationFrame(f);
+  };
+  requestAnimationFrame(f);
+})"""
+
+
+def wait_selector(b, selector, gone=False, cap_s=None):
+    """Wait, frame by frame, until selector matches (or, with gone, stops matching), up to cap_s.
+    Returns (status, summary): pass, fail (absent with the network idle), or inconclusive (absent
+    while requests are still pending at the cap: the data may simply be slow)."""
+    cap_s = THRESHOLDS["ready_cap_s"] if cap_s is None else cap_s
+    ok, ms, frames, err = b.eval(JS_WAIT_SELECTOR % (json.dumps(selector), "true" if gone else "false", int(cap_s * 1000)),
+                                 await_promise=True, timeout=cap_s + 30)
+    what = "%r %s" % (selector, "went away" if gone else "appeared")
+    if ok:
+        return "pass", "%s after %d ms (%d frames)" % (what, ms, frames)
+    if err:
+        return "fail", "%r is %s" % (selector, err)
+    pending = sorted(set(getattr(b, "inflight", None) and b.inflight.pending.values() or []))
+    if pending:
+        return INCONCLUSIVE, ("%r %s within %.0f s while %d request(s) were still pending (%s): the data may be slow, "
+                              "re-run" % (selector, "never went away" if gone else "did not appear", cap_s, len(pending),
+                                          pending[0][:80]))
+    return "fail", "%r %s in %.0f s, with the network idle" % (selector, "never went away" if gone else "never appeared", cap_s)
+
+
+def ready_result(check_id, selector, status, summary):
+    return result(check_id, status, "ready: " + summary, measured=selector,
+                  threshold="the --wait-for selector (or <html %s>) appears within %.0f s" % (READY_ATTR, THRESHOLDS["ready_cap_s"]),
+                  fix="the page never showed its data: check the data request in the console, or pass the selector "
+                      "of an element that exists once the data is on screen")
 
 
 def fonts_ready(b):
@@ -1798,6 +2242,30 @@ def frame_ink(img):
     return ink / float(max(1, body.width * body.height))
 
 
+def frame_ink_rows(img):
+    """Share of a frame's rows (below the navigation band) that hold ink (0.5 % of the row or more,
+    against the frame's dominant colour): low when the content is a thin strip on bare ground."""
+    t = THRESHOLDS
+    body = img.crop(0, int(img.height * t["film_nav_band"]), img.width, img.height)
+    if body is None:
+        return 0.0
+    d, tol, w = body.data, t["film_ink_tolerance"], body.width
+    counts = {}
+    for i in range(0, len(d), 3 * 3):
+        key = (d[i] >> 3, d[i + 1] >> 3, d[i + 2] >> 3)
+        counts[key] = counts.get(key, 0) + 1
+    bg = [v * 8 + 4 for v in max(counts, key=counts.get)]
+    rows = 0
+    for y in range(body.height):
+        n = 0
+        for i in range(y * w * 3, (y + 1) * w * 3, 3):
+            if abs(d[i] - bg[0]) > tol or abs(d[i + 1] - bg[1]) > tol or abs(d[i + 2] - bg[2]) > tol:
+                n += 1
+        if n >= max(1, 0.005 * w):
+            rows += 1
+    return rows / float(max(1, body.height))
+
+
 def analyse_film(shots, viewport_h, device):
     """shots: [(name, y, tiny Image)] in scroll order for one device. Returns two results:
     film.empty (frames with almost no ink) and film.still (the same picture for too long)."""
@@ -1807,6 +2275,11 @@ def analyse_film(shots, viewport_h, device):
         share = frame_ink(img)
         if share < t["film_empty_ink"]:
             empty.append("%s (y %d, %.1f %% ink)" % (name, y, share * 100))
+    bare = []
+    for name, y, img in shots:
+        share = frame_ink_rows(img)
+        if share < t["film_bare_rows"] and frame_ink(img) >= t["film_empty_ink"]:
+            bare.append("%s (y %d, %.0f %% of the rows hold content)" % (name, y, share * 100))
     runs, start = [], 0
     for k in range(1, len(shots) + 1):
         same = k < len(shots) and changed_fraction(shots[k - 1][2], shots[k][2]) < t["film_still_change"]
@@ -1825,6 +2298,13 @@ def analyse_film(shots, viewport_h, device):
                    "leaves (playbook/03-scenes.md rule 2); a flood must reveal content as it fills (rule 4); a "
                    "horizontal scene's lead holds the heading, not an empty spacer",
                details=empty[:20]),
+        result("film.bare", "warn" if bare else "pass",
+               ("%d %s frame(s) mostly bare ground; first: %s" % (len(bare), device, bare[0])) if bare
+               else "%d %s frames, none mostly bare ground" % (len(shots), device),
+               measured=len(bare), threshold=">= %.0f %% of each frame's rows (below the navigation) hold content "
+               "(a warning)" % (t["film_bare_rows"] * 100),
+               fix="a frame that is mostly empty ground reads as a gap: bring the next content up, or give the ground "
+                   "its own image or texture", details=bare[:20]),
         result("film.still", "fail" if runs else "pass",
                ("%s: the same picture for %s" % (device, runs[0])) if runs
                else "%s: no stretch of %.1f viewports or more without a visible change" % (device, t["film_still_viewports"]),
@@ -1837,7 +2317,8 @@ def analyse_film(shots, viewport_h, device):
     return out
 
 
-FRAME_GLOBS = ("desktop-", "phone-", "dark-desktop-", "dark-phone-", "opening-desktop-", "opening-phone-")
+FRAME_GLOBS = tuple(pre + d + "-" for pre in ("", "dark-", "opening-", "dark-opening-") for d in DEVICES) + (
+    "steps-", "state-", "dark-steps-", "dark-state-")
 
 
 def clear_frames(out_dir):
@@ -1850,26 +2331,59 @@ def clear_frames(out_dir):
                 pass
 
 
-def film_opening(b, target, dev, out_dir, prefix, dark=False):
+def opening_url(url):
+    """The page URL with ?el-intro added to its query, before any fragment (a deep link such as
+    http://h/#account=1 must not get the parameter inside its fragment)."""
+    u = urllib.parse.urlsplit(url)
+    query = (u.query + "&" if u.query else "") + "el-intro"
+    return urllib.parse.urlunsplit((u.scheme, u.netloc, u.path, query, u.fragment))
+
+
+# film --opening: CSS animations, transitions and Web Animations run on the compositor's clock, which
+# virtual time does not hold. They are held at playback rate 0 and set by hand to the page time of the
+# frame, counted from when each animation was first seen (an arrival that starts when data lands
+# starts at 0 on the frame after it appears).
+JS_SEEK_ANIMATIONS = r"""(ms => {
+  const seen = window.__elSeen || (window.__elSeen = new WeakMap());
+  let n = 0;
+  for (const a of document.getAnimations()) {
+    if (!seen.has(a)) seen.set(a, ms);
+    try { a.currentTime = Math.max(0, ms - seen.get(a)); n++; } catch (e) {}
+  }
+  return n;
+})(%d)"""
+
+
+def film_opening(b, target, dev, out_dir, prefix, dark=False, freeze=True, probe=None):
     """The first seconds of the page in virtual time: the page clock only moves by the budget
-    granted, so every frame is 250 ms of page time apart however slow the machine is."""
+    granted, so every frame is 250 ms of page time apart however slow the machine is. With freeze,
+    CSS animations are held and set to the same page time (see JS_SEEK_ANIMATIONS). probe: a JS
+    expression evaluated on every frame; its values are returned as a second list."""
     t = THRESHOLDS
     b.device(dev)
     b.call("Emulation.setEmulatedMedia", features=[
         {"name": "prefers-reduced-motion", "value": "no-preference"},
         {"name": "prefers-color-scheme", "value": "dark" if dark else "light"}])
     b.navigate("about:blank")
+    if freeze:
+        b.call("Animation.enable")
+        b.call("Animation.setPlaybackRate", playbackRate=0)
     b.call("Emulation.setVirtualTimePolicy", policy="pause")
     del b.pending[:]
     # ?el-intro replays the opening, which plays once per browser session (the second device would miss it)
-    b.call("Page.navigate", url=target.url + ("&" if "?" in target.url else "?") + "el-intro")
-    items = []
+    b.call("Page.navigate", url=opening_url(target.url))
+    items, values = [], []
     try:
         for k in range(int(t["opening_ms"] / t["opening_step_ms"]) + 1):
             b.call("Emulation.setVirtualTimePolicy", policy="pauseIfNetworkFetchesPending",
                    budget=t["opening_step_ms"] if k else 50)
             b.wait_event("Emulation.virtualTimeBudgetExpired", timeout=60)
             ms = k * t["opening_step_ms"]
+            if freeze:
+                try:
+                    b.eval(JS_SEEK_ANIMATIONS % ms)
+                except BrowserError:
+                    pass  # the document is not there yet
             name = "%s-%02d-t%04d.jpg" % (prefix, k, ms)
             path = os.path.join(out_dir, name)
             try:
@@ -1881,20 +2395,275 @@ def film_opening(b, target, dev, out_dir, prefix, dark=False):
                 b.call("Emulation.setVirtualTimePolicy", policy="advance")
                 b.jpeg(path, THRESHOLDS["jpeg_quality"], timeout=90)
                 b.call("Emulation.setVirtualTimePolicy", policy="pause")
+            if probe:
+                values.append(b.eval(probe))
             items.append((name, ms))
     finally:
         b.call("Emulation.setVirtualTimePolicy", policy="advance")
+        if freeze:
+            b.call("Animation.setPlaybackRate", playbackRate=1)
+    return (items, values) if probe else items
+
+
+def load_ready(b, target, dev, wait_for=None, url=None, dark=False, settle_ms=1500):
+    """Load (target or url) at dev, wait for load, fonts and the ready selector, then settle.
+    Returns (status, summary) of the selector wait, or None when there is no selector."""
+    open_page(b, target, dev, dark=dark, url=url)
+    b.wait_load(15)
+    fonts_ready(b)
+    ready = wait_selector(b, wait_for) if wait_for else None
+    b.settle(settle_ms)
+    return ready
+
+
+# film --steps: the element a step acts on, scrolled into view: [x, y, w, h] in the viewport, or null.
+JS_STEP_TARGET = r"""(sel => {
+  let el = null;
+  try { el = document.querySelector(sel); } catch (e) { return 'not a valid CSS selector'; }
+  if (!el) return null;
+  const r0 = el.getBoundingClientRect();
+  if (r0.top < 0 || r0.bottom > innerHeight || r0.left < 0 || r0.right > innerWidth) el.scrollIntoView({block: 'center', inline: 'center', behavior: 'instant'});
+  const r = el.getBoundingClientRect();
+  return [r.left, r.top, r.width, r.height];
+})(%s)"""
+
+# --state names that live.state-coverage counts: empty, loading, error (required) and stale
+# (recommended). Any other name (full, typical, frost) is filmed and compared, not counted.
+# The data set crew/tool.md calls "failing" is the error state: both names count.
+STATE_NAMES = ("empty", "loading", "error", "stale")
+STATE_ALIASES = {"failing": "error"}
+
+
+
+def states_not_declared(names):
+    """(required states missing, recommended states missing) for the declared --state names."""
+    counted = {STATE_ALIASES.get(n, n) for n in names}
+    return ([n for n in STATE_NAMES[:3] if n not in counted], [n for n in STATE_NAMES[3:] if n not in counted])
+
+
+STEP_ACTIONS = ("wait_for", "wait_gone", "wait", "shot", "hover", "click", "type", "key", "scroll", "drag", "tap",
+                "swipe")
+JUDGED_ACTIONS = ("hover", "click", "type", "drag", "tap", "swipe")
+
+
+def is_point(v):
+    return isinstance(v, (list, tuple)) and len(v) == 2 and all(isinstance(n, (int, float)) for n in v)
+
+
+def check_step(st, where):
+    """The fields of a drag, tap or swipe step, before any browser starts."""
+    if "expect" in st and st["expect"] != "none":
+        raise UsageError("%s: \"expect\" takes only \"none\" (this step has no visible answer on purpose)" % where)
+    for kind in ("drag", "swipe", "tap"):
+        if kind not in st:
+            continue
+        v = st[kind]
+        if not (isinstance(v, str) and v.strip()) and not is_point(v):
+            raise UsageError("%s: %s takes a CSS selector or a point [x, y] in the viewport" % (where, kind))
+        if kind != "tap":
+            to, by = st.get("to"), st.get("by")
+            if (to is None) == (by is None):
+                raise UsageError("%s: %s needs one of \"to\" (a selector or [x, y]) or \"by\" ([dx, dy])" % (where, kind))
+            if by is not None and not is_point(by):
+                raise UsageError("%s: \"by\" is [dx, dy] in CSS pixels" % where)
+            if to is not None and not (isinstance(to, str) and to.strip()) and not is_point(to):
+                raise UsageError("%s: \"to\" is a CSS selector or [x, y]" % where)
+            moves = st.get("moves", 1)
+            if not isinstance(moves, int) or not 1 <= moves <= 200:
+                raise UsageError("%s: \"moves\" is a whole number from 1 to 200" % where)
+        at = st.get("at")
+        if at is not None and not (is_point(at) and all(0 <= f <= 1 for f in at)):
+            raise UsageError("%s: \"at\" is [fx, fy], fractions of the element's box (0 to 1)" % where)
+
+
+def load_steps(path):
+    """A steps file: one script {"name", "url", "devices", "steps": [...]}, or a list of them."""
+    try:
+        with open(path, encoding="utf-8") as fh:
+            data = json.load(fh)
+    except (OSError, ValueError) as e:
+        raise UsageError("--steps %s: %s" % (path, e))
+    scripts = data if isinstance(data, list) else [data]
+    for i, sc in enumerate(scripts):
+        if not isinstance(sc, dict) or not isinstance(sc.get("steps"), list):
+            raise UsageError("--steps %s: script %d has no \"steps\" list" % (path, i + 1))
+        for st in sc["steps"]:
+            if not isinstance(st, dict) or not any(k in st for k in STEP_ACTIONS):
+                raise UsageError("--steps %s: step %r has none of %s" % (path, st, ", ".join(STEP_ACTIONS)))
+            check_step(st, "--steps %s: step %s" % (path, json.dumps(st)[:80]))
+        sc.setdefault("name", "steps" if len(scripts) == 1 else "steps%d" % (i + 1))
+        sc["name"] = re.sub(r"[^A-Za-z0-9_-]+", "-", str(sc["name"]))
+        for d in sc.get("devices") or ["desktop"]:
+            if d not in DEVICES:
+                raise UsageError("--steps %s: unknown device %r (choose from %s)" % (path, d, ", ".join(DEVICES)))
+    return scripts
+
+
+def film_steps(b, target, dev, out_dir, script, wait_for=None, dark=False):
+    """Run one steps script on dev: load its URL, then each step in order. hover, click, type, drag,
+    tap and swipe are judged: the region around the target (the whole path for a drag) or the whole
+    screen must change by step_answer_change, or the region by step_answer_level on average (a
+    tint), or the action had no visible answer. A control that answered earlier in the script and
+    not this time is a warning, not a problem; "expect": "none" declares a step silent on purpose.
+    Returns (frame items, problems, notes, warnings). With dark, the load emulates
+    prefers-color-scheme: dark, as every other load of a dark run."""
+    t = THRESHOLDS
+    url = urllib.parse.urljoin(target.url, script["url"]) if script.get("url") else None
+    items, problems, notes, warnings, k = [], [], [], [], 0
+    answered = set()
+    ready = load_ready(b, target, dev, wait_for, url=url, dark=dark)
+    if ready and ready[0] != "pass":
+        problems.append("%s %s: %s" % (script["name"], dev["name"], ready[1]))
+    pad = 24
+
+    def region(box):
+        return b.clip(box[0] - pad, box[1] - pad, box[2] + 2 * pad, box[3] + 2 * pad, 0.5)
+
+    for n, st in enumerate(script["steps"], 1):
+        where = "%s %s step %d %s" % (script["name"], dev["name"], n, json.dumps(st)[:80])
+        if "wait_for" in st or "wait_gone" in st:
+            sel = st.get("wait_for") or st.get("wait_gone")
+            status, summary = wait_selector(b, sel, gone="wait_gone" in st)
+            if status != "pass":
+                problems.append("%s: %s" % (where, summary))
+            continue
+        if "wait" in st:
+            b.settle(float(st["wait"]))
+            continue
+        if "shot" in st:
+            k += 1
+            label = re.sub(r"[^A-Za-z0-9_-]+", "-", str(st["shot"]))[:40] or "shot"
+            name = "%ssteps-%s-%s-%02d-%s.jpg" % ("dark-" if dark else "", script["name"], dev["name"], k, label)
+            b.jpeg(os.path.join(out_dir, name), t["jpeg_quality"])
+            items.append((name, "%s: %s" % (n, label)))
+            continue
+        if "key" in st:
+            b.key(str(st["key"]))
+            b.wait_frames(t["step_settle_frames"], 200)
+            continue
+        if "scroll" in st:
+            to = float(st.get("to", 1))
+            sel = st["scroll"]
+            if sel in ("window", "page", ""):
+                b.eval("scrollTo(0, (document.documentElement.scrollHeight - innerHeight) * %r)" % to)
+            elif not b.eval("(el => el ? (el.scrollTop = (el.scrollHeight - el.clientHeight) * %r, 1) : 0)"
+                            "(document.querySelector(%s))" % (to, json.dumps(sel))):
+                problems.append("%s: %r not found" % (where, sel))
+            b.wait_frames(t["step_settle_frames"], 300)
+            continue
+        kind = next(k for k in JUDGED_ACTIONS if k in st)
+        sel = st[kind]
+        if is_point(sel):  # a point in the viewport: a 2 px box around it
+            box = [float(sel[0]) - 1, float(sel[1]) - 1, 2.0, 2.0]
+        else:
+            box = b.eval(JS_STEP_TARGET % json.dumps(sel))
+            if not isinstance(box, list):
+                problems.append("%s: %r %s" % (where, sel, box or "not found"))
+                continue
+        fx, fy = st.get("at") or (0.5, 0.5)
+        cx, cy = box[0] + box[2] * fx, box[1] + box[3] * fy
+        path = None
+        if kind in ("drag", "swipe"):
+            if st.get("to") is not None:
+                to = st["to"]
+                if is_point(to):
+                    ex, ey = float(to[0]), float(to[1])
+                else:
+                    tb = b.eval(JS_STEP_TARGET % json.dumps(to))
+                    if not isinstance(tb, list):
+                        problems.append("%s: \"to\" %r %s" % (where, to, tb or "not found"))
+                        continue
+                    ex, ey = tb[0] + tb[2] / 2.0, tb[1] + tb[3] / 2.0
+            else:
+                ex, ey = cx + float(st["by"][0]), cy + float(st["by"][1])
+            n_moves = int(st.get("moves", t["step_drag_moves"]))
+            path = [(cx + (ex - cx) * i / float(n_moves), cy + (ey - cy) * i / float(n_moves)) for i in range(n_moves + 1)]
+            # the region judged covers the whole path: the answer of a drag sits where the hand went
+            x0, y0 = min(cx, ex) - box[2] / 2.0, min(cy, ey) - box[3] / 2.0
+            box = [x0, y0, abs(ex - cx) + box[2], abs(ey - cy) + box[3]]
+        touch = kind in ("tap", "swipe") or bool(st.get("touch"))
+        if touch and not dev["mobile"]:
+            b.call("Emulation.setTouchEmulationEnabled", enabled=True, maxTouchPoints=5)
+        if kind == "click":
+            b.mouse("move", cx, cy)  # the hover answer is not the click's
+            b.wait_frames(t["step_settle_frames"], 200)
+        elif kind == "type":
+            b.eval("document.querySelector(%s).focus()" % json.dumps(sel))
+            b.wait_frames(4, 50)
+        before, whole0 = region(box), b.tiny(dev)
+        held = []
+        if kind == "type":
+            b.call("Input.insertText", text=str(st.get("text", "")))
+        elif kind == "tap":
+            b.press_path([(cx, cy), (cx, cy)], touch=True)
+        elif path:
+            def shot_held():
+                if st.get("shot_held"):
+                    b.wait_frames(t["step_settle_frames"], 100)
+                    label = re.sub(r"[^A-Za-z0-9_-]+", "-", str(st["shot_held"]))[:40] or "held"
+                    name = "%ssteps-%s-%s-%02d-%s.jpg" % ("dark-" if dark else "", script["name"], dev["name"],
+                                                          k + 1, label)
+                    b.jpeg(os.path.join(out_dir, name), t["jpeg_quality"])
+                    held.append((name, "%s: %s" % (n, label)))
+            b.press_path(path, touch=touch, before_release=shot_held)
+        else:
+            b.mouse(kind, cx, cy)
+        if held:
+            k += 1
+            items.extend(held)
+        if touch and not dev["mobile"]:
+            b.call("Emulation.setTouchEmulationEnabled", enabled=False, maxTouchPoints=1)
+        b.wait_frames(t["step_settle_frames"], 300)
+        after, whole1 = region(box), b.tiny(dev)
+        change = max(changed_fraction(before, after), changed_fraction(whole0, whole1))
+        level = mean_level(before, after)
+        notes.append("%s: %.1f %% changed, %.1f levels near the target" % (where, change * 100, level))
+        key = (kind, json.dumps(sel))
+        if st.get("expect") == "none":
+            pass  # declared: this step has no visible answer on purpose (an end stop, a no-op)
+        elif change >= t["step_answer_change"] or level >= t["step_answer_level"]:
+            answered.add(key)
+        elif key in answered:
+            # the same control answered earlier in this script: a repeat at an end stop, or a step too
+            # small to see at this scale, is worth a look, not a failure
+            warnings.append("%s: no visible answer this time (%.2f %%, %.1f levels), but the same %s answered "
+                            "earlier" % (where, change * 100, level, kind))
+        else:
+            problems.append("%s: no visible answer (%.2f %% of the region changed, %.1f levels)" % (where, change * 100,
+                                                                                                 level))
+    return items, problems, notes, warnings
+
+
+def mean_level(a, z):
+    """Mean of the largest channel change per pixel (0-255) between two captures of one region."""
+    if not a or not z or (a.width, a.height) != (z.width, z.height):
+        return 0.0
+    return sum(diff_levels(a, z)) / float(max(1, a.width * a.height))
+
+
+def film_states(b, target, dev, out_dir, states, pre="", dark=False):
+    """One frame of each declared state (a fixture URL) at dev. With dark, every state loads with
+    prefers-color-scheme: dark (each load sets the emulation again: a state is a new page)."""
+    items = []
+    for name, url, ready in states:
+        load_ready(b, target, dev, ready, url=urllib.parse.urljoin(target.url, url), dark=dark)
+        fname = "%sstate-%s-%s.jpg" % (pre, name, dev["name"])
+        b.jpeg(os.path.join(out_dir, fname), THRESHOLDS["jpeg_quality"])
+        items.append((fname, name))
     return items
 
 
-def film(target, out_dir, chrome, timeout=600, quiet=False, dark=False, opening=False, devices=None):
+def film(target, out_dir, chrome, timeout=600, quiet=False, dark=False, opening=False, devices=None,
+         wait_for=None, steps=None, states=None):
     os.makedirs(out_dir, exist_ok=True)
     clear_frames(out_dir)
-    devs = [d for d in (DESKTOP, PHONE) if not devices or d["name"] in devices]
+    devs = [DEVICES[n] for n in devices] if devices else [DESKTOP, PHONE]
     pre = "dark-" if dark else ""
     strips, checks = [], []
     with Browser(chrome, timeout) as b:
         enable_domains(b)
+        watch = Watcher(target.local_hosts())
+        b.listeners.append(watch)
         if opening:
             for dev in devs:
                 prefix = "%sopening-%s" % (pre, dev["name"])
@@ -1903,11 +2672,14 @@ def film(target, out_dir, chrome, timeout=600, quiet=False, dark=False, opening=
                                                                            THRESHOLDS["opening_step_ms"]), dev, items, "t=%d ms"))
                 if not quiet:
                     sys.stderr.write("  film opening %s %d frames\n" % (dev["name"], len(items)))
+            # the opening's virtual clock would run on into every later load of this run
+            b.fresh_page()
+            b.listeners.remove(b.inflight)
+            enable_domains(b)
         for dev in devs:
-            open_page(b, target, dev, dark=dark)
-            b.wait_load()
-            fonts_ready(b)
-            b.settle(1500)
+            ready = load_ready(b, target, dev, wait_for, dark=dark)
+            if ready:
+                checks.append(ready_result("film.ready.%s" % dev["name"], wait_for, *ready))
             stops = scroll_stops(page_height(b), dev["height"], THRESHOLDS["film_step_viewports"],
                                  THRESHOLDS["film_max_frames"])
             items, shots = [], []
@@ -1927,8 +2699,53 @@ def film(target, out_dir, chrome, timeout=600, quiet=False, dark=False, opening=
             for r in analyse_film(shots, dev["height"], dev["name"] + (" dark" if dark else "")):
                 r["id"] = "%s.%s" % (r["id"], dev["name"])
                 checks.append(r)
+            if states:
+                items = film_states(b, target, dev, out_dir, states, pre, dark=dark)
+                strips.append(("States, %s%s" % (dev["name"], " dark" if dark else ""), dev, items, "%s"))
+        if steps:
+            problems, notes, warnings, n_frames, ran = [], [], [], 0, 0
+            for sc in steps:
+                for dname in sc.get("devices") or ["desktop"]:
+                    if devices and dname not in devices:
+                        # --device wins over a script's "devices": the run films only the devices asked for
+                        notes.append("%s %s: skipped, not in --device %s" % (sc["name"], dname, ",".join(devices)))
+                        continue
+                    dev = DEVICES[dname]
+                    items, pr, nt, wn = film_steps(b, target, dev, out_dir, sc, wait_for, dark=dark)
+                    ran += 1
+                    problems += pr
+                    notes += nt
+                    warnings += wn
+                    n_frames += len(items)
+                    strips.append(("Steps %s, %s%s" % (sc["name"], dname, " dark" if dark else ""), dev, items, "step %s"))
+                    if not quiet:
+                        sys.stderr.write("  film steps %s %s: %d frames\n" % (sc["name"], dname, len(items)))
+            status = "fail" if problems else "warn" if warnings or not ran else "pass"
+            checks.append(result("film.steps", status,
+                                 ("%d step problem(s); first: %s" % (len(problems), problems[0])) if problems
+                                 else ("%d step(s) to look at; first: %s" % (len(warnings), warnings[0])) if warnings
+                                 else "no script ran: none of their devices is in --device" if not ran
+                                 else "%d script run(s), %d frames, every judged step had a visible answer"
+                                 % (ran, n_frames),
+                                 measured={"problems": len(problems), "warnings": len(warnings), "frames": n_frames,
+                                           "runs": ran},
+                                 threshold="every selector found; hover, click, type, drag, tap and swipe change >= "
+                                           "%.1f %% of the region around the target or of the screen, or the region "
+                                           "by >= %.1f levels on average; a control that answered earlier and not on "
+                                           "a repeat warns" % (THRESHOLDS["step_answer_change"] * 100,
+                                                               THRESHOLDS["step_answer_level"]),
+                                 fix="fix the selector, or give the control a visible answer (a hover state, a pressed "
+                                     "state, the result of the action on screen); a step silent on purpose says "
+                                     "\"expect\": \"none\"",
+                                 details=(problems + warnings + notes)[:30]))
+        b.pump(0.3)
     write_contact_sheet(out_dir, target.url, strips)
     n = sum(len(st[2]) for st in strips)
+    checks.append(result("film.console", "pass" if not watch.console else "fail",
+                         ("%d console error(s) while filming; first: %s" % (len(watch.console), watch.console[0]))
+                         if watch.console else "no console errors while filming",
+                         measured=len(watch.console), threshold="0", details=watch.console[:20],
+                         fix="fix the first error; it happened while the film loaded or acted on the page"))
     return [result("film.frames", "pass" if n else "fail",
                    "%d frames in %d strip(s), contact sheet %s" % (n, len(strips), os.path.join(out_dir, "film.html")),
                    measured=n, threshold="> 0 frames",
@@ -1944,7 +2761,7 @@ h1 { font-size: 22px; font-weight: 600; margin: 0 0 4px; }
 h2 { font-size: 15px; font-weight: 600; margin: 32px 0 12px; }
 p { margin: 0; color: var(--muted); word-break: break-all; }
 .strip { display: grid; gap: 12px; }
-.desktop { grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); }
+.desktop, .laptop, .wide { grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); }
 .phone { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
 figure { margin: 0; }
 img { display: block; width: 100%; height: auto; border-radius: 6px; background: #0002; }
@@ -2262,7 +3079,7 @@ JS_SETTLE = r"""new Promise(done => {
 })"""
 
 JS_PHONE = r"""(() => {
-  const vw = document.documentElement.clientWidth, tol = %d, minTap = %d;
+  const vw = document.documentElement.clientWidth, tol = %d, minTap = %d, titledOk = %d;
   const describe = el => {
     let s = el.tagName.toLowerCase();
     if (el.id) s += '#' + el.id;
@@ -2295,20 +3112,35 @@ JS_PHONE = r"""(() => {
     if (r.width <= 1 || r.height <= 1) continue;
     if (r.right > vw + tol && r.left < vw && !scroller(el) && shown(el)) wide.push([describe(el), Math.round(r.right - vw)]);
     const own = [...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim());
-    // A marquee runs off the edge on purpose (its mask is overflow: hidden), and aria-hidden
-    // copies are decoration. A plain nowrap headline in an overflow: hidden section is still caught.
-    if (own && el.closest('[data-el-marquee], .el-marquee, [aria-hidden="true"]')) continue;
+    // A marquee runs off the edge on purpose (its mask is overflow: hidden), and on a story page
+    // aria-hidden copies are decoration. On a panel (titledOk) an aria-hidden readout is still read
+    // by every sighted operator, so it is judged. A plain nowrap headline in an overflow: hidden
+    // section is still caught.
+    if (own && el.closest(titledOk ? '[data-el-marquee], .el-marquee' : '[data-el-marquee], .el-marquee, [aria-hidden="true"]')) continue;
+    // a panel's chip or readout whose ground (its own background) crosses the screen edge looks cut
+    // even when its words still fit: a box narrower than the screen, not a full-bleed band
+    let groundCut = false;
+    if (titledOk && r.width < vw && el.textContent.trim() && !scroller(el)
+        && ((r.left < -tol && r.right > 0) || (r.left < vw && r.right > vw + tol))
+        && !el.closest('[data-el-marquee], .el-marquee') && shown(el)) {
+      const g = getComputedStyle(el).backgroundColor;
+      groundCut = !!g && g !== 'transparent' && !/^rgba\(.*,\s*0\)$/.test(g);
+      if (groundCut && !own) clipped.push([describe(el), el.textContent.trim().slice(0, 40), 'its ground runs off the screen edge']);
+    }
     if (own && shown(el)) {
       const cs = getComputedStyle(el);
-      const cutX = /hidden|clip/.test(cs.overflowX) && el.scrollWidth > el.clientWidth + tol;
+      // a panel's one-line ellipsis is fine when the whole value is reachable (a title on it)
+      const cutX = /hidden|clip/.test(cs.overflowX) && el.scrollWidth > el.clientWidth + tol
+        && !(titledOk && el.closest('[title]'));
       const cutY = /hidden|clip/.test(cs.overflowY) && el.scrollHeight > el.clientHeight + tol
         && (cs.webkitLineClamp === 'none' || !cs.webkitLineClamp);
       // the text's own extent: a nowrap line overflows its block box, whose rect stays on screen
       const rg = document.createRange(); rg.selectNodeContents(el);
       const tr = rg.getBoundingClientRect();
       const offEdge = ((tr.left < -tol && tr.right > 0) || (tr.left < vw && tr.right > vw + tol)) && !scroller(el);
-      if (cutX || cutY || offEdge) clipped.push([describe(el), el.textContent.trim().slice(0, 40),
-        cutX ? 'cut horizontally' : cutY ? 'cut vertically' : 'runs off the screen edge']);
+      if (cutX || cutY || offEdge || groundCut) clipped.push([describe(el), el.textContent.trim().slice(0, 40),
+        cutX ? 'cut horizontally' : cutY ? 'cut vertically' : offEdge ? 'runs off the screen edge'
+        : 'its ground runs off the screen edge']);
     }
   }
   const taps = document.querySelectorAll('a[href], button, input:not([type=hidden]), select, textarea, summary, [role=button], [data-el-mode-toggle]');
@@ -2328,7 +3160,7 @@ JS_PHONE = r"""(() => {
 
 # Text as the visitor sees it at one scroll position: size, contrast (opacity included) against
 # what it sits on, overprints between two text boxes, and text cut by the screen edge.
-JS_TEXT_AUDIT = r"""((stop, opaque, minShare) => {
+JS_TEXT_AUDIT = r"""((stop, opaque, minShare, ariaToo) => {
   const vw = innerWidth, vh = innerHeight;
   window.__elTextIds = window.__elTextIds || new WeakMap();
   window.__elTextN = window.__elTextN || 0;
@@ -2372,7 +3204,8 @@ JS_TEXT_AUDIT = r"""((stop, opaque, minShare) => {
     const el = n.parentElement;
     if (!el || seen.has(el) || !n.textContent.trim()) continue;
     seen.add(el);
-    if (el.closest('script,style,noscript,template,[aria-hidden="true"],[inert],.el-sr,.sr-only,.visually-hidden,[data-el-marquee],.el-marquee')) continue;
+    // a panel's aria-hidden readout is seen by every sighted operator (ariaToo); a story's is decoration
+    if (el.closest('script,style,noscript,template,[inert],.el-sr,.sr-only,.visually-hidden,[data-el-marquee],.el-marquee' + (ariaToo ? '' : ',[aria-hidden="true"]'))) continue;
     const own = [...el.childNodes].filter(c => c.nodeType === 3).map(c => c.textContent).join('').replace(/\s+/g, ' ').trim();
     if (!own) continue;
     const rg = document.createRange(); rg.selectNodeContents(el);
@@ -2454,6 +3287,21 @@ JS_TEXT_AUDIT = r"""((stop, opaque, minShare) => {
     if ((offEdge || whole) && !inScroller && op >= opaque && !clipped && r.top >= 0 && r.bottom <= vh)
       out.edge.push([idOf(el), describe(el), own.slice(0, 40), whole ? 1 : 0]);
   }
+  // One text slides under an opaque box (a sticky header with its own ground) that holds the other:
+  // the top element at the overlap belongs to that box, so the text underneath is hidden, not overprinted.
+  // an opaque box on top at the overlap that holds one of the two texts and not the other
+  const hides = (top, a, b) => { for (let p = top; p && p !== document.body && p !== document.documentElement; p = p.parentElement) {
+      if (p.contains(a) === p.contains(b)) continue;
+      const c = parse(getComputedStyle(p).backgroundColor); if (c && c[3] > 0.95) return true; } return false; };
+  const covered = (a, b, fa, fb) => {
+    for (const ra of fa) for (const rb of fb) {
+      const l = Math.max(ra.left, rb.left), r = Math.min(ra.right, rb.right), t = Math.max(ra.top, rb.top), btm = Math.min(ra.bottom, rb.bottom);
+      if (r <= l || btm <= t) continue;
+      const top = document.elementFromPoint((l + r) / 2, (t + btm) / 2);
+      if (top && hides(top, a, b)) return true;
+    }
+    return false;
+  };
   for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
     const [a, fa] = boxes[i], [b, fb] = boxes[j];
     if (a.contains(b) || b.contains(a)) continue;
@@ -2464,11 +3312,12 @@ JS_TEXT_AUDIT = r"""((stop, opaque, minShare) => {
       const small = Math.min((ra.right - ra.left) * (ra.bottom - ra.top), (rb.right - rb.left) * (rb.bottom - rb.top));
       if (w * h >= minShare * small) { hit = true; break; }
     } if (hit) break; }
+    if (hit && covered(a, b, fa, fb)) hit = false;
     if (hit) out.hits.push([describe(a), a.textContent.trim().slice(0, 30), describe(b), b.textContent.trim().slice(0, 30)]);
   }
   out.y = Math.round(scrollY);
   return out;
-})(%d, %s, %s)"""
+})(%d, %s, %s, %d)"""
 
 
 # The horizontal scene's panels: a row of equal widths and one anatomy is the rejected card row.
@@ -2622,6 +3471,11 @@ def pacing_stats(times):
 # Live: phases
 
 LIVE_GROUPS = ("intro", "pointer", "scroll", "pacing", "gpu", "reduced", "phone", "nojs", "craft", "hit")
+# Groups of the panel profile (also available to a story page through --only)
+PANEL_GROUPS = ("states", "hover", "theme", "keys", "dense", "widths", "list")
+ALL_GROUPS = LIVE_GROUPS + PANEL_GROUPS
+PANEL_DEFAULT_GROUPS = ("states", "hover", "theme", "keys", "dense", "widths", "list", "hit", "gpu", "reduced",
+                        "phone", "nojs", "craft", "pacing")
 
 # The page walked a tenth of a screen at a time; on each step every visible element is asked three
 # questions a software renderer never answers with a symptom, and a real GPU answers with flicker:
@@ -2895,9 +3749,191 @@ def gpu_memory_walk(b, dev, step_viewports, max_steps, settle_frames=3, top_n=5,
             "series_mb": [(y, round(v / mb, 1)) for y, v in series]}
 
 
+# ---------------------------------------------------------------------------
+# Live: panel checks (data-heavy tools)
+
+JS_DESCRIBE = r"""const describe = el => {
+    let s = el.tagName.toLowerCase();
+    if (el.id) s += '#' + el.id;
+    const cls = typeof el.className === 'string' ? el.className.trim().split(/\s+/).filter(Boolean) : [];
+    if (cls.length) s += '.' + cls.slice(0, 2).join('.');
+    return s;
+  };
+  const shown = el => {
+    for (let p = el; p && p.nodeType === 1; p = p.parentElement) {
+      const cs = getComputedStyle(p);
+      if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) < 0.05) return false;
+    }
+    return true;
+  };"""
+
+# Hover targets: the declared selectors (three matches each), else the first rows of the largest
+# table or grid and the outermost elements with cursor: pointer, fully inside the viewport.
+JS_HOVER_TARGETS = r"""((sels, max) => {
+  __DESCRIBE__
+  const vw = innerWidth, vh = innerHeight, out = [], seen = new Set();
+  const push = (e, why) => {
+    if (seen.has(e) || out.length >= max || !shown(e)) return;
+    const r = e.getBoundingClientRect();
+    if (r.width < 4 || r.height < 4 || r.top < 0 || r.left < 0 || r.bottom > vh || r.right > vw) return;
+    seen.add(e); out.push([r.left, r.top, r.width, r.height, describe(e) + ' (' + why + ')']);
+  };
+  if (sels.length) { for (const s of sels) for (const e of [...document.querySelectorAll(s)].slice(0, 3)) push(e, 'declared'); return out; }
+  let best = [];
+  for (const t of document.querySelectorAll('table, [role=grid]')) {
+    const rows = [...t.querySelectorAll('tbody tr, [role=row]')].filter(r => !r.closest('thead'));
+    if (rows.length > best.length) best = rows;
+  }
+  for (const e of best) { if (out.length >= 3) break; push(e, 'row'); }  // the first visible rows
+  for (const e of document.body.querySelectorAll('*')) {
+    if (out.length >= max) break;
+    if (getComputedStyle(e).cursor !== 'pointer') continue;
+    if (e.parentElement && getComputedStyle(e.parentElement).cursor === 'pointer') continue;
+    push(e, 'cursor: pointer');
+  }
+  return out;
+})(%s, %d)""".replace("__DESCRIBE__", JS_DESCRIBE)
+
+# The theme toggle a panel declares (its own, or the engine's), when visible: its centre, or null.
+JS_THEME_TOGGLE = r"""(() => {
+  %s
+  for (const e of document.querySelectorAll('[data-el-theme-toggle], [data-el-mode-toggle]')) {
+    const r = e.getBoundingClientRect();
+    if (r.width >= 2 && r.height >= 2 && shown(e) && r.top >= 0 && r.bottom <= innerHeight)
+      return [r.left + r.width / 2, r.top + r.height / 2, describe(e)];
+  }
+  return null;
+})()""" % JS_DESCRIBE
+
+FOCUSABLE = ('a[href], button:not([disabled]), input:not([type=hidden]):not([disabled]), select:not([disabled]), '
+             'textarea:not([disabled]), summary, [tabindex]:not([tabindex="-1"]), [contenteditable="true"]')
+
+# Before the Tab walk: the controls a keyboard must reach (visible links and buttons, one per radio
+# group), and the elements a mouse can use and a keyboard cannot (cursor: pointer, not focusable).
+JS_KEYS_PREP = r"""(() => {
+  %s
+  const sel = 'a[href], button:not([disabled]), [role=button], input:not([type=hidden]):not([disabled]), select:not([disabled]), textarea:not([disabled]), summary';
+  const K = window.__elKeys = { ids: new WeakMap(), n: 0 };
+  K.id = e => { let v = K.ids.get(e); if (v == null) { v = ++K.n; K.ids.set(e, v); } return v; };
+  K.describe = describe;
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  scrollTo(0, 0);
+  const want = {}, mouse = [];
+  for (const e of document.querySelectorAll(sel)) {
+    const r = e.getBoundingClientRect();
+    if (r.width < 2 || r.height < 2 || !shown(e) || e.closest('[inert]')) continue;
+    const key = e.type === 'radio' && e.name ? 'radio:' + e.name : String(K.id(e));
+    (want[key] = want[key] || []).push(describe(e) + ' ' + JSON.stringify((e.innerText || e.getAttribute('aria-label') || e.value || '').trim().slice(0, 30)));
+  }
+  for (const e of document.body.querySelectorAll('*')) {
+    if (mouse.length >= 20) break;
+    if (getComputedStyle(e).cursor !== 'pointer' || (e.parentElement && getComputedStyle(e.parentElement).cursor === 'pointer')) continue;
+    const r = e.getBoundingClientRect();
+    if (r.width < 2 || r.height < 2 || !shown(e)) continue;
+    if (e.closest(%s) || e.querySelector(%s) || e.tagName === 'LABEL') continue;
+    mouse.push(describe(e) + ' ' + JSON.stringify(e.textContent.trim().slice(0, 30)));
+  }
+  return [Object.keys(want).length, want, mouse];
+})()""" % (JS_DESCRIBE, json.dumps(FOCUSABLE), json.dumps(FOCUSABLE))
+
+# After a Tab: the focused element, its key, its box and whether it is on screen and on top.
+JS_KEYS_AT = r"""(() => {
+  const K = window.__elKeys, e = document.activeElement;
+  if (!e || e === document.body || e === document.documentElement) return null;
+  const r = e.getBoundingClientRect();
+  const key = e.type === 'radio' && e.name ? 'radio:' + e.name : String(K.id(e));
+  const x = r.left + r.width / 2, y = r.top + r.height / 2;
+  const inView = r.width > 0 && r.height > 0 && x >= 0 && y >= 0 && x <= innerWidth && y <= innerHeight;
+  const hit = inView ? document.elementFromPoint(x, y) : null;
+  const top = !!hit && (hit === e || e.contains(hit) || (hit.closest && hit.closest('label') && hit.closest('label').control === e));
+  return [key, K.describe(e), [r.left, r.top, r.width, r.height], inView, top];
+})()"""
+
+# Dense data: text size inside tables, grids, description lists and [data-el-num], and whether a
+# numeric column renders digits at equal widths (tabular-nums or a monospace font: measured with a
+# probe of 1111 and 0000 placed inside the cell, so it inherits everything the cell has).
+JS_DENSE = r"""((minPx) => {
+  __DESCRIBE__
+  const small = [], cols = [];
+  let checked = 0;
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  const seen = new Set();
+  for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+    const p = n.parentElement;
+    if (!p || seen.has(p) || !n.textContent.trim()) continue;
+    seen.add(p);
+    if (!p.closest('table, [role=grid], dl, [data-el-num]') || p.closest('[aria-hidden="true"], .sr-only, .el-sr, .visually-hidden')) continue;
+    const r = p.getBoundingClientRect();
+    if (r.width < 1 || r.height < 1 || !shown(p)) continue;
+    checked++;
+    const px = parseFloat(getComputedStyle(p).fontSize) || 16;
+    if (px < minPx) small.push([describe(p), n.textContent.trim().slice(0, 30), Math.round(px * 10) / 10]);
+  }
+  const num = /^[-+−]?[$\u20ac£¥]?\s*\d[\d.,\s]*\s*(%%|[kKmMbB]|[$\u20ac£¥])?$/;
+  const cards = [];
+  document.querySelectorAll('table').forEach((t, ti) => {
+    const rows = [...t.querySelectorAll('tr')].filter(r => !r.closest('thead'));
+    // A table laid out as cards (a phone layout: header hidden, rows not drawn as table rows) has no
+    // columns to line up; its numbers are aligned to the start on purpose.
+    const heads = [...t.querySelectorAll('thead, th')];
+    const headSeen = heads.some(h => { const r = h.getBoundingClientRect(); return r.width >= 1 && r.height >= 1 && shown(h); });
+    const asRows = rows.some(r => getComputedStyle(r).display === 'table-row');
+    if (!headSeen && (heads.length || !asRows) && rows.length) { cards.push(describe(t)); return; }
+    const width = Math.max(0, ...rows.map(r => r.cells.length));
+    for (let c = 0; c < width; c++) {
+      const cells = rows.map(r => r.cells[c]).filter(x => x && num.test(x.textContent.trim()) && shown(x));
+      if (cells.length < 3) continue;
+      const cell = cells[0];
+      const probe = s => { const sp = document.createElement('span'); sp.textContent = s; sp.style.setProperty('white-space', 'nowrap'); sp.style.setProperty('font-kerning', 'none');
+        cell.appendChild(sp); const w = sp.getBoundingClientRect().width; sp.remove(); return w; };
+      const w1 = probe('1111'), w0 = probe('0000');
+      const cs = getComputedStyle(cell);
+      const end = /right|end/.test(cs.textAlign) || (cs.direction === 'rtl' && /left|start/.test(cs.textAlign));
+      cols.push([describe(t) + ' column ' + (c + 1), cells.length, Math.round(w1 * 10) / 10, Math.round(w0 * 10) / 10, end ? 1 : 0,
+                 cs.fontVariantNumeric]);
+    }
+  });
+  small.sort((a, b) => a[2] - b[2]);
+  return { checked, small: small.slice(0, 20), smallCount: small.length, cols, cards };
+})(%s)""".replace("__DESCRIBE__", JS_DESCRIBE)
+
+JS_COUNT_NODES = r"""(() => { let n = 0; const w = document.createTreeWalker(document, NodeFilter.SHOW_ALL);
+  while (w.nextNode()) n++; return [n, document.getElementsByTagName('*').length]; })()"""
+
+# Without scripts: the visible characters, whether something tells the visitor that the tool needs
+# JavaScript, and whatever still claims to be loading (it never will).
+JS_NOJS_SHELL = r"""(() => {
+  %s
+  let chars = 0, text = '';
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+    const p = n.parentElement;
+    if (!p || /^(SCRIPT|STYLE|TEMPLATE)$/.test(p.tagName)) continue;
+    const t = n.textContent.replace(/\s+/g, ' ').trim();
+    if (!t) continue;
+    const r = p.getBoundingClientRect();
+    if (r.width > 1 && r.height > 1 && shown(p)) { chars += t.length; text += ' ' + t; }
+  }
+  const noscript = [...document.querySelectorAll('noscript')].some(e => e.textContent.trim().length > 0);
+  const says = /javascript/i.test(text);
+  const busy = [];
+  for (const e of document.querySelectorAll('[aria-busy="true"], [data-state="loading"], [role=status], [aria-live]')) {
+    const r = e.getBoundingClientRect();
+    if (r.width < 1 || r.height < 1 || !shown(e)) continue;
+    const t = e.textContent.replace(/\s+/g, ' ').trim();
+    if (e.getAttribute('aria-busy') === 'true' || e.getAttribute('data-state') === 'loading'
+        || /\b(loading|reading|fetching|waiting|cargando|connecting)\b|(\.\.\.|…)$/i.test(t))
+      busy.push(describe(e) + ' ' + JSON.stringify(t.slice(0, 40)));
+  }
+  return { chars, noscript, says, busy };
+})()""" % JS_DESCRIBE
+
+
 class Live:
-    def __init__(self, b, target, only, strict_fps, log):
+    def __init__(self, b, target, only, strict_fps, log, opts=None):
         self.b, self.target, self.only, self.strict_fps, self.log = b, target, only, strict_fps, log
+        self.opts = dict(opts or {})
+        self.profile = self.opts.get("profile") or "story"
         self.results = []
         self.text_js = None
 
@@ -2907,24 +3943,68 @@ class Live:
     def add(self, *args, **kw):
         self.results.append(result(*args, **kw))
 
+    def wait_ready(self, report=False):
+        sel = self.opts.get("wait_for")
+        if not sel:
+            return
+        status, summary = wait_selector(self.b, sel)
+        if report:
+            self.results.append(ready_result("live.ready", sel, status, summary))
+
     def run(self):
         b = self.b
         enable_domains(b)
         self.watch = Watcher(self.target.local_hosts())
         b.listeners.append(self.watch)
+        if self.profile == "panel":
+            # the story groups cost minutes and cannot apply: shown as skip, never run
+            for g, ids in (("intro", ("live.intro",)), ("pointer", ("live.pointer",)),
+                           ("scroll", ("live.states", "live.pinned", "live.axis"))):
+                if self.want(g):
+                    for cid in ids:
+                        self.add(cid, "skip", "not applicable to a panel: " + PANEL_SKIP[cid])
+            self.only = tuple(g for g in self.only if g not in ("intro", "pointer", "scroll"))
         self.desktop()
         if self.want("hit"):
             self.check_hits()
+        if self.want("dense"):
+            self.check_dense()
+        if self.want("list"):
+            self.check_long_list()
+        if self.want("hover"):
+            self.check_hover()
+        if self.want("keys"):
+            self.check_keys()
+        if self.want("theme"):
+            self.check_theme()
+        if self.want("widths"):
+            self.check_widths()
+        if self.want("states"):
+            self.check_state_coverage()
         if self.want("reduced"):
             self.reduced()
         if self.want("phone"):
             self.phone()
         if self.want("nojs"):
-            self.nojs()
+            if self.profile == "panel":
+                self.add("live.nojs-content", "skip", "not applicable to a panel: " + PANEL_SKIP["live.nojs-content"])
+                self.nojs_shell()
+            else:
+                self.nojs()
         if self.want("craft"):
             self.craft()
         self.errors()
         return self.results
+
+    def reload_desktop(self):
+        """Back to the target on the desktop, loaded and settled (after a check that changed it)."""
+        b = self.b
+        open_page(b, self.target, DESKTOP)
+        b.wait_load(10)
+        fonts_ready(b)
+        self.wait_ready()
+        b.sim_clock()
+        b.settle(1000)
 
     # desktop with motion ----------------------------------------------------
 
@@ -2937,6 +4017,7 @@ class Live:
             intro, info = self.watch_intro(cast, dcl)
         b.wait_load(10)
         fonts_ready(b)
+        self.wait_ready(report=True)
         b.sim_clock()
         if self.want("intro"):
             self.check_intro(intro, self.idle_change(cast, info), info)
@@ -2956,6 +4037,315 @@ class Live:
             self.check_pacing()
         if self.want("gpu"):
             self.check_gpu()
+
+    # panel checks ---------------------------------------------------------------
+
+    def check_dense(self):
+        """Dense data stays legible: a size floor for every text in a table, grid, dl or
+        [data-el-num], whatever its length, and digits of equal width in numeric columns."""
+        b, t = self.b, THRESHOLDS
+        b.scroll_to(0)
+        b.settle(300)
+        m = b.eval(JS_DENSE % t["data_text_min_px"])
+        fails = [x for x in m["small"] if x[2] < t["data_text_fail_px"]]
+        details = ["%s %r at %g px" % tuple(x) for x in m["small"]]
+        status = "fail" if fails else "warn" if m["smallCount"] else "pass"
+        self.add("live.data-text-size", status,
+                 ("%d data text(s) under %d px; smallest: %s" % (m["smallCount"], t["data_text_min_px"], details[0]))
+                 if m["smallCount"] else "%d data texts (tables, grids, lists, [data-el-num]), all at %d px or more"
+                 % (m["checked"], t["data_text_min_px"]),
+                 measured={"checked": m["checked"], "small": m["smallCount"]},
+                 threshold="every visible text inside table, [role=grid], dl or [data-el-num] >= %d px (under %d px fails)"
+                 % (t["data_text_min_px"], t["data_text_fail_px"]),
+                 fix="data at 12 to 14 px, never under 12; cut a column or abbreviate before shrinking the numbers",
+                 details=details)
+        prop = [c for c in m["cols"] if abs(c[2] - c[3]) > 0.5]
+        start = [c for c in m["cols"] if not c[4] and c not in prop]
+        notes = ["%s (%d numbers): 1111 is %g px, 0000 is %g px, font-variant-numeric %s%s" % (
+            c[0], c[1], c[2], c[3], c[5], "" if c[4] else ", aligned to the start") for c in prop + start]
+        cards = m.get("cards") or []
+        notes += ["%s skipped: no visible header, laid out as cards" % c for c in cards]
+        status = "fail" if prop else "warn" if start else "pass"
+        self.add("live.table-numerals", status,
+                 ("%d numeric column(s) with digits of different widths; first: %s" % (len(prop), notes[0])) if prop
+                 else ("%d numeric column(s) aligned to the start; first: %s" % (len(start), notes[0])) if start
+                 else ("%d numeric column(s), digits of equal width and aligned to the end" % len(m["cols"]))
+                 if m["cols"] else "no table column with three numbers or more" + (
+                     " (%d table(s) without a visible header, laid out as cards, skipped)" % len(cards) if cards else ""),
+                 measured={"columns": len(m["cols"]), "proportional": len(prop), "start_aligned": len(start),
+                           "card_tables_skipped": len(cards)},
+                 threshold="in a column of 3 numbers or more, 1111 and 0000 render at the same width (tabular-nums "
+                           "or monospace); aligned to the end (start alignment warns); a table with no visible header "
+                           "whose rows are not drawn as table rows (cards) is skipped",
+                 fix="td.num { font-variant-numeric: tabular-nums; text-align: end; } so the digits of a column line up "
+                     "and a change in a value does not shift its neighbours", details=notes[:20])
+
+    def check_long_list(self):
+        """DOM size after load, in nodes: a unit that does not depend on how fast the machine is.
+        Measured on the state named largest when one is declared."""
+        b, t = self.b, THRESHOLDS
+        largest = [st for st in self.opts.get("states") or () if st[0] == "largest"]
+        where = "the page"
+        if largest:
+            name, url, ready = largest[0]
+            load_ready(b, self.target, DESKTOP, ready, url=urllib.parse.urljoin(self.target.url, url))
+            where = "the state largest (%s)" % url
+        nodes, elements = b.eval(JS_COUNT_NODES)
+        status = "fail" if nodes > t["list_nodes_fail"] else "warn" if nodes > t["list_nodes_warn"] else "pass"
+        self.add("live.long-list", status, "%s holds %d DOM nodes (%d elements)" % (where, nodes, elements),
+                 measured={"nodes": nodes, "elements": elements},
+                 threshold="<= %d nodes (over %d warns)" % (t["list_nodes_fail"], t["list_nodes_warn"]),
+                 fix="paginate, virtualise, or give long sections content-visibility: auto; declare --state "
+                     "largest=URL with the biggest data set the tool must hold")
+        if largest:
+            self.reload_desktop()
+
+    def check_hover(self):
+        """Each hover target: the region around it read twice with the pointer away (what it does
+        alone), then with the pointer on it. A row or a mark answers when it changes by
+        hover_min_level and twice its idle change."""
+        b, t = self.b, THRESHOLDS
+        b.scroll_to(0)
+        b.settle(300)
+        targets = b.eval(JS_HOVER_TARGETS % (json.dumps(self.opts.get("hover") or []), t["hover_max_targets"]))
+        thr = ("the region around the target (+8 px) changes by >= %.1f levels and >= %.0fx what it does alone over "
+               "the same frames" % (t["hover_min_level"], t["hover_vs_idle_ratio"]))
+        if not targets:
+            self.add("live.hover-answer", "fail", "no hover target on the first screen (no table row, no element "
+                     "with cursor: pointer%s)" % (", nothing matches --hover" if self.opts.get("hover") else ""),
+                     measured=0, threshold=thr,
+                     fix="declare the elements that answer the pointer with --hover SELECTOR (rows, chart marks)")
+            return
+        answered, silent = [], []
+        mean = lambda a, z: (sum(diff_levels(a, z)) / float(max(1, a.width * a.height))) if a and z and \
+            (a.width, a.height) == (z.width, z.height) else 0.0
+        for x, y, w, h, name in targets:
+            b.pointer_leave()
+            b.wait_frames(t["step_settle_frames"], 200)
+            box = (x - 8, y - 8, w + 16, h + 16)
+            before = b.clip(*box)
+            b.wait_frames(t["step_settle_frames"], 200)
+            idle = b.clip(*box)
+            b.mouse("hover", x + w / 2.0, y + h / 2.0)
+            b.wait_frames(t["step_settle_frames"], 200)
+            after = b.clip(*box)
+            lvl, idle_lvl = mean(before, after), mean(before, idle)
+            ok = lvl >= max(t["hover_min_level"], t["hover_vs_idle_ratio"] * idle_lvl)
+            (answered if ok else silent).append("%s: %.1f levels (alone %.1f)" % (name, lvl, idle_lvl))
+        b.pointer_leave()
+        status = "pass" if not silent else "warn" if answered else "fail"
+        self.add("live.hover-answer", status,
+                 "%d of %d hover target(s) answer the pointer%s" % (len(answered), len(targets),
+                                                                   "; silent: " + silent[0] if silent else ""),
+                 measured={"answered": len(answered), "targets": len(targets)}, threshold=thr,
+                 fix="give rows and chart marks a :hover state (a ground tint, a ring, a value shown): the pointer "
+                     "is how a panel feels alive, not a canvas", details=answered + silent)
+
+    def check_keys(self):
+        """Tab through the page from a fresh focus: every visible control reached, no trap, the
+        focused element visible on screen and on top, and a ring that can be seen (the control's box
+        captured focused and unfocused)."""
+        b, t = self.b, THRESHOLDS
+        n_want, want, mouse = b.eval(JS_KEYS_PREP)
+        b.wait_frames(2, 0)
+        presses = min(n_want + 5, t["keys_max_tabs"])
+        seen, order, trap, hidden, rings, faint = set(), [], None, [], 0, []
+        last = None
+        for i in range(presses):
+            b.key("Tab")
+            b.wait_frames(2, 30)
+            at = b.eval(JS_KEYS_AT)
+            if at is None:
+                if len(seen) >= n_want:
+                    break
+                last = None
+                continue
+            key, name, box, in_view, top = at
+            if key == last and not trap:
+                trap = name
+            last = key
+            if order and key == order[0] and len(seen) >= n_want:
+                break  # the walk came round
+            order.append(key)
+            seen.add(key)
+            if not (in_view and top) and len(hidden) < 20:
+                hidden.append("%s (%s)" % (name, "covered" if in_view else "off screen"))
+            if rings < t["focus_max_samples"] and in_view:
+                rings += 1
+                region = (box[0] - 6, box[1] - 6, box[2] + 12, box[3] + 12)
+                focused = b.clip(*(region + (1,)))
+                b.eval("window.__elKeysEl = document.activeElement; document.activeElement.blur()")
+                b.wait_frames(2, 30)
+                plain = b.clip(*(region + (1,)))
+                b.eval("window.__elKeysEl.focus({preventScroll: true})")
+                b.wait_frames(2, 30)
+                if changed_fraction(focused, plain) < t["focus_min_change"]:
+                    faint.append(name)
+        missing = [want[k][0] for k in want if k not in seen]
+        status = "fail" if missing or trap else "warn" if mouse else "pass"
+        summary = ("%d of %d controls reached in %d Tab presses" % (len([k for k in want if k in seen]), n_want, len(order))
+                   + ("; never reached: %s" % missing[0] if missing else "")
+                   + ("; focus stuck on %s" % trap if trap else "")
+                   + ("; %d element(s) work with the mouse only, first: %s" % (len(mouse), mouse[0]) if mouse else ""))
+        self.add("live.keyboard-reach", status, summary,
+                 measured={"controls": n_want, "reached": n_want - len(missing), "mouse_only": len(mouse)},
+                 threshold="every visible control reached by Tab, no element focused twice in a row; cursor: pointer "
+                           "elements that are not focusable warn",
+                 fix="no tabindex=-1 on a working control; a clickable row or card is a <button> or <a>, or gets "
+                     "tabindex=0 and a key handler", details=(["never reached: " + m for m in missing] + mouse)[:20])
+        self.add("live.focus-visible", "fail" if faint else "pass" if rings else "skip",
+                 ("%d of %d focused control(s) look the same unfocused; first: %s" % (len(faint), rings, faint[0]))
+                 if faint else "%d focused control(s), each with a visible change" % rings if rings
+                 else "no control took the focus",
+                 measured={"sampled": rings, "invisible": len(faint)},
+                 threshold=">= %.1f %% of the control's box + 6 px changes with the focus" % (t["focus_min_change"] * 100),
+                 fix=":focus-visible { outline: 2px solid currentColor; outline-offset: 2px; } (never outline: none "
+                     "without a replacement)", details=faint[:20])
+        self.add("live.focus-in-view", "fail" if hidden else "pass",
+                 ("%d focused element(s) off screen or covered; first: %s" % (len(hidden), hidden[0])) if hidden
+                 else "every focused element was on screen and on top", measured=len(hidden),
+                 threshold="the focused element's centre is in the viewport and the top element there",
+                 fix="scroll-padding-top as tall as the sticky header, and no layer over the controls",
+                 details=hidden)
+        self.reload_desktop()
+
+    def check_theme(self):
+        """The tool's theme: a visible declared toggle ([data-el-theme-toggle] or the engine's) must
+        change the screen when clicked (then it is clicked back); without one, the page should
+        follow the system's dark scheme, or it warns."""
+        b, t = self.b, THRESHOLDS
+        b.scroll_to(0)
+        b.settle(300)
+        toggle = b.eval(JS_THEME_TOGGLE)
+        thr = ">= %.0f %% of the screen changes when the toggle is clicked" % (t["theme_min_change"] * 100)
+        if toggle:
+            x, y, name = toggle
+            b.mouse("move", x, y)
+            b.wait_frames(t["step_settle_frames"], 200)
+            before = b.tiny(DESKTOP)
+            b.mouse("click", x, y)
+            b.wait_frames(20, 500)
+            after = b.tiny(DESKTOP)
+            b.mouse("click", x, y)  # back as it was (the choice may be stored)
+            b.wait_frames(20, 300)
+            change = changed_fraction(before, after)
+            self.add("live.theme", "pass" if change >= t["theme_min_change"] else "fail",
+                     "clicking %s changed %.1f %% of the screen" % (name, change * 100),
+                     measured={"toggle": name, "change": round(change, 4)}, threshold=thr,
+                     fix="the toggle must switch the theme: one class or data attribute on <html> that the stylesheet "
+                         "keys every colour on")
+            b.pointer_leave()
+            return
+        light = b.tiny(DESKTOP)
+        load_ready(b, self.target, DESKTOP, self.opts.get("wait_for"), dark=True, settle_ms=1000)
+        dark = b.tiny(DESKTOP)
+        change = changed_fraction(light, dark)
+        ok = change >= t["theme_min_change"]
+        self.add("live.theme", "pass" if ok else "warn",
+                 ("no visible toggle; the page follows the system's dark scheme (%.1f %% of the screen changes)" if ok
+                  else "no visible toggle and the page looks the same with a dark system scheme (%.1f %% changes)")
+                 % (change * 100), measured={"toggle": None, "dark_change": round(change, 4)},
+                 threshold="a visible [%s] or [%s] that works, or a page that follows prefers-color-scheme"
+                 % (OWN_THEME_TOGGLE, THEME_TOGGLE),
+                 fix="declare the tool's own switch with %s on its button, or follow @media (prefers-color-scheme: dark)"
+                 % OWN_THEME_TOGGLE)
+        self.reload_desktop()
+
+    def check_widths(self):
+        """No horizontal page overflow on a 1366 px laptop and a 2560 px monitor (tables inside an
+        overflow-x: auto container are exempt)."""
+        b, t = self.b, THRESHOLDS
+        for dev in (LAPTOP, WIDE):
+            self.log("widths: %s" % dev["name"])
+            load_ready(b, self.target, dev, self.opts.get("wait_for"))
+            m = b.eval(JS_PHONE % (t["overflow_tolerance_px"], t["tap_min_px"], 0))
+            over = m["overflowPx"] > t["overflow_tolerance_px"] or m["sideways"] > 0
+            culprits = ["%s sticks out %d px" % (n, px) for n, px in m["wide"]]
+            self.add("live.overflow.%s" % dev["name"], "fail" if over else "pass",
+                     ("page is %d px wider than the %d px window%s" % (m["overflowPx"], m["vw"],
+                      "; widest: " + culprits[0] if culprits else "")) if over
+                     else "no horizontal page overflow at %dx%d" % (dev["width"], dev["height"]),
+                     measured={"overflow_px": m["overflowPx"], "elements": culprits},
+                     threshold="page width <= window width + %d px" % t["overflow_tolerance_px"],
+                     fix="wide tables go in an overflow-x: auto container; no fixed widths over the window",
+                     details=culprits)
+        self.reload_desktop()
+
+    def check_state_coverage(self):
+        """Each declared state (--state name=URL) loaded and seen: empty, loading and error must be
+        declared (stale is recommended), every two states differ on state_min_change of the screen,
+        and no state is a blank screen. Requests that fail on purpose in a state are not counted."""
+        b, t = self.b, THRESHOLDS
+        states = list(self.opts.get("states") or ())
+        need = STATE_NAMES[:3]
+        thr = ("states %s declared (failing counts as error; stale recommended); every two differ on >= %.0f %% of the screen; each shows "
+               "content" % (", ".join(need), t["state_min_change"] * 100))
+        fix = ("serve each state from a fixture URL (?fixture=empty|loading|error|stale) and pass "
+               "--state empty=URL ...; make each one look like itself: an empty message, a skeleton, an error with a "
+               "retry, an age marker")
+        if not states:
+            self.add("live.state-coverage", "fail", "no state declared: empty, loading and error were never seen",
+                     measured=0, threshold=thr, fix=fix)
+            return
+        frames, problems = {}, []
+        self.watch.paused = True
+        try:
+            for name, url, ready in states:
+                self.log("state: %s" % name)
+                got = load_ready(b, self.target, DESKTOP, ready, url=urllib.parse.urljoin(self.target.url, url))
+                if got and got[0] != "pass":
+                    problems.append("%s: %s" % (name, got[1]))
+                frames[name] = b.tiny(DESKTOP)
+                ink = frame_ink(frames[name])
+                if ink < t["film_empty_ink"]:
+                    problems.append("%s: almost nothing on screen (%.2f %% ink)" % (name, ink * 100))
+        finally:
+            self.watch.paused = False
+        names = [st[0] for st in states]
+        missing, lacking = states_not_declared(names)
+        if missing:
+            problems.insert(0, "never seen: %s" % ", ".join(missing))
+        pairs = []
+        for i in range(len(names)):
+            for j in range(i + 1, len(names)):
+                ch = changed_fraction(frames[names[i]], frames[names[j]])
+                pairs.append("%s/%s %.1f %%" % (names[i], names[j], ch * 100))
+                if ch < t["state_min_change"]:
+                    problems.append("%s and %s look the same (%.2f %% differs)" % (names[i], names[j], ch * 100))
+        self.add("live.state-coverage", "fail" if problems else "warn" if lacking else "pass",
+                 ("%d problem(s); first: %s" % (len(problems), problems[0])) if problems
+                 else "%d states seen, each different%s" % (len(names), "; not declared: " + ", ".join(lacking) if lacking else ""),
+                 measured={"states": names, "differences": pairs}, threshold=thr, fix=fix,
+                 details=(problems + pairs)[:20])
+        self.reload_desktop()
+
+    def nojs_shell(self):
+        """Without scripts a tool cannot show fetched data, but it must not be blank, must say that it
+        needs JavaScript, and nothing may claim to be loading forever."""
+        b, t = self.b, THRESHOLDS
+        self.log("no JavaScript: the shell")
+        open_page(b, self.target, DESKTOP, scripts=False)
+        b.wait_load(10)
+        b.settle(800, frames=False)
+        m = b.eval(JS_NOJS_SHELL)
+        problems = []
+        if m["chars"] < t["nojs_shell_chars"]:
+            problems.append("only %d visible characters" % m["chars"])
+        if not (m["noscript"] or m["says"]):
+            problems.append("nothing says the tool needs JavaScript")
+        if m["busy"]:
+            problems.append("still claims to be loading: %s" % m["busy"][0])
+        self.add("live.nojs-shell", "fail" if problems else "pass",
+                 ("without JavaScript: %s" % "; ".join(problems)) if problems
+                 else "without JavaScript: %d visible characters, a message about JavaScript, nothing loading forever"
+                 % m["chars"],
+                 measured=m, threshold=">= %d visible characters, a <noscript> message (or a visible sentence naming "
+                 "JavaScript), no visible loading status" % t["nojs_shell_chars"],
+                 fix="a title and a <noscript><p>This tool needs JavaScript.</p></noscript>; hide script-only parts "
+                     "from a stylesheet loaded inside <noscript>, never under a class the engine adds; a loading "
+                     "status starts hidden and is shown by the script")
+        b.call("Emulation.setScriptExecutionDisabled", value=False)
+
 
     # opening ----------------------------------------------------------------
 
@@ -3408,6 +4798,7 @@ class Live:
         open_page(b, self.target, PHONE)
         b.wait_load(10)
         fonts_ready(b)
+        self.wait_ready()
         b.settle(1000)
         n += self.hit_walk(PHONE, covered)
         details = ["%s at scroll %d: %s %r lies under %s" % (d, y, tag, text, over)
@@ -3482,6 +4873,7 @@ class Live:
         open_page(b, self.target, dev)
         b.wait_load(15)
         fonts_ready(b)
+        self.wait_ready()
         b.settle(1500)
         m = gpu_memory_walk(b, dev, t["gpu_mem_step_viewports"], t["gpu_mem_max_steps"])
         mb = m["peak_mb"]
@@ -3499,12 +4891,8 @@ class Live:
                      "re-raster; over budget Chrome evicts tiles and whole layers vanish for a few frames, "
                      + why + " (playbook/05-craft.md rule C5)",
                  details=m["top"])
-        if any(self.want(g) for g in ("hit",)):
-            open_page(b, self.target, DESKTOP)
-            b.wait_load(10)
-            fonts_ready(b)
-            b.sim_clock()
-            b.settle(1000)
+        if any(self.want(g) for g in ("hit", "dense", "list", "hover", "keys", "theme")):
+            self.reload_desktop()
 
     # reduced motion ---------------------------------------------------------
 
@@ -3514,6 +4902,7 @@ class Live:
         open_page(b, self.target, dev, reduced=True)
         b.wait_load(10)
         fonts_ready(b)
+        self.wait_ready()
         b.settle(1500)
         self.quick_pass(dev)
         b.scroll_to(0)
@@ -3532,7 +4921,15 @@ class Live:
             if cv and cv["area"] > 0:
                 box = [v * THRESHOLDS["tiny_scale"] for v in (cv["x0"], cv["y0"], cv["x1"], cv["y1"])]
                 canvas_change = round(changed_fraction(f0.crop(*box), f1.crop(*box)), 4)
-            moves.append({"y": y, "change": round(changed_fraction(f0, f1), 4), "canvas_change": canvas_change})
+            change = round(changed_fraction(f0, f1), 4)
+            if change > THRESHOLDS["reduced_max_change"]:
+                # a live panel repaints its numbers when new data lands: that is one step, not motion.
+                # Motion is still there a second later, so a second pair of frames tells the two apart.
+                b.settle(300)
+                f2 = b.tiny(dev)
+                b.wait_frames(THRESHOLDS["settle_min_frames"], 1000)
+                change = min(change, round(changed_fraction(f2, b.tiny(dev)), 4))
+            moves.append({"y": y, "change": change, "canvas_change": canvas_change})
         worst = max(m["change"] for m in moves)
         ok_still = worst <= THRESHOLDS["reduced_max_change"]
         self.add("live.reduced-still", "pass" if ok_still else "fail",
@@ -3559,11 +4956,13 @@ class Live:
         open_page(b, self.target, dev)
         b.wait_load(10)
         fonts_ready(b)
+        self.wait_ready()
         b.settle(1500)
         self.quick_pass(dev)
         b.scroll_to(0)
         b.settle(500)
-        m = b.eval(JS_PHONE % (THRESHOLDS["overflow_tolerance_px"], THRESHOLDS["tap_min_px"]))
+        m = b.eval(JS_PHONE % (THRESHOLDS["overflow_tolerance_px"], THRESHOLDS["tap_min_px"],
+                                  1 if self.profile == "panel" else 0))
         over = m["overflowPx"] > THRESHOLDS["overflow_tolerance_px"] or m["sideways"] > 0
         culprits = ["%s sticks out %d px" % (n, px) for n, px in m["wide"]]
         self.add("live.phone-overflow", "fail" if over else "pass",
@@ -3575,6 +4974,19 @@ class Live:
                  fix="constrain the culprit: max-width: 100%, fluid widths (clamp, %, vw), "
                      "and put wide strips in an overflow-x: auto container",
                  details=culprits)
+        # each declared state at 390 px: its text may be cut where the default state's is not
+        for name, url, ready in self.opts.get("states") or ():
+            self.log("phone: state %s" % name)
+            self.watch.paused = True
+            try:
+                load_ready(b, self.target, dev, ready or self.opts.get("wait_for"),
+                           url=urllib.parse.urljoin(self.target.url, url), settle_ms=1000)
+                sm = b.eval(JS_PHONE % (THRESHOLDS["overflow_tolerance_px"], THRESHOLDS["tap_min_px"],
+                                        1 if self.profile == "panel" else 0))
+            finally:
+                self.watch.paused = False
+            m["clipped"] = m["clipped"] + [["state %s, %s" % (name, c[0])] + list(c[1:]) for c in sm["clipped"]]
+            m["clippedCount"] += sm["clippedCount"]
         smalls = ["%s %dx%d %r" % tuple(s) for s in m["small"]]
         self.add("live.phone-taps", "fail" if m["smallCount"] else "pass",
                  ("%d of %d tap targets smaller than %d px; first: %s" % (m["smallCount"], m["taps"], THRESHOLDS["tap_min_px"], smalls[0]))
@@ -3587,7 +4999,8 @@ class Live:
         clips = ["%s %r %s" % tuple(c) for c in m["clipped"]]
         self.add("live.phone-text", "fail" if m["clippedCount"] else "pass",
                  ("%d text elements clipped; first: %s" % (m["clippedCount"], clips[0])) if m["clippedCount"]
-                 else "no clipped text at %d px" % m["vw"],
+                 else "no clipped text at %d px%s" % (m["vw"], ", in the default state and %d declared state(s)"
+                                                      % len(self.opts["states"]) if self.opts.get("states") else ""),
                  measured={"clipped": m["clippedCount"]}, threshold="0 clipped text elements",
                  fix="let text wrap: remove white-space: nowrap and fixed widths, size headlines with clamp() "
                      "and overflow-wrap: anywhere for long words",
@@ -3595,19 +5008,24 @@ class Live:
 
     # craft: text and the horizontal strip, read along the whole scroll ---------
 
-    def text_walk(self, dev):
-        """Every half viewport, inside pins too: what text is on screen and how it reads."""
+    def text_walk(self, dev, url=None, ready=None):
+        """Every half viewport, inside pins too: what text is on screen and how it reads. url: a
+        declared state (a fixture URL), waited for with its own ready selector."""
         b, t = self.b, THRESHOLDS
-        open_page(b, self.target, dev)
+        open_page(b, self.target, dev, url=url)
         b.wait_load(10)
         fonts_ready(b)
+        if url is None:
+            self.wait_ready()
+        elif ready or self.opts.get("wait_for"):
+            wait_selector(b, ready or self.opts.get("wait_for"))
         b.settle(1500)
         stops = scroll_stops(page_height(b), dev["height"], t["craft_step_viewports"], t["film_max_frames"])
         best, hits, edge = {}, [], {}
         for i, y in enumerate(stops):
             b.scroll_to(y)
             b.wait_frames(20, 400)
-            m = b.eval(JS_TEXT_AUDIT % (i, t["text_opaque"], t["text_collision_share"]))
+            m = b.eval(JS_TEXT_AUDIT % (i, t["text_opaque"], t["text_collision_share"], 1 if self.profile == "panel" else 0))
             for item in m["items"]:
                 key = item[0]
                 if key not in best or item[6] > best[key][6]:
@@ -3633,6 +5051,18 @@ class Live:
             best, hits, edge = self.text_walk(dev)
             if dev is DESKTOP:
                 strips = self.b.eval(JS_STRIP)
+            # each declared state is a page of its own: a clipped readout or an overprint in the
+            # loading or error state is as visible as one in the default state
+            for name, url, ready in self.opts.get("states") or ():
+                self.watch.paused = True  # an error state fails its requests on purpose
+                try:
+                    s_best, s_hits, s_edge = self.text_walk(dev, urllib.parse.urljoin(self.target.url, url), ready)
+                finally:
+                    self.watch.paused = False
+                hits += ["state %s, %s" % (name, h) for h in s_hits]
+                edge += ["state %s, %s" % (name, e) for e in s_edge]
+                for key, item in s_best.items():
+                    best[("state", name, key)] = [item[0], "state %s, %s" % (name, item[1])] + list(item[2:])
             for _, name, text, n, size, bold, contrast in best.values():
                 where = "%s %s %r" % (dev["name"], name, text)
                 if n >= t["body_text_chars"]:
@@ -3671,7 +5101,8 @@ class Live:
         allhits = ["%s %s" % (d, h) for d in collide for h in collide[d]]
         self.add("live.text-collision", "fail" if allhits else "pass",
                  ("%d overprint(s) of two visible text boxes; first: %s" % (len(allhits), allhits[0])) if allhits
-                 else "no two visible text boxes overprint, desktop and phone, inside pins and overlaps",
+                 else "no two visible text boxes overprint, desktop and phone, inside pins and overlaps%s" % (
+                     ", in every declared state" if self.opts.get("states") else ""),
                  measured=len(allhits), threshold="0 pairs of text boxes at %.0f %% opacity overlapping on %.0f %% of the smaller"
                  % (t["text_opaque"] * 100, t["text_collision_share"] * 100),
                  fix="the outgoing text wipes out (data-el-wipe) before the incoming text arrives, or the two sit "
@@ -3679,7 +5110,8 @@ class Live:
         alledge = ["%s %s" % (d, e) for d in cut for e in cut[d]]
         self.add("live.text-edge", "fail" if alledge else "pass",
                  ("%d text element(s) never seen whole; first: %s" % (len(alledge), alledge[0]))
-                 if alledge else "every text element is seen whole at some scroll position",
+                 if alledge else "every text element is seen whole at some scroll position%s" % (
+                     ", in every declared state" if self.opts.get("states") else ""),
                  measured=len(alledge), threshold="0 (text inside a native swipe strip is exempt)",
                  fix="a panel's text fits inside the screen at the moment it is read: narrower panels on the phone "
                      "(--el-panel-w), or let the text wrap", details=alledge[:20])
@@ -3764,13 +5196,13 @@ class Live:
                  details=w.external[:20])
 
 
-def live(target, chrome, only=LIVE_GROUPS, strict_fps=False, timeout=600, quiet=False):
+def live(target, chrome, only=LIVE_GROUPS, strict_fps=False, timeout=600, quiet=False, opts=None):
     def log(msg):
         if not quiet:
             sys.stderr.write("\r  %-60s" % msg[:60])
             sys.stderr.flush()
     with Browser(chrome, timeout) as b:
-        out = Live(b, target, only, strict_fps, log).run()
+        out = Live(b, target, only, strict_fps, log, opts).run()
     if not quiet:
         sys.stderr.write("\r%s\r" % (" " * 64))
     return out
@@ -3780,33 +5212,147 @@ def live(target, chrome, only=LIVE_GROUPS, strict_fps=False, timeout=600, quiet=
 # Output and command line
 
 
+# check.py selectors: the controls of the rendered page, for a steps file written without reading the
+# code (the creativity auditor may not read it before its score). One row per control: a selector that
+# matches it alone, its role, its accessible name, its box in page coordinates, and what the hand can
+# do with it (a drag surface is told by its cursor, its role or draggable).
+JS_CONTROLS = r"""(() => {
+  const esc = v => (window.CSS && CSS.escape) ? CSS.escape(v) : String(v).replace(/["\\]/g, '\\$&');
+  const one = s => { try { return document.querySelectorAll(s).length === 1; } catch (e) { return false; } };
+  const nth = el => { let i = 1; for (let p = el.previousElementSibling; p; p = p.previousElementSibling) if (p.tagName === el.tagName) i++; return i; };
+  const sel = el => {
+    const tag = el.tagName.toLowerCase();
+    if (el.id && one('#' + esc(el.id))) return '#' + esc(el.id);
+    for (const a of ['data-testid', 'data-test', 'data-key', 'data-id', 'name', 'aria-label', 'href', 'for']) {
+      const v = el.getAttribute(a);
+      if (v && v.length < 80) { const s = tag + '[' + a + '="' + v.replace(/["\\]/g, '\\$&') + '"]'; if (one(s)) return s; }
+    }
+    const parts = [];
+    for (let p = el; p && p.nodeType === 1 && p !== document.documentElement; p = p.parentElement) {
+      if (p !== el && p.id && one('#' + esc(p.id))) { parts.unshift('#' + esc(p.id)); break; }
+      parts.unshift(p.tagName.toLowerCase() + ':nth-of-type(' + nth(p) + ')');
+      if (p === document.body) break;
+    }
+    return parts.join(' > ');
+  };
+  const implicit = el => {
+    const t = el.tagName;
+    if (t === 'A' && el.hasAttribute('href')) return 'link';
+    if (t === 'BUTTON' || t === 'SUMMARY') return 'button';
+    if (t === 'SELECT') return 'combobox';
+    if (t === 'TEXTAREA') return 'textbox';
+    if (t === 'INPUT') { const ty = (el.type || 'text').toLowerCase();
+      return {checkbox: 'checkbox', radio: 'radio', range: 'slider', button: 'button', submit: 'button', reset: 'button',
+              search: 'searchbox', number: 'spinbutton'}[ty] || 'textbox'; }
+    if (t === 'CANVAS') return 'canvas';
+    if (t === 'svg' || t === 'SVG') return 'svg';
+    return '';
+  };
+  const nameOf = el => {
+    const lb = el.getAttribute('aria-labelledby');
+    if (lb) { const s = lb.split(/\s+/).map(id => { const n = document.getElementById(id); return n ? n.textContent : ''; }).join(' ').trim(); if (s) return s; }
+    if (el.getAttribute('aria-label')) return el.getAttribute('aria-label');
+    if (el.labels && el.labels.length) return el.labels[0].textContent;
+    return el.getAttribute('alt') || el.getAttribute('title') || el.getAttribute('placeholder') || el.textContent || el.value || '';
+  };
+  const shown = el => { for (let p = el; p && p.nodeType === 1; p = p.parentElement) { const c = getComputedStyle(p);
+    if (c.display === 'none' || c.visibility === 'hidden' || parseFloat(c.opacity) < 0.05) return false; } return true; };
+  const DRAG = /^(grab|grabbing|move|all-scroll|col-resize|row-resize|ew-resize|ns-resize|e-resize|w-resize|n-resize|s-resize|nesw-resize|nwse-resize|crosshair)$/;
+  const BASE = 'a[href],button,input:not([type=hidden]),select,textarea,summary,[contenteditable=""],[contenteditable=true],' +
+    '[role=button],[role=link],[role=slider],[role=tab],[role=checkbox],[role=radio],[role=switch],[role=menuitem],' +
+    '[role=option],[role=combobox],[role=spinbutton],[role=scrollbar],[role=gridcell],[role=row],[role=treeitem],' +
+    '[tabindex],[draggable=true],[onclick],canvas,svg';
+  const seen = new Set(), listed = new Set(), rows = [];
+  let hidden = 0;
+  const add = (el, why) => {
+    if (seen.has(el)) return;
+    seen.add(el);
+    const r = el.getBoundingClientRect();
+    if (r.width < 1 || r.height < 1 || !shown(el)) { hidden++; return; }
+    if (el.closest('svg') && el.closest('svg') !== el) return;  // the drawing itself is listed once
+    // a drawing or canvas inside a listed control (an icon in a row or a button) is part of it
+    if (/^(svg|canvas)$/i.test(el.tagName)) for (let p = el.parentElement; p; p = p.parentElement) if (listed.has(p)) return;
+    const cs = getComputedStyle(el), role = el.getAttribute('role') || implicit(el);
+    const hand = [];
+    if (DRAG.test(cs.cursor) || role === 'slider' || role === 'scrollbar' || el.getAttribute('draggable') === 'true') hand.push('drag');
+    if (cs.cursor === 'pointer' || /^(button|link|tab|checkbox|radio|switch|menuitem|option|row|gridcell|treeitem)$/.test(role)) hand.push('click');
+    if (/^(textbox|searchbox|combobox|spinbutton)$/.test(role) || el.isContentEditable) hand.push('type');
+    if (el.tabIndex >= 0 || /^(A|BUTTON|INPUT|SELECT|TEXTAREA|SUMMARY)$/.test(el.tagName)) hand.push('key');
+    // a small drawing the hand can not work on is an icon, not an instrument
+    if (/^(svg|canvas)$/i.test(el.tagName) && !hand.length && r.width * r.height < 4000) return;
+    listed.add(el);
+    rows.push({ selector: sel(el), tag: el.tagName.toLowerCase(), role: role, name: String(nameOf(el)).replace(/\s+/g, ' ').trim().slice(0, 60),
+      box: [Math.round(r.left + scrollX), Math.round(r.top + scrollY), Math.round(r.width), Math.round(r.height)],
+      first_screen: r.top < innerHeight && r.bottom > 0 && r.left < innerWidth && r.right > 0, hand: hand.join(' '),
+      aria_hidden: !!el.closest('[aria-hidden="true"]'), why: why });
+  };
+  for (const el of document.querySelectorAll(BASE)) add(el, 'control');
+  // what the pointer can work on without being a control: a changed cursor that its parent does not have
+  for (const el of document.body.querySelectorAll('*')) {
+    if (seen.has(el)) continue;
+    const c = getComputedStyle(el).cursor;
+    if ((c === 'pointer' || DRAG.test(c)) && (!el.parentElement || getComputedStyle(el.parentElement).cursor !== c)) add(el, 'cursor ' + c);
+  }
+  rows.sort((a, b) => a.box[1] - b.box[1] || a.box[0] - b.box[0]);
+  return { controls: rows, hidden: hidden, url: location.href, viewport: [innerWidth, innerHeight] };
+})()"""
+
+
+def list_controls(target, chrome, dev, wait_for=None, timeout=300):
+    """The interactive elements of the rendered page at dev (check.py selectors)."""
+    with Browser(chrome, timeout) as b:
+        enable_domains(b)
+        ready = load_ready(b, target, dev, wait_for)
+        out = b.eval(JS_CONTROLS)
+    out["device"] = dev["name"]
+    if ready and ready[0] != "pass":
+        out["ready"] = ready[1]
+    return out
+
+
+def print_controls(rep):
+    w = sys.stdout.write
+    w("elevate check selectors  %s  (%s %dx%d)\n" % (rep["url"], rep["device"], rep["viewport"][0], rep["viewport"][1]))
+    if rep.get("ready"):
+        w("  not ready: %s\n" % rep["ready"])
+    for c in rep["controls"]:
+        w("  %-44s %-10s %-16s %-26s %s%s\n" % (c["selector"], c["role"] or c["tag"], c["hand"] or "-",
+                                             "x%d y%d %dx%d" % tuple(c["box"]), json.dumps(c["name"]),
+                                             "  (aria-hidden)" if c["aria_hidden"] else ""))
+    w("%d controls on the page (%d on the first screen), %d hidden. Use a selector as it is in a --steps file; "
+      "'hand' says what a step can do with it (drag, click, type, key).\n"
+      % (len(rep["controls"]), sum(1 for c in rep["controls"] if c["first_screen"]), rep["hidden"]))
+
+
 def print_human(report):
     w = sys.stdout.write
-    w("elevate check %s  %s\n" % (report["command"], report["target"]))
+    w("elevate check %s  %s%s\n" % (report["command"], report["target"],
+                                      "  (profile %s)" % report["profile"] if report.get("profile", "story") != "story" else ""))
     if report.get("served_from"):
         w("  served from %s with Content-Security-Policy: %s\n" % (report["served_from"], STRICT_CSP))
     for c in report["checks"]:
-        w("  %-4s  %-24s %s\n" % (c["status"].upper(), c["id"], c["summary"]))
+        w("  %-4s  %-24s %s\n" % (c["status"].upper()[:4], c["id"], c["summary"]))
         if c["status"] in ("fail", "warn", INCONCLUSIVE):
             if "threshold" in c:
-                w("        threshold: %s\n" % c["threshold"])
+                w("        threshold: %s\n" % (c["threshold"],))
             if c.get("fix"):
-                w("        fix: %s\n" % c["fix"])
+                w("        fix: %s\n" % (c["fix"],))
             for d in (c.get("details") or [])[1:6]:
-                w("        - %s\n" % d)
+                w("        - %s\n" % (d,))
     s = report["summary"]
     verdict = {EXIT_OK: "PASS", EXIT_INCONCLUSIVE: "INCONCLUSIVE (the machine was too slow to decide: re-run)"}
-    w("Result: %s (%d failed, %d inconclusive, %d warnings, %d passed). Exit %d.\n" % (
-        verdict.get(report["exit"], "FAIL"), s["fail"], s[INCONCLUSIVE], s["warn"], s["pass"], report["exit"]))
+    w("Result: %s (%d failed, %d inconclusive, %d warnings, %d passed, %d skipped). Exit %d.\n" % (
+        verdict.get(report["exit"], "FAIL"), s["fail"], s[INCONCLUSIVE], s["warn"], s["pass"], s.get("skip", 0),
+        report["exit"]))
     if report.get("film"):
         w("Film: %s\n" % report["film"])
 
 
-def make_report(command, target_label, checks, served_from=None, film_path=None):
+def make_report(command, target_label, checks, served_from=None, film_path=None, profile="story"):
     counts = {k: sum(1 for c in checks if c["status"] == k) for k in ("pass", "fail", "warn", "skip", INCONCLUSIVE)}
     ok = overall_ok(checks)
     rep = {"tool": "elevate-check", "version": VERSION, "command": command, "target": target_label,
-           "ok": ok, "exit": exit_code(checks), "summary": counts, "checks": checks}
+           "profile": profile, "ok": ok, "exit": exit_code(checks), "summary": counts, "checks": checks}
     if served_from:
         rep["served_from"] = served_from
     if film_path:
@@ -3837,61 +5383,208 @@ def film_out(out, cwd=None):
 
 
 def parse_args(argv):
-    p = argparse.ArgumentParser(prog="check.py", description=__doc__.split("\n\n")[0],
+    p = argparse.ArgumentParser(prog="check.py", description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter,
                                 epilog="Exit codes: 0 pass, 1 a check failed, 2 bad usage or target, 3 no browser "
-                                       "or browser failure, 4 inconclusive (too slow to decide: re-run). Thresholds: THRESHOLDS at the top of this file.")
+                                       "or browser failure, 4 inconclusive (too slow to decide: re-run). Thresholds: "
+                                       "THRESHOLDS at the top of this file. A tool served by its own back end: "
+                                       "--profile panel (or <html data-el-profile=\"panel\">), examples above.")
     sub = p.add_subparsers(dest="command")
     sub.required = True
-    for name, helptext in (("lint", "static rules, no browser"), ("film", "screenshots along the scroll"),
-                           ("live", "measured liveness in headless Chrome"), ("all", "lint + film + live")):
+    for name, helptext in (("lint", "static rules, no browser (a folder, an HTML file, or a URL)"),
+                           ("film", "screenshots along the scroll, of declared states and of scripted steps"),
+                           ("live", "measured liveness in headless Chrome"), ("all", "lint + film + live"),
+                           ("selectors", "list the controls of the rendered page with a selector each, their role, "
+                                         "name, box and what the hand can do (for a --steps file written without "
+                                         "reading the code)")):
         s = sub.add_parser(name, help=helptext)
         s.add_argument("target", help="a directory or HTML file (served locally), or a URL")
         s.add_argument("--json", action="store_true", help="print one JSON report on stdout")
+        s.add_argument("--profile", choices=("auto", "story", "panel"), default="auto",
+                       help="story: a scroll-story site; panel: a data-heavy tool (story checks become skip with "
+                            "their reason, panel checks run). auto (default): <html data-el-profile=\"panel\"> "
+                            "chooses panel, otherwise story")
+        s.add_argument("--root", help="lint: the folder that the URL path / maps to (default: the target folder; on "
+                                      "a URL target of all, lint reads this folder instead of fetching). film and "
+                                      "live on a local page: the folder to serve (default: the nearest folder that "
+                                      "holds the page and every local file it loads)")
+        s.add_argument("--map", action="append", default=[], metavar="PREFIX=DIR",
+                       help="a URL prefix served from another folder, for lint and the built-in server: "
+                            "--map /assets=app/static (repeatable)")
+        if name in ("lint", "all"):
+            s.add_argument("--route", action="append", default=[], metavar="PATTERN",
+                           help="a path the back end answers (fnmatch pattern): not a missing file, not read, not "
+                                "weighed: --route /favicon.ico --route '/api/*' (repeatable)")
         if name != "lint":
             s.add_argument("--chrome", help="path to Chrome or Chromium (default: search, or CHROME_PATH)")
             s.add_argument("--port", type=int, default=0, help="port for serving a directory (default: a free one)")
             s.add_argument("--timeout", type=int, default=600, help="hard limit in seconds for the browser")
-            s.add_argument("--root", help="folder to serve when the target is a local page (default: the nearest "
-                                          "folder that holds the page and every local file it loads)")
+            s.add_argument("--wait-for", dest="wait_for", metavar="SELECTOR",
+                           help="after each load, wait until this CSS selector matches (the data is on screen); "
+                                "default: <html %s=\"...\"> when present. Absent with requests pending: inconclusive; "
+                                "absent with the network idle: fail" % READY_ATTR)
+        if name not in ("lint", "selectors"):
+            s.add_argument("--state", action="append", default=[], metavar="NAME=URL[|SELECTOR]",
+                           help="a state of the tool served by a fixture URL (relative to the target), with an "
+                                "optional selector to wait for: --state empty='/?fixture=empty|#empty'. Filmed by film; "
+                                "judged by live: state coverage, and the text checks (phone-text, text-collision, "
+                                "text-edge, text-contrast) run on each state too. Names counted by the state coverage: "
+                                "empty, loading, error (required; failing is the same state) and stale (recommended); "
+                                "any other name (full, typical) is filmed and compared, not counted")
+        if name == "selectors":
+            s.add_argument("--device", choices=tuple(DEVICES), default="desktop",
+                           help="the size and input of the page to list (default desktop; phone emulates touch)")
         if name in ("film", "all"):
             s.add_argument("--out", default=None, help="folder for the film frames and film.html (default: "
                                                           "./.elevate-film; never inside the kit itself)")
             s.add_argument("--dark", action="store_true", help="film with prefers-color-scheme: dark")
             s.add_argument("--opening", action="store_true", help="also film the first 3 s in virtual time, "
-                                                                  "one frame per 250 ms of page time")
-            s.add_argument("--device", choices=("desktop", "phone"), help="film one device only (faster iterations)")
+                                                                  "one frame per 250 ms of page time (CSS animations held "
+                                                                  "to the same clock)")
+            s.add_argument("--device", choices=tuple(DEVICES), action="append",
+                           help="film these devices only (repeatable; default desktop and phone): desktop 1440x900, "
+                                "phone 390x844, laptop 1366x768, wide 2560x1440. It also filters the \"devices\" of "
+                                "a --steps script: --device wins, and a script with none of them left is skipped")
+            s.add_argument("--steps", metavar="FILE",
+                           help="a JSON file of scripted steps to film: {\"name\", \"url\", \"devices\", \"steps\": "
+                                "[{\"wait_for\": sel}, {\"hover\": sel}, {\"click\": sel}, {\"type\": sel, \"text\": s}, "
+                                "{\"key\": \"Enter\"}, {\"wait\": ms}, {\"wait_gone\": sel}, {\"scroll\": sel, \"to\": 0.5}, "
+                                "{\"shot\": label}, {\"drag\": sel or [x, y], \"to\": sel or [x, y] | \"by\": [dx, dy], "
+                                "\"moves\": 10, \"at\": [fx, fy], \"touch\": false, \"shot_held\": label}, "
+                                "{\"tap\": sel}, {\"swipe\": sel, \"by\": [dx, dy]}]} (or a list of them). hover, click, "
+                                "type, drag, tap and swipe must have a visible answer; a control that answered earlier "
+                                "and not on a repeat warns; \"expect\": \"none\" marks a step silent on purpose. "
+                                "Selectors: check.py selectors <url>")
         if name in ("live", "all"):
             s.add_argument("--strict-fps", action="store_true", help="fail (not warn) on slow frame pacing")
-            s.add_argument("--only", help="comma list of live groups: " + ",".join(LIVE_GROUPS))
+            s.add_argument("--only", help="comma list of live groups: " + ",".join(ALL_GROUPS)
+                           + " (default story: " + ",".join(LIVE_GROUPS) + "; panel: " + ",".join(PANEL_DEFAULT_GROUPS) + ")")
+            s.add_argument("--hover", action="append", default=[], metavar="SELECTOR",
+                           help="elements that must answer the pointer (group hover; default: the first rows of the "
+                                "largest table and elements with cursor: pointer)")
     return p.parse_args(argv)
+
+
+def parse_maps(specs):
+    out = []
+    for spec in specs or ():
+        prefix, sep, folder = spec.partition("=")
+        if not sep or not prefix.startswith("/") or not folder:
+            raise UsageError("--map %r: write it as /url-prefix=folder" % spec)
+        out.append((prefix, folder))
+    return out
+
+
+def parse_states(specs):
+    out, seen = [], set()
+    for spec in specs or ():
+        name, sep, rest = spec.partition("=")
+        name = name.strip()
+        if not sep or not re.match(r"^[A-Za-z0-9_-]+$", name) or not rest.strip():
+            raise UsageError("--state %r: write it as name=URL or name=URL|selector" % spec)
+        if name in seen:
+            raise UsageError("--state %s given twice" % name)
+        canon = STATE_ALIASES.get(name, name)
+        if canon != name and canon in seen or canon == name and any(STATE_ALIASES.get(s) == name for s in seen):
+            raise UsageError("--state %s: failing and error name the same state; give one of them" % name)
+        seen.add(name)
+        url, _, ready = rest.partition("|")
+        out.append((name, url.strip(), ready.strip() or None))
+    return out
+
+
+def html_attrs_of(text):
+    parser = PageParser()
+    try:
+        parser.feed(text)
+    except Exception:
+        return {}
+    for tag, a, _ in parser.tags:
+        if tag == "html":
+            return a
+    return {}
+
+
+def page_markers(target):
+    """The <html> attributes of the target page (data-el-profile, data-el-ready): read from the file,
+    or fetched once when the target is a URL. {} when it cannot be read."""
+    try:
+        if target.dir:
+            entry = os.path.join(target.dir, target.page or "index.html")
+            return html_attrs_of(read_text(entry)) if os.path.isfile(entry) else {}
+        status, body = HttpSource(target.url).fetch(target.url)
+        return html_attrs_of(body.decode("utf-8", "replace")) if 200 <= status < 400 else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def resolve_profile(flag, markers):
+    if flag and flag != "auto":
+        return flag
+    return "panel" if markers.get(PROFILE_ATTR, "").strip().lower() == "panel" else "story"
 
 
 def main(argv=None):
     args = parse_args(sys.argv[1:] if argv is None else argv)
     quiet = args.json
+    saved = dict(THRESHOLDS)
     try:
-        checks, served_from, film_path = [], None, None
+        checks, served_from, film_path, profile = [], None, None, "story"
+        maps = parse_maps(args.map)
+        routes = getattr(args, "route", [])
         if args.command == "lint":
-            checks = lint(args.target)
-            label = os.path.abspath(args.target)
+            if re.match(r"^https?://", args.target):
+                markers = page_markers(Target(args.target))
+            else:
+                entry = args.target if os.path.isfile(args.target) else os.path.join(args.target, "index.html")
+                markers = html_attrs_of(read_text(entry)) if os.path.isfile(entry) else {}
+            profile = args.profile if args.profile != "auto" else None
+            checks = lint(args.target, args.root, maps, routes, profile or "auto")
+            profile = profile or resolve_profile("auto", markers)
+            if profile == "story" and any(c["status"] == "skip" and c["summary"].startswith("not applicable to a panel")
+                                          for c in checks):
+                profile = "panel"  # a page of the folder (not the entry) declared it
+            label = args.target if re.match(r"^https?://", args.target) else os.path.abspath(args.target)
         else:
-            only = LIVE_GROUPS
+            target = Target(args.target, args.port, args.root, maps)
+            markers = page_markers(target)
+            profile = resolve_profile(args.profile, markers)
+            THRESHOLDS.update(PROFILES[profile]["thresholds"])
+            opts = {"profile": profile, "wait_for": args.wait_for or markers.get(READY_ATTR) or None,
+                    "states": parse_states(getattr(args, "state", [])), "hover": getattr(args, "hover", [])}
+            only = PANEL_DEFAULT_GROUPS if profile == "panel" else LIVE_GROUPS
             if getattr(args, "only", None):
                 only = tuple(g.strip() for g in args.only.split(",") if g.strip())
-                bad = [g for g in only if g not in LIVE_GROUPS]
+                bad = [g for g in only if g not in ALL_GROUPS]
                 if bad:
-                    raise UsageError("unknown --only group(s): %s (choose from %s)" % (", ".join(bad), ", ".join(LIVE_GROUPS)))
-            target = Target(args.target, args.port, args.root)
-            if args.command == "all":
-                if target.dir:
-                    checks += lint(target.dir if not target.page else os.path.join(target.dir, target.page))
+                    raise UsageError("unknown --only group(s): %s (choose from %s)" % (", ".join(bad), ", ".join(ALL_GROUPS)))
+            steps = load_steps(args.steps) if getattr(args, "steps", None) else None
+            if args.command == "selectors":
+                with target:
+                    rep = list_controls(target, find_chrome(args.chrome), DEVICES[args.device], opts["wait_for"],
+                                        args.timeout)
+                rep.update({"tool": "elevate-check", "version": VERSION, "command": "selectors", "ok": True,
+                            "exit": EXIT_OK, "target": target.url})
+                if args.json:
+                    sys.stdout.write(json.dumps(rep, indent=1) + "\n")
                 else:
+                    print_controls(rep)
+                return EXIT_OK
+            if args.command == "all":
+                try:
+                    if target.dir:
+                        checks += lint(target.dir if not target.page else os.path.join(target.dir, target.page),
+                                       args.root, maps, routes, profile)
+                    elif args.root:
+                        checks += lint(args.root, args.root, maps, routes, profile)
+                    else:
+                        checks += lint(target.url, None, maps, routes, profile)  # what the browser gets, by HTTP
+                except UsageError as e:
                     # SPEC: all exits 0 only when everything passes, and lint did not run
-                    checks.append(result("lint", "fail", "lint did not run: it needs local files, not a URL",
-                                         threshold="lint run on the site folder",
-                                         fix="run check.py all on the folder that holds the site (it is served "
-                                             "locally with the strict CSP), or check.py lint <folder> separately"))
+                    checks.append(result("lint", "fail", "lint did not run: %s" % e,
+                                         threshold="lint run on the page (fetched) or on its folder (--root)",
+                                         fix="make the page reachable, or pass --root with the folder the URL path / "
+                                             "maps to (plus --map and --route for prefixes and back-end routes)"))
             chrome = find_chrome(args.chrome)
             with target:
                 label = target.url
@@ -3899,11 +5592,13 @@ def main(argv=None):
                 if args.command in ("film", "all"):
                     args.out = film_out(args.out)
                     checks += film(target, args.out, chrome, args.timeout, quiet, dark=args.dark,
-                                   opening=args.opening, devices=[args.device] if args.device else None)
+                                   opening=args.opening, devices=args.device, wait_for=opts["wait_for"],
+                                   steps=steps, states=opts["states"])
                     film_path = os.path.abspath(os.path.join(args.out, "film.html"))
                 if args.command in ("live", "all"):
-                    checks += live(target, chrome, only, args.strict_fps, args.timeout, quiet)
-        report = make_report(args.command, label, checks, served_from, film_path)
+                    checks += live(target, chrome, only, args.strict_fps, args.timeout, quiet, opts)
+        checks = apply_profile(checks, profile)
+        report = make_report(args.command, label, checks, served_from, film_path, profile)
         code = report["exit"]
     except UsageError as e:
         report, code = {"tool": "elevate-check", "ok": False, "exit": EXIT_USAGE, "error": str(e)}, EXIT_USAGE
@@ -3920,6 +5615,9 @@ def main(argv=None):
                   "error": "internal error in check.py: %s: %s (please report it with the traceback)" % (type(e).__name__, e),
                   "traceback": traceback.format_exc().splitlines()[-12:]}
         code = EXIT_BROWSER
+    finally:
+        THRESHOLDS.clear()
+        THRESHOLDS.update(saved)
     if args.json:
         sys.stdout.write(json.dumps(report, indent=1) + "\n")
     elif "error" in report:

@@ -1,0 +1,2 @@
+.pane { height: 240px; overflow: auto; }
+.bar { display: flex; gap: 12px; align-items: center; padding: 8px; }

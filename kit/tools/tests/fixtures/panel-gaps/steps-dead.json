@@ -1,0 +1,5 @@
+{"name": "dead", "url": "?fixture=dead", "steps": [
+  {"drag": "#knob", "by": [200, 0], "moves": 8},
+  {"hover": "#plain"},
+  {"swipe": "#knob", "to": "#val"}
+]}

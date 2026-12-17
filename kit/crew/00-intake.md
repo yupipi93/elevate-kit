@@ -16,10 +16,25 @@ other case, never ask: decide, mark the decision `[assumed]`, and proceed.
 
 | Signal | Case | Output folder |
 |---|---|---|
-| A live URL is given, or the repo already holds a website (an `index.html`, templates, a static site or framework config) and the user says improve, redesign, elevate or nothing | **Elevate in place** | the site's own folder in the repo; with only a URL and no source: a new static folder `./elevated-<host>/` (the live site is never touched) |
+| A live URL is given, or the repo already holds a website (an `index.html`, templates, a static site or framework config) and the user says improve, redesign, elevate or nothing | **Elevate in place** | the site's own folder in the repo (never a folder that is being served live: then work in a copy, `tool.md` T0, "Where to work"); with only a URL and no source: a new static folder `./elevated-<host>/` (the live site is never touched) |
 | A description of something that has no site yet, or an empty folder | **New site** | `./<slug>/` next to `elevate-kit/` (for example `./selva-site/`), or the folder the user named |
 
 When unsure, the repo wins: a request made inside a project that holds a website is about that site.
+
+## Resume an interrupted run
+
+When the folder already holds work of an earlier run (`BRIEF.md`, concept files, `STORYBOARD.md`, a
+built site, `audit/`), continue it: do not start again. Fix every absolute path in `BRIEF.md` to
+the folder as it is now, then resume at the first stage whose output is missing or not verified
+(`README.md`, the "Ends when" column). A build with no audit after it gets its gate run again first.
+
+## Which kind
+
+A **site** is visited. A **tool** (a dashboard, an admin panel, a monitor, a mission control) is worked
+in, again and again, on data that comes from a back end. Signals, the tie-break and the four
+combinations of kind and case: `tool.md`, T0. Write `Kind: site | tool` on the second line of
+`BRIEF.md`. For a tool, `tool.md` T0 replaces "What must be preserved" below, decides where to work,
+says what may be run, and adds a baseline that ends Stage 0.
 
 ## The sources, in order
 
@@ -27,12 +42,13 @@ When unsure, the repo wins: a request made inside a project that holds a website
    name, address, colour, tone or "like X" they gave. Their words go verbatim into `BRIEF.md`.
 2. **The conversation.** Earlier messages in the same session: names, decisions, things rejected,
    files already discussed. These outrank defaults.
-3. **The repository at hand.** Read, do not run: `README*`, `package.json` / `pyproject.toml` /
-   `composer.json` / `Cargo.toml` (name, description, homepage, keywords), existing pages
-   (`index.html`, `public/`, `src/pages`, `templates/`, `content/`, `_posts/`), brand assets (`logo*`,
-   `favicon*`, `brand/`, `*.svg`), CSS custom properties and colours in use, `@font-face` and font
-   files, copy in any i18n file, `sitemap.xml`, `robots.txt`, `CNAME`, deploy config, photos.
-   Count the real content: products, people, dates, prices, photos, testimonials.
+3. **The repository at hand.** Read, do not run (a tool is run, within the limits of `tool.md`, T0):
+   `README*`, `package.json` / `pyproject.toml` / `composer.json` / `Cargo.toml` (name, description,
+   homepage, keywords), existing pages (`index.html`, `public/`, `src/pages`, `templates/`, `content/`,
+   `_posts/`), brand assets (`logo*`, `favicon*`, `brand/`, `*.svg`), CSS custom properties and colours
+   in use, `@font-face` and font files, copy in any i18n file, `sitemap.xml`, `robots.txt`, `CNAME`,
+   deploy config, photos. Count the real content: products, people, dates, prices, photos,
+   testimonials.
 4. **The target URL** (when one is given, or found in `CNAME`, `homepage` or the README):
    - Fetch the HTML (any fetch tool, `curl -fsSL`, or `python3 -c` with `urllib`). Extract: `<title>`,
      meta description, Open Graph tags, `lang`, canonical, structured data (`application/ld+json`),
@@ -76,7 +92,8 @@ Mark every line with its source: `[user]`, `[conversation]`, `[repo: path]`, `[s
 
 ```markdown
 # Brief: <name>
-Case: new site | elevate in place                         Output folder: <absolute path>
+Case: new | elevate in place                              Output folder: <absolute path>
+Kind: site | tool                                         (a tool adds the sections of tool.md, T0)
 User request (verbatim): "<...>"
 ## What it is      one sentence
 ## Who visits      audience; the one thing they must do (the action, its link or form)
@@ -84,8 +101,9 @@ User request (verbatim): "<...>"
 ## Brand           colours, fonts, logo, tone; what is fixed and what is free
 ## Language        the visitors' language (the site's, or the user's if new)
 ## Sector          the 01-direction sector number and why
-## Preserve        (elevate) URLs, forms, links, analytics hosts, SEO text
+## Preserve        (elevate) URLs, forms, links, analytics hosts, SEO text; for a tool the contract of tool.md, T0
 ## Will not be touched   (elevate) what stays as it is
+## Declared exceptions   kit checks that can not apply: check id, reason, measured value; written at intake, later only by the lead
 ## Missing         what no source gave, and the default taken
 ## Assumptions     every [assumed] line again, one per line, for the report
 ```

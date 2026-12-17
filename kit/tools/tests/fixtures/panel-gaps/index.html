@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en" data-el-profile="panel" data-el-ready="#ready">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bench water line</title>
+<link rel="stylesheet" href="gaps.css">
+<script src="gaps.js" defer></script>
+</head>
+<body>
+<main>
+  <noscript><p>This tool needs JavaScript to read the benches.</p></noscript>
+  <h1>Bench water line</h1>
+  <p class="lead">Drag the line to set when the bench is watered.</p>
+  <div id="track" class="track"><div id="fill" class="fill"></div>
+    <div id="knob" class="knob" role="slider" tabindex="0" aria-label="Water-at line" aria-valuemin="0"
+      aria-valuemax="100" aria-valuenow="20"></div></div>
+  <p id="val" class="val">Water at 20 %</p>
+  <div class="hours"><button type="button" id="back">1 h back</button> <span id="hour" class="hour">Hour 1</span>
+    <button type="button" hidden>Never shown</button></div>
+  <table>
+    <tbody>
+      <tr id="row"><td>Bench 1</td><td class="num">41 %</td></tr>
+      <tr id="plain"><td>Bench 2</td><td class="num">52 %</td></tr>
+      <tr><td>Bench 3</td><td><button type="button" class="act">Log</button></td></tr>
+    </tbody>
+  </table>
+  <div class="ribbon"><p id="read" class="read" aria-hidden="true"></p></div>
+  <div class="ribbon"><p id="pill" class="pill" hidden><span>Bench 7 dry</span></p></div>
+  <div class="aisle"><p id="wait" class="wait"></p><span id="chip" class="chip" hidden>Gateway silent</span></div>
+</main>
+</body>
+</html>

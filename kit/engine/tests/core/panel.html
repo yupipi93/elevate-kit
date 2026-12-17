@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Elevate core test: panel primitives</title>
+<link rel="stylesheet" href="../../elevate.css">
+<link rel="stylesheet" href="../../elevate-panel.css">
+<link rel="stylesheet" href="test.css">
+<link rel="stylesheet" href="panel.css">
+<script src="../../elevate.js"></script>
+<script src="../../elevate-panel.js" defer></script>
+</head>
+<body>
+<header class="bar">
+  <input id="q" type="search" placeholder="Filter" data-el-key="/" aria-label="Filter">
+  <button id="refresh" type="button" data-el-key="r">Refresh</button>
+  <span id="src" data-el-updated="" data-el-stale-after="90s">as of <time data-el-ago></time>, last good <span data-el-at></span> <span data-el-stale-chip hidden>Stale</span></span>
+</header>
+<main>
+  <p>Total <strong id="total" data-el-count="live" data-el-flash>1,240</strong></p>
+  <div class="pane" id="pane">
+  <table class="el-table" id="tbl"><thead><tr><th scope="col">Name</th><th scope="col" data-el-num>Cost</th><th scope="col">Trend</th></tr></thead>
+    <tbody id="rows" data-el-live></tbody></table>
+  </div>
+  <p><span id="spark" data-el-spark="3,5,4,9,12" data-el-label="Cost"></span></p>
+  <p><span id="bar" data-el-bar="0.5">half</span></p>
+  <div id="skel" class="el-skeleton">Loading</div>
+  <table class="el-table"><tbody><tr id="skelrow" class="el-skeleton"><td></td><td></td></tr></tbody></table>
+</main>
+</body>
+</html>

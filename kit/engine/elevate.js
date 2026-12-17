@@ -1386,7 +1386,7 @@
   // ================================================================== THEME
   const TOKENS =['--el-bg', '--el-ink', '--el-muted', '--el-accent', '--el-accent-ink', '--el-surface', '--el-line'];
   const BASE_NAMES = { base: 1, default: 1, root: 1, none: 1 };
-  const themeState = { base: {}, defs: {}, js: {}, stops: [], last: {}, name: 'base', current: {}, rgb: {}, fade: null, lastY: NaN, band: 0.35, line: 0.5, inkK: {}, inkPair: -2, lastM: null };
+  const themeState = { base: {}, defs: {}, js: {}, stops: [], last: {}, name: 'base', current: {}, rgb: {}, fade: null, lastY: NaN, band: 0.35, line: 0.5, inkK: {}, inkPair: -2, lastM: null, hold: null };
 
   function readTokenSet(cs, fallback) {
     const out = {};
@@ -1413,6 +1413,7 @@
     document.querySelectorAll('[data-el-theme]').forEach((n) => { const v = (n.getAttribute('data-el-theme') || '').trim().toLowerCase(); if (v && !BASE_NAMES[v]) names.add(v); });
     document.querySelectorAll('[data-el-flood]').forEach((n) => { const v = (n.getAttribute('data-el-flood') || '').trim().toLowerCase(); if (v && !BASE_NAMES[v]) names.add(v); });
     Object.keys(themeState.js).forEach((n) => names.add(n));
+    if (themeState.hold && !BASE_NAMES[themeState.hold]) names.add(themeState.hold);
     if (!document.body) return;
     const probe = document.createElement('div');
     probe.className = 'el-probe';
@@ -1476,6 +1477,8 @@
     themeState.lastY = NaN;
   }
   function computeTheme() {
+    const held = themeState.hold;
+    if (held) { const t = themeTokens(held); return { from: t, to: t, k: 1, kc: NO_CROSSING, i: -3, name: BASE_NAMES[held] ? 'base' : held }; }
     const st = themeState.stops;
     // Reduced motion: the theme switches in one step, so no scroll position holds a half blend.
     const band = env.reduced ? 0 : themeState.band * vh;
@@ -1562,7 +1565,7 @@
         const s = cssColor(c);
         if (s !== themeState.current[tok]) { html.style.setProperty(tok, s); themeState.current[tok] = s; changed = true; }
       });
-      if (fade) { fade.t += dt / 0.45; if (fade.t >= 1) themeState.fade = null; }
+      if (fade) { fade.t += dt / (fade.d || 0.45); if (fade.t >= 1) themeState.fade = null; }
       themeState.rgb = rgb;
       if (m.name !== themeState.name) { themeState.name = m.name; html.setAttribute('data-el-theme-now', m.name); }
       const dark = luminance(rgb['--el-bg']) < 0.3;
@@ -1590,6 +1593,32 @@
     emit('modechange', { mode });
   }
   onMedia(MQ.dark, () => { if (!storedMode() && !modeLock) setMode('system'); });
+
+  // A theme held by data, not by the scroll: the state flood of a tool (calm, watch, alarm).
+  // Scroll themes are ignored while a theme is held. The change fades calmly (1.2 s by default,
+  // <html data-el-theme-fade>), in one step under reduced motion, with the same contrast guard
+  // as the scroll blend. <html data-el-theme-hold="name"> and Elevate.theme.hold(name) are the same
+  // switch; hold(null) or removing the attribute gives the page back to the scroll.
+  function holdTheme(name, opts) {
+    name = name == null || String(name).trim() === '' ? null : String(name).trim().toLowerCase();
+    const prev = themeState.hold;
+    const cur = (attr(html, 'data-el-theme-hold') || '').toLowerCase() || null;
+    if (name !== cur) {
+      if (name) html.setAttribute('data-el-theme-hold', name); else html.removeAttribute('data-el-theme-hold');
+    }
+    if (name === prev) return;
+    themeState.hold = name;
+    if (!booted) return;
+    const snapshot = Object.assign({}, themeState.rgb);
+    readThemes();
+    const d = seconds(opts && opts.duration != null ? opts.duration : attr(html, 'data-el-theme-fade'), 1.2);
+    if (!env.reduced && snapshot['--el-bg'] && d > 0) themeState.fade = { from: snapshot, t: 0, d };
+    forceAll = true;
+    wake();
+    emit('statechange', { name, previous: prev });
+  }
+  themeState.hold = (attr(html, 'data-el-theme-hold') || '').toLowerCase() || null;
+  if ('MutationObserver' in window) new MutationObserver(() => holdTheme(attr(html, 'data-el-theme-hold'))).observe(html, { attributes: true, attributeFilter: ['data-el-theme-hold'] });
 
   const toggles = [];
   function makeIcon() {
@@ -1619,6 +1648,9 @@
   }
   register('mode-toggle', (el) => {
     const value = (attr(el, 'data-el-mode-toggle') || '').toLowerCase();
+    // The page's own button (its own handler, its own theme system): the engine only mirrors
+    // aria-pressed, never binds a click, never fills it, and CSS never hides it.
+    if (value === 'external') { const t = { el, ownLabel: false }; toggles.push(t); syncToggles(); return t; }
     if (el.tagName !== 'BUTTON') {
       warn(el, 'a theme toggle should be a <button>.', 'use <button type="button" data-el-mode-toggle></button>; keyboard access was added for now.');
       if (!el.hasAttribute('role')) el.setAttribute('role', 'button');
@@ -1646,6 +1678,8 @@
     define(name, tokens) { themeState.js[String(name).toLowerCase()] = tokens; if (booted) refresh(); },
     addToken(name) { if (TOKENS.indexOf(name) < 0) { TOKENS.push(name); if (booted) refresh(); } },
     get: (name) => Object.assign({}, themeTokens(String(name || 'base').toLowerCase())),
+    hold: holdTheme,
+    get held() { return themeState.hold; },
     mix: mixColor,
     parse: parseColor,
     css: cssColor
@@ -1680,7 +1714,8 @@
     const hits = entries.filter((e) => e.isIntersecting).map((e) => e.target);
     hits.sort((a, b) => (a.compareDocumentPosition(b) & 4 ? -1 : 1));
     if (introApi.playing) { revealHold = revealHold.concat(hits); return; }
-    hits.forEach((el, j) => revealNow(el, j));
+    // In live content the stagger stops after six items, so a long list arrives in about 0.4 s.
+    hits.forEach((el, j) => revealNow(el, liveRootOf(el) ? Math.min(j, 5) : j));
   }
   function writeScrub(sc, p) {
     const local = clamp(invLerp(sc.range[0], sc.range[1], p));
@@ -1912,24 +1947,32 @@
     const str = value === undefined || value === null || value === '' ? template : typeof value === 'number' ? formatLike(template || '0', value) : String(value);
     const dur = (opts && opts.duration) || seconds(attr(el, 'data-el-duration'), 1.8);
     if (!o) { o = { el, text: str, cols: [], t: 0, dur, running: false }; odometers.push(o); el.classList.add('el-odometer'); }
-    const prevCols = o.cols;
+    const prevCols = o.cols, wasRunning = o.running, down = numKey(str) < numKey(o.text);
     const built = buildOdo(el, str);
     o.text = str; o.cols = built.cols; o.t = 0; o.dur = dur;
     const n = o.cols.length;
     o.cols.forEach((c, i) => {
       const before = prevCols[prevCols.length - n + i];
-      c.from = before ? wrap(before.target, 10) : 0;
+      // A new value that lands mid-roll carries on from where each digit is, never from zero.
+      c.from = before ? (wasRunning && before.pos >= 0 ? before.pos : wrap(before.target, 10)) : 0;
       // Lower digits travel further, so the number rolls like a counter rather than flipping.
       const spins = before ? 0 : Math.max(0, n - 1 - i);
       c.to = c.target + 10 * Math.min(spins, 2);
-      if (c.to < c.from) c.to += 10;
+      // A value that falls rolls down; one that rises rolls up.
+      if (before && down) { if (c.to > c.from) c.to -= 10; } else if (c.to < c.from) c.to += 10;
       c.delay = (i / Math.max(1, n)) * 0.12;
     });
-    if (env.reduced) { o.cols.forEach((c) => setOdo(c, c.target)); o.running = false; return o; }
+    if (env.reduced || (opts && opts.instant)) { o.cols.forEach((c) => setOdo(c, c.target)); o.running = false; return o; }
     o.cols.forEach((c) => setOdo(c, c.from));
     o.running = true;
     wake();
     return o;
+  }
+  // Orders two formatted numbers of the same format: sign, then digits only.
+  function numKey(s) {
+    const d = String(s || '').replace(/\D/g, '').replace(/^0+(?=\d)/, '');
+    const v = d.length * 1e15 + parseFloat('0.' + (d || '0')) * 1e14;
+    return /-\s*\d/.test(String(s)) ? -v : v;
   }
   function setOdo(c, pos) {
     const p = r4(wrap(pos, 10));
@@ -1960,7 +2003,7 @@
       if (introApi.playing) on('introend', go); else go();
     }, '0px 0px -10% 0px');
     return o;
-  }, { selector: '[data-el-count]:not([data-el-field])' });
+  }, { selector: '[data-el-count]:not([data-el-field]):not([data-el-count="live"])' });
 
   // ---- marquee that follows scroll velocity
   const marquees = [];
@@ -2695,6 +2738,58 @@
     el.style.removeProperty('--n');
     splitMap.delete(el);
   }
+
+  // ================================================================== LIVE CONTENT
+  // A container marked data-el-live (the whole body under <html data-el-profile="panel">) is
+  // watched: elements added after boot are set up, removed ones are let go, once per frame.
+  // Only the container's first batch plays its reveals (the arrival); later batches appear at
+  // once, so a list that re-renders on every poll never replays. data-el-live="each" reveals
+  // every batch (a feed).
+  const liveRoots = new WeakMap();
+  let liveMO = null, liveAdded = [], liveRemoved = [], liveQueued = false;
+  const ownPiece = (n) => /^el-/.test(n.getAttribute('class') || ''); // pieces the engine builds itself
+  function liveRootOf(n) {
+    for (let x = n; x && x.nodeType === 1; x = x.parentElement) if (liveRoots.has(x)) return x;
+    return null;
+  }
+  function liveWatch(root, each) {
+    if (liveRoots.has(root)) return;
+    const outer = liveRootOf(root.parentElement);
+    liveRoots.set(root, { each, t0: root.querySelector('[data-el-reveal]') ? -1e9 : null });
+    if (outer || !('MutationObserver' in window)) return;
+    if (!liveMO) liveMO = new MutationObserver(onLive);
+    liveMO.observe(root, { childList: true, subtree: true });
+  }
+  function onLive(records) {
+    records.forEach((r) => {
+      r.addedNodes.forEach((n) => { if (n.nodeType === 1 && !ownPiece(n)) liveAdded.push(n); });
+      r.removedNodes.forEach((n) => { if (n.nodeType === 1 && !ownPiece(n)) liveRemoved.push(n); });
+    });
+    if ((liveAdded.length || liveRemoved.length) && !liveQueued) { liveQueued = true; requestAnimationFrame(liveFlush); }
+  }
+  function liveFlush() {
+    liveQueued = false;
+    const added = liveAdded.splice(0), removed = liveRemoved.splice(0).filter((n) => !n.isConnected);
+    if (removed.length) {
+      if (revealIO) removed.forEach((n) => collect(n, '[data-el-reveal]').forEach((e) => revealIO.unobserve(e)));
+      if (removed.some((n) => n.matches('[class*="el-"]') || n.querySelector('[class*="el-"]'))) destroy();
+    }
+    const t = now();
+    let any = false;
+    added.forEach((n) => {
+      if (!n.isConnected) return;
+      const st = liveRoots.get(liveRootOf(n.parentElement));
+      modules.forEach((m) => runModule(m, n));
+      any = true;
+      if (!st) return;
+      if (st.t0 === null) st.t0 = t;
+      // Batches within 0.4 s of the first one are part of the arrival; later ones show at once.
+      if (!st.each && t - st.t0 > 400) collect(n, '[data-el-reveal]').forEach((el) => revealNow(el, 0, true));
+    });
+    if (any) refresh();
+  }
+  register('live', (el) => { liveWatch(el, attr(el, 'data-el-live') === 'each'); }, { selector: '[data-el-live]' });
+  register('live-profile', () => { if (attr(html, 'data-el-profile') === 'panel' && document.body) liveWatch(document.body, false); });
 
   // ================================================================== PUBLIC API
   const Elevate = {

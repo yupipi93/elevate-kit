@@ -4,6 +4,11 @@ Read before the concept and again before calling the site done. Each row is some
 this kit has rejected, or that marks a page as made on autopilot. If it is on the page, replace it.
 "It is clean" is not a defence: clear structure is necessary and never sufficient.
 
+A tool someone works in (`07-panels.md`) skips four site rows (the grid of equal cards, the dense
+catalogue, monospace headings or body, the background that ignores the visitor) and adds the panel
+table at the end. The override table of `07-panels.md` says what replaces them. Resembling the brand
+the tool must keep is never an anti-pattern.
+
 ## Structure
 
 | Generic | Replace with |
@@ -79,6 +84,28 @@ this kit has rejected, or that marks a page as made on autopilot. If it is on th
 | Reduced motion that hides content or breaks layout | Final states: every scene readable as a still |
 | A canvas that carries content | Content in HTML; the canvas only enhances |
 | Only a dark mode, or a light mode that is an afterthought | Both designed; the toggle in the navigation |
+
+## Panels and tools (`07-panels.md`)
+
+| Generic | Replace with |
+|---|---|
+| A row of equal KPI tiles as the top of the page, a chart in a card below | The hero instrument on the ground at its share of the first screen; tiles as a strip beside or under it |
+| A doughnut or gauge as the hero; a pie with more than three slices | A number with a sparkline and its normal band; bars for parts |
+| 3D, gradient-filled or a chart library's default look | Hand-drawn marks from the tokens; an existing tool's library styled through its options |
+| A drifting colour wash or glass behind tables, charts or forms | A flat tinted ground; opaque surfaces where data sits |
+| A wall of green; traffic lights with no words | Normal is quiet; colour, shape and a word for the exception only |
+| A number with no unit, window or age; one figure shown twice | Unit, window, comparison and "as of"; each figure once per screen |
+| A number that changes meaning under the pointer | A labelled readout beside the reading head |
+| `0` or a blank cell for unknown; a spinner that blanks good data | "no data"; old data kept and marked refreshing |
+| Centred numbers; proportional digits in a column | Numbers right-aligned in `tabular-nums` |
+| A modal over the table for row detail | A side pane that keeps the table and the row in sight |
+| A confirm dialog on every click | Undo for what can be undone; the guard ladder of `07b-tool-patterns.md` |
+| Rows that jump under the pointer on refresh | New rows wait behind a "12 new" pill |
+| A skeleton shimmer on every poll; a looping pulse in side vision | Still when idle; one sign of life |
+| Confetti for an all-clear | The calm picture: the instrument at rest, one sentence, a real time |
+| A globe or map when the data has no place | The shape the data really has |
+| A sidebar of twelve bare icons; "Dashboard" as the page title | Grouped navigation with words and counts; the tool's own name |
+| A scroll story or a pitch above the data | The state and the work on the first screen |
 
 ## The one-line test
 

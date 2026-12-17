@@ -9,6 +9,7 @@ Choose the first mode the agent can run. Say in the report which mode ran.
 | A way to start other agents | yes | no | either |
 | A fetch tool or `curl` (only for a target URL) | when there is one | when there is one | when there is one |
 | Image viewing (the auditor opens PNG frames) | yes | yes | not needed: no frames |
+| A tool only: a way to run it (its dev server, its container, or the stub of `tool.md` T1) and its own tests | yes | yes | tests only; see `tool.md` T11 |
 
 Check them in one go: `python3 --version`, then `python3 {KIT}/tools/check.py lint {KIT}/templates/starter`
 (exit 0 proves the tool runs), then try a film of the starter with a 120 s timeout: exit 3 means no
@@ -22,8 +23,9 @@ a headless session (for example `claude -p "<prompt>"` or `codex exec "<prompt>"
 - Run each role as its own agent with the prompt template of its file, placeholders filled.
 - Models: auditors (creativity, and the concept directors) on the strongest model at the highest
   reasoning effort; developers and the reviewer on a strong coding model at high effort.
-- At most three agents at once, and at most one Chrome at a time on a small machine (run the reviewer
-  and the auditor one after the other there).
+- At most three agents at once, and at most one Chrome at a time on a small machine. On a slow or
+  shared machine (software rendering, a load above the core count, other agents running) run every
+  agent one at a time, the reviewer and the auditor included (`oneBrowser` in the Workflow script).
 - The lead (the session the user talks to) never builds and never audits. It runs the stages, reads
   the verdicts, decides the loop, writes `REPORT.md`.
 - A subagent returns JSON or a short text; the lead reads verdict files, not long transcripts.
@@ -32,23 +34,27 @@ Orchestration recipe, for any agent with a spawn tool:
 
 ```text
 1. brief    = spawn(brief-extractor)                      -> stop and ask only if case is "no-subject"
+1b. if brief.kind is "tool" and it exists: spawn(baseline maker, template in tool.md T2) -> before/, baseline/, stub
 2. concepts = spawn 3 at once: creative-director concept A, B, C
 3. story    = spawn(creative-director synthesis)
-4. build    = spawn(developer)                            -> must report check.py all exit 0
+4. build    = spawn(developer)                            -> check.py all exit 0 (a tool: gate 1 of tool.md T5)
 5. for round in 1..3:
      review, creative = spawn at once: reviewer(round), creativity-auditor(round)   (fresh agents)
-     if creative has frames_looked_at 0 or cites no frame: spawn a new auditor, once
+     if creative has frames_looked_at 0, cites no frame, or skipped a required frame: spawn a new auditor, once
      if creative.score >= 8 and review has no high finding: break
      if round == 3: break
-     spawn(rework-developer, round; after a round-2 score under 7, with the runner-up concept note)
-6. the lead writes REPORT.md (README.md, Stage 7) and gives it to the user
+     spawn(rework-developer, round; concept note: a site after round 2 under 7, a tool after round 1 under 6)
+6. if the last review has a high finding (or, optionally, open mediums after a passing round):
+     spawn(rework-developer, fix-only), then spawn(reviewer, confirmation)
+7. the lead writes REPORT.md (README.md, Stage 7) and gives it to the user
 ```
 
 With a Workflow tool (Claude Code): run `claude-code-workflow.js` from this folder as the script,
 with args `{"request": "<the user's words>", "kit": "<abs path of elevate-kit>", "work": "<abs path of
 the work folder>", "repo": "<abs path of the project, if any>", "url": "<target address, if any>"}`.
 Optional args: `auditorModel`, `developerModel` (model names your client accepts), `rounds` (default
-3), `oneBrowser` (true runs reviewer and auditor one after the other). It returns the brief, the
+3), `oneBrowser` (true runs reviewer and auditor one after the other), `fixMediums` (false skips
+the fix-only pass for mediums left open after a passing round). It returns the brief, the
 rounds with their scores, and the paths; the lead then writes Stage 7.
 
 ## (b) No subagents: one session, roles in sequence
@@ -78,3 +84,10 @@ Stage 5. Tell the user plainly, in the first lines of the report: "The page was 
 nobody looked at it: no browser was available here. Open it in a browser, or run
 `python3 elevate-kit/tools/check.py all <site> --out film` on a machine with Chrome, and run the
 creativity audit on that film." Never report it as verified.
+
+## A tool in any mode
+
+`tool.md` T11. In short: the tool's own tests and the scripted comparison are facts, not opinions,
+and are signed in every mode that can run them. A working tool is never left changed and unverified:
+with no browser, or when the tool can not be run at all, the changes go to a copy or a patch file and
+the original stays as it was.

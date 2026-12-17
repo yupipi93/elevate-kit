@@ -38,6 +38,7 @@ kit/
     00-intake.md          what to ask, what to read, which mode (modes.md)
     brief-extractor.md, creative-director.md, developer.md, reviewer.md,
     creativity-auditor.md, rework-developer.md   one brief per role
+    tool.md               tool mode: what every stage changes for a dashboard or admin panel
     claude-code-workflow.js   the same pipeline as a Claude Code Workflow script
   playbook/
     01-direction.md       sector -> direction: mood, colour logic, type pairing, imagery
@@ -48,7 +49,9 @@ kit/
                           photos with credit, procedural SVG and canvas, duotone, grain
     05-craft.md           type, colour, spacing, copy, micro-interactions, details
     06-verify.md          the checks, the self-critique rubric, the audit briefs
-    07-panels.md          live tools and dashboards (short; from the panel study)
+    07-panels.md          tools people work in: archetypes, the hero instrument, the operator rubric;
+                          the process is crew/tool.md
+    07b-tool-patterns.md  tables, charts, live data, alerts, forms, panes, the phone, for tools
     anti-patterns.md      the generic look, named item by item
   engine/
     elevate.css           tokens, scene scaffolding, reveal states, fallbacks
@@ -59,7 +62,8 @@ kit/
     tests/                the engine's own suites; kept in the repo, not shipped
   fonts/                  a small set of open-licence variable fonts (woff2) + pairings.css
   templates/starter/      the smallest page wired to the engine, ready to copy
-  examples/               complete sites, one per sector, each a different direction
+  examples/               complete sites, one per sector, each a different direction, and
+                          invernadero/, a panel (a glasshouse monitor) built in tool mode
   tools/check.py          lint + headless film + liveness metrics, Python stdlib only; films
                           go to ./.elevate-film, never inside the kit (tools/tests: its own
                           suite and fixtures, kept in the repo, not shipped)
@@ -156,6 +160,11 @@ Chrome DevTools Protocol). Finds Chrome or Chromium by itself; says clearly when
   console errors, frame pacing during a scripted scroll, the same run with reduced motion
   emulated (content must be visible, nothing may move), phone overflow.
 - `check.py all <dir|url>`: everything, exit code 0 only when all pass, JSON with `--json`.
+- Panels: `--profile panel` (or `<html data-el-profile="panel">`) skips the story checks
+  and runs panel checks (hover answer, keyboard reach and focus, dense numbers, theme, wide
+  screens, DOM size, no-JS shell); `--state name=URL` films and judges each declared state;
+  `film --steps steps.json` films a scripted path of hover, click and type; `--wait-for`,
+  `--root`, `--map` and `--route` let it read a tool served by its own back end.
 - Tests in `tools/tests/` with **negative controls**: a static page must fail `live`; a
   page with an external font must fail `lint`.
 
@@ -166,6 +175,11 @@ an agent sees range, not a template. Each has: opening moment, at least four sce
 which one changes axis, a theme morph, a living background with its own skin, a phone
 layout, reduced-motion behaviour, light and dark. Each ships `STORYBOARD.md` (the concept
 and scene table that produced it).
+
+A fifth example, `invernadero` (a glasshouse monitor panel), shows tool mode
+(`crew/tool.md`, `playbook/07-panels.md`, `playbook/07b-tool-patterns.md`): a hero
+instrument, a floor plan, a drill, a table, seven states (full, calm, empty, loading,
+frost, failing, stale), each its own picture, and its checks run with `--profile panel`.
 
 | Name | Sector | Seed of the direction (the builder may beat it) |
 |------|--------|--------------------------------------------------|
@@ -182,7 +196,8 @@ is what the direction needs (downloaded, resized, stored locally, credited in
 
 Built with the kit, and it must be the best demonstration of it. Content, in this order:
 what it is in one sentence; **the short prompt with a copy button**; the download; the
-four examples, live, as the main show; how it works in five steps; what is in the kit;
+five examples (four sites and the panel), live, as the main show; one sentence on
+elevating an existing tool in place; how it works in five steps; what is in the kit;
 version and checksum. English by default with a Spanish switch, light and dark.
 
 Served paths: `/` page, `/elevate-kit.zip`, `/kit/...` every file raw (for agents that

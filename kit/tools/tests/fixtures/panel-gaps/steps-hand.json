@@ -1,0 +1,11 @@
+{"name": "hand", "devices": ["desktop", "phone"], "steps": [
+  {"wait_for": "#knob"},
+  {"drag": "#knob", "by": [200, 0], "moves": 8, "shot_held": "held"},
+  {"shot": "dragged"},
+  {"click": "#back"},
+  {"click": "#back"},
+  {"hover": "#row"},
+  {"swipe": "#knob", "by": [-150, 0], "moves": 6},
+  {"tap": "#back", "expect": "none"},
+  {"shot": "end"}
+]}

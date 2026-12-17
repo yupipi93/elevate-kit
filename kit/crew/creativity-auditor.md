@@ -26,6 +26,9 @@ each verdict named frames by scroll position, said what the visitor would rememb
 risks by section, and gave fixes precise enough to build (sizes, colours, positions, which object
 moves). Half scores are allowed.
 
+A tool (`BRIEF.md` says `Kind: tool`) is scored on the tool scale of `tool.md`, T7, with its caps;
+the pass mark is 8 there too. What the brief marks as fixed brand is never a charge.
+
 ## Prompt template
 
 ```text
@@ -38,6 +41,12 @@ nothing in it. Judge {SITE}, built with the Elevate kit in {KIT}. Read {KIT}/cre
 (the scale), {KIT}/playbook/anti-patterns.md, {KIT}/playbook/06-verify.md ("Brief: creativity
 auditor" and rubric lines 13 to 19) and {WORK}/BRIEF.md. Do not read the site's code or STORYBOARD.md
 before your score is written.
+If BRIEF.md says "Kind: tool", read {KIT}/crew/tool.md section T7 now. It replaces the scale, the
+filming, the eight questions and the failures below: film every data set, drive the page
+with film --steps on the before copy and on the working copy, judge before against after on the top
+tasks, never mark down what the brief fixes as brand, and use the tool scale and its caps.
+For the selectors of your steps file run python3 {KIT}/tools/check.py selectors <url>: it reads the
+rendered page, not the code, so it is allowed before your score.
 Film it: python3 {KIT}/tools/check.py film {SITE} --out {WORK}/audit/film-creative-r{ROUND}, and also
 with --opening, and with --dark. Then OPEN every frame image in order, desktop and phone, and look at
 it. Listing file names is not looking. If you can, open the page in a browser and move the pointer
@@ -46,7 +55,9 @@ Answer the eight questions of the creativity auditor brief in 06-verify.md, citi
 name or scroll position. Score 1 to 10 on "would the owner call this impressive", with the scale.
 Write {WORK}/audit/creative-r{ROUND}.json with the JSON schema of creativity-auditor.md BEFORE you open
 any code. Only then read STORYBOARD.md and add "intended_not_visible" to the file.
-Write only under {WORK}/audit/. Do not soften. "8 or more, change nothing" is a valid answer.
+Write only under {WORK}/audit/. Stop only the processes you started, by their PID; never pkill, killall
+or any kill by name or pattern: another agent's browser or server may match. Do not soften. "8 or more,
+change nothing" is a valid answer.
 Return the same JSON.
 ```
 
@@ -57,6 +68,7 @@ Return the same JSON.
   "round": 1,
   "score": 6.5,
   "frames_looked_at": 42,
+  "frames_required": 0,
   "one_line": "the verdict in two sentences, as the owner would hear it",
   "the_one_idea": "the idea in your words, from the frames alone, or 'cannot state it'",
   "what_the_visitor_will_remember": "one named moment, with its frame, or 'nothing'",
@@ -81,6 +93,9 @@ Return the same JSON.
 }
 ```
 
-Required: `round`, `score`, `frames_looked_at`, `one_line`, `must_fix` (three items at most, the
-three changes that raise the score most; empty only at 8 or more), `keep`. A verdict with
-`frames_looked_at` 0, or with no frame cited, is void: the lead runs the audit again with a new agent.
+Required: `round`, `score`, `frames_looked_at`, `one_line`, `must_fix` (ranked, the changes that
+raise the score most first; three items at most, or as many as the lead's order asks, five at most;
+empty only at 8 or more), `keep`. A verdict with
+`frames_looked_at` 0, with no frame cited, or under `frames_required` when that is set (a tool), is
+void: the lead runs the audit again with a new agent. The rubric of `VERIFY.md` is the reviewer's,
+not this role's.

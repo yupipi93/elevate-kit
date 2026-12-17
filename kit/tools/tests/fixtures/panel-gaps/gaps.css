@@ -1,0 +1,28 @@
+html { overflow-x: clip; }
+body { margin: 0; padding: 24px; font: 16px/1.4 sans-serif; background: #fff; color: #222; }
+h1 { font-size: 24px; margin: 0 0 8px; }
+.track { position: relative; width: min(400px, 80vw); height: 12px; margin: 32px 0 16px; background: #ddd; border-radius: 6px; }
+.fill { position: absolute; left: 0; top: 0; bottom: 0; width: 20%; background: #2f6b3a; border-radius: 6px; }
+.knob { position: absolute; top: -14px; left: 20%; width: 40px; height: 40px; margin-left: -20px; border-radius: 50%;
+  background: #222; cursor: ew-resize; touch-action: none; }
+.val, .hour { font-size: 16px; }
+button { min-height: 40px; min-width: 40px; font: inherit; background: #eee; color: #222; border: 1px solid #888; }
+button.at-end { background: #222; color: #fff; }
+table { border-collapse: collapse; margin: 16px 0; }
+td { padding: 6px 16px; background: #fff; }
+td.num { text-align: right; font-variant-numeric: tabular-nums; }
+/* a tint under the per-pixel tolerance of a film step: 14 levels, not 24 */
+#row:hover td { background: #f1f1f1; }
+.ribbon { position: relative; height: 40px; overflow-x: clip; }
+.read { position: absolute; top: 0; left: 40%; margin: 0; padding: 4px 8px; white-space: nowrap; background: #222;
+  color: #fff; font-size: 15px; }
+.read:empty { display: none; }
+/* the words fit; the pill's own ground is cut by the right edge */
+.pill { position: absolute; top: 0; right: -40px; margin: 0; padding: 4px 32px 4px 8px; background: #222; color: #fff;
+  font-size: 15px; }
+.pill[hidden] { display: none; }
+.aisle { position: relative; height: 48px; }
+.wait { margin: 0; font-size: 16px; }
+.wait:empty { display: none; }
+/* no ground of its own: on top of the sentence it overprints it */
+.chip { position: absolute; left: 30px; top: 2px; font-size: 16px; color: #222; border: 1px solid #222; padding: 0 4px; }

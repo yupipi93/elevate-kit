@@ -5,6 +5,90 @@ more reworked them after creativity audits, and independent creative directors s
 passes at about 6 of 10, for the same seven reasons. This round turns that evidence into rules, checks
 and engine fixes, so an agent that follows the kit gets those seven right the first time.
 
+## 2.1.0: tools and panels
+
+The kit now improves an existing data-heavy tool (a dashboard, an admin panel, a mission control) as
+well as it builds a story site. The sections from "The seven first-pass failures" to "The examples
+against the new checks" describe 2.0.0; "Tool mode" below is part of 2.1.0.
+
+- **Tool mode** (`crew/tool.md`, every role routed to it): the kind is decided at intake, the tool's
+  behaviour is the specification (Preserve contract, before copy, behaviour comparison by script with
+  its negative control), and the presentation layer is the only thing that changes. Details in "Tool
+  mode" below.
+- **The panel playbook**: `playbook/07-panels.md` rewritten for data-heavy tools (the operator's bar,
+  an existing tool and a fixed brand, archetypes, the five panel acts, the look for eight hours, the
+  motion budget, state honesty, the nine panel failures, the operator rubric, verifying a tool) and a
+  new reference, `playbook/07b-tool-patterns.md` (numbers, tables, charts, live data, alerts, panes,
+  forms, accessibility, the phone as triage).
+- **The panel profile of the check tool** (`tools/check.py --profile panel`, chosen by
+  `<html data-el-profile="panel">`): the story checks are skipped with their reason; panel checks for
+  hover answers, keyboard reach, visible focus, focus in view, data text size, table numerals, the
+  theme, overflow at laptop and wide sizes, long lists, declared states (`--state`) and the no-JS
+  shell; lint over HTTP for a tool served by its back end (`--root`, `--map`, `--route`);
+  `--wait-for` a data selector; scripted film steps (`film --steps`: hover, click, type, key, scroll,
+  each judged for a visible answer).
+- **The engine panel layer**: the engine is an add-on for tools (`engine/API.md` section 15): nothing
+  hidden without it, `data-el-live` containers set up content that lands later, a state flood held
+  from data (`Elevate.theme.hold`), a CSS failsafe; and the optional `engine/elevate-panel.js` +
+  `elevate-panel.css` (live counts, value flash, stale marker, in-cell bars, sparklines, shortcuts,
+  `.el-table`, skeletons), held under 8 KB gzip by a test.
+- **The Invernadero example** (`examples/invernadero`): the first panel example, a glasshouse bench
+  monitor (a floor plan, alerts with a severity ladder, a drill chart, a time bar, a table, wall and
+  phone modes, seeded fixtures by URL). Its builder's `KIT-FEEDBACK.md` gave the fixes below.
+
+From the Invernadero feedback:
+
+- `check.py film --dark`: the `--state` and `--steps` loads now emulate the dark scheme too (they
+  were filmed light); their frames are named `dark-state-*` and `dark-steps-*`. Test:
+  `test_film_dark_carries_the_scheme_into_state_and_step_loads`, with a light run as its control.
+- `live.table-numerals` skips a table with no visible header whose rows are laid out as cards (the
+  phone layout aligns its numbers to the start on purpose). Test with a plain table as its control.
+- `Elevate.panel.patch(list, html)`: updates a live list in place and keeps every child whose key
+  (`data-key`, `data-id` or `id`) is unchanged, so the keyboard focus survives a re-render
+  (`engine/API.md` 15.4). Core test `patch`, with `innerHTML` as its negative control.
+- `engine/API.md`: start live timers inside the `ready` handler.
+- `07-panels.md` motion budget, rule 9: a held theme keeps blurs small and big surfaces on plain
+  tokens. `07-panels.md` and `crew/tool.md` now say explicitly never to key a hidden tool part
+  on `html.el-js` or `html:not(.el-js)` (`engine/API.md` 15.1); a test in `tools/tests` reads the
+  playbook and crew for such advice.
+
+From the first panel audit (Invernadero, round 1: 14 kit gaps):
+
+- `film --steps` drives the hand: `{"drag": sel or [x, y], "to": sel or [x, y] | "by": [dx, dy],
+  "moves": 10, "at": [fx, fy], "touch": false, "shot_held": label}`, `{"tap": sel}` and
+  `{"swipe": sel, "by": [dx, dy]}` (touch), each judged like a click over the whole path. A step that
+  answered earlier and not on a repeat (a second "1 h back" at an end stop) warns instead of failing;
+  a tint under the pixel tolerance answers by its mean change (`step_answer_level`);
+  `"expect": "none"` marks a step silent on purpose. `--device` wins over a script's `"devices"`.
+  Test `test_film_steps_drag_tap_swipe_and_repeat`, with a dead knob and a row with no hover as
+  controls.
+- `film --opening` no longer leaks its virtual clock into the later loads of the run ("ready after
+  15034300 ms"): the run moves to a fresh page after the opening. Test
+  `test_opening_virtual_time_does_not_leak`, with the old single page as its control.
+- `live.phone-text`, `live.text-collision`, `live.text-edge` and `live.text-contrast` also run on
+  every declared `--state`, and on a panel they judge `aria-hidden` text too (a visual readout is
+  read by every sighted operator); on a panel `live.phone-text` also fails a chip or readout whose
+  own ground crosses the screen edge while its words still fit. Test
+  `test_text_checks_run_on_every_state`, with the default state alone as its control. On the audited
+  copy of Invernadero the new check fails `p#head-read` at 390 px, where the check of 2.1.0 passed.
+- `--state failing=...` counts as `error`; one list of state names in `check.py live --help` and
+  `crew/tool.md` T1. Test `test_failing_counts_as_error`.
+- `check.py selectors <url>`: the controls of the rendered page with a selector that matches each
+  alone, role, name, box and what the hand can do, so an auditor who may not read the code can write
+  a steps file. Referenced from `crew/tool.md`, `creativity-auditor.md` and `reviewer.md`. Test
+  `test_selectors_lists_the_controls`.
+- Docs: a broken control of a top task is the reviewer's high finding and caps the creativity score
+  at 5 until fixed (`crew/tool.md` T6 and T7, `reviewer.md`); a new tool's required frames and
+  `jump_from_before` with no before copy; `must_fix` may hold up to five ranked items when the order
+  asks; `full` for a count fixed by a place; which data sets are required (`07-panels.md` now matches
+  T1); a monitor that is also worked at a desk (`07-panels.md` archetypes).
+- Not changed in the kit: the dark `--state` frames (feedback item 1) were already fixed above and
+  did not reproduce in the audit; the workaround note in `examples/invernadero/VERIFY.md` belongs to
+  the example and is left to its developer.
+
+- `live.reduced-still` takes a second pair of frames before it fails: a live panel that repaints its
+  numbers when data lands is one step, not motion. Motion is still there a second later.
+
 ## The seven first-pass failures, now rules, rubric lines and checks
 
 | Failure | Rule | Rubric | Check |
@@ -156,3 +240,48 @@ next rework (no threshold was lowered to let an example pass):
 | kitchen sink (demo) | passes `check.py all` (warns `lint.steps-length` 4.2, `live.pacing`) | |
 
 `live.pacing` warns on all four on this machine (software rendering), as before.
+
+## Tool mode: improving an existing dashboard, admin panel or mission control
+
+A second field run put the one-line prompt on an existing tool (a cloud costs panel). The tool came
+out better and its 75 own tests still passed, but only because the test agent invented a before copy,
+a stub, a scripted comparison and a list of exceptions; the gates could not be passed, the scale
+judged a vendor brand as a fault, and the last rework left a high finding with no pass to fix it.
+The one-line prompt does not change. What changed in the crew:
+
+- `crew/tool.md` (new): tool mode, one section per role. T0 decides the kind (site or tool), where to
+  work (never a folder served live), what may be run, the tool's `BRIEF.md` sections and the Preserve
+  contract (behaviour, hooks, addresses, storage, API calls, content, places, its own gates); a
+  baseline ends Stage 0. T1 data sets and the stub; T2 the behaviour comparison by script, with its
+  negative control, and the baseline maker's template; T3 concepts (angles: the instrument, the shape
+  of the data, the hand), a state board and a task board in place of the scene table; T4 the build
+  (presentation layer only, the project's own framework and build, no new point of failure, load or
+  figure); T5 gate 1 with `check.py --profile panel`; T6 the review, function first; T7 the tool scale
+  (pass mark 8, function caps, fixed brand never a charge, driven shots, required frames); T8 the loop
+  (the concept changes only in round 1); T9 done means; T10 the report; T11 modes. Values from one
+  field run are marked as starting values.
+- Every role file routes a tool to its section of `tool.md` from inside its prompt template.
+  `00-intake.md` and `brief-extractor.md` decide `Kind: site | tool` and return `kind`,
+  `served_live` and `own_gates`.
+- The fix-only pass, for sites and tools: when the last round leaves a high finding, one rework fixes
+  only those findings and a fresh reviewer confirms them. In `crew/README.md`, `modes.md`,
+  `rework-developer.md` and `claude-code-workflow.js`.
+- The rubric has an owner: the reviewer scores it in its verdict (`rubric`), the operator rubric of
+  `07-panels.md` for a tool; the lead copies it into `VERIFY.md` and never scores. A creativity
+  verdict under `frames_required` is void.
+
+From the bakery field run (a new site, resumed after an interruption):
+
+- `00-intake.md`: "Resume an interrupted run": continue earlier work, fix stale absolute paths in
+  `BRIEF.md`, resume at the first stage whose output is missing or not verified.
+- Every role template and crew rule 7: stop only your own processes, by PID; never `pkill -f`,
+  `killall` or a kill by pattern (a reviewer's pattern kill could end another agent's browser).
+- `modes.md`: on a slow or shared machine every agent runs one at a time.
+- After a passing round with medium findings open, one optional fix-only pass for them
+  (`fixMediums` in the Workflow script, on by default).
+- `claude-code-workflow.js`: `kind` in the brief schema, the baseline maker, the tool angles, the
+  kind passed to every role, the void test with required frames and driven steps, the fix-only pass,
+  the rubric in the review schema.
+- `ELEVATE.md` and `prompt.md`: a tool is named as a valid subject and routed to `crew/tool.md`; its
+  bar, its non-negotiables and its done means point there. `tests/test_build.py`: every role routes a
+  tool to `crew/tool.md`, with negative controls.

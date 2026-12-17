@@ -9,6 +9,7 @@ import contextlib
 import io
 import json
 import os
+import re
 import shutil
 import signal
 import socket
@@ -430,6 +431,17 @@ class FilmAnalysisTest(unittest.TestCase):
         ok = {r["id"]: r for r in check.analyse_film([("a", 0, line), ("c", 450, line.crop(0, 0, 180, 112))], 900, "desktop")}
         self.assertEqual(ok["film.empty"]["status"], "pass")
 
+    def test_a_frame_of_bare_ground_warns(self):
+        """Bakery field test note 7: a thin strip of content on a frame of bare ground."""
+        strip = self.frame(180, 112, ink_rows=6)
+        full = check.Image(180, 112, b"".join(self.frame(180, 112, ink_rows=60).data for _ in range(1)), 3)
+        res = {r["id"]: r for r in check.analyse_film([("a", 0, strip)], 900, "desktop")}
+        self.assertEqual(res["film.bare"]["status"], "warn")
+        self.assertEqual(res["film.empty"]["status"], "pass", "bare is a warning, not an empty screen")
+        # negative control: content over most of the rows
+        res = {r["id"]: r for r in check.analyse_film([("a", 0, full)], 900, "desktop")}
+        self.assertEqual(res["film.bare"]["status"], "pass")
+
     def test_the_same_picture_for_too_long_is_a_dead_stretch(self):
         same = self.frame(180, 112, ink_rows=6)
         shots = [("f%d" % k, k * 450, same) for k in range(4)]  # 1.5 viewports of 900 px
@@ -632,11 +644,441 @@ class LintTest(unittest.TestCase):
 
 
 # ---------------------------------------------------------------------------
+# Panels: tools served by their own back end (profile, sources, flags)
+
+
+PANEL = os.path.join(FIX, "panel-good")
+PANEL_STATES = ["--state", "full=?fixture=full", "--state", "empty=?fixture=empty", "--state", "loading=?fixture=loading",
+                "--state", "error=?fixture=error", "--state", "stale=?fixture=stale"]
+
+
+def serve(handler_cls):
+    """A tiny back end on a free port, in a thread: (server, base URL)."""
+    srv = check.http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler_cls)
+    srv.daemon_threads = True
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    return srv, "http://127.0.0.1:%d/" % srv.server_address[1]
+
+
+def backend(files, routes=()):
+    """Handler that serves files {url path: (content type, bytes)} and answers routes with 200."""
+    class H(check.http.server.BaseHTTPRequestHandler):
+        def log_message(self, *a):
+            pass
+
+        def do_GET(self):
+            path = check.urllib.parse.urlsplit(self.path).path
+            if path in files:
+                ctype, body = files[path]
+                code = 200
+            elif path in routes:
+                ctype, body, code = "application/octet-stream", b"\x00", 200
+            else:
+                ctype, body, code = "text/plain", b"not found", 404
+            self.send_response(code)
+            self.send_header("Content-Type", ctype)
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+    return H
+
+
+PREFIXED_HTML = ('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" '
+                 'content="width=device-width"><title>t</title><link rel="icon" href="/favicon.ico">'
+                 '<link rel="stylesheet" href="/assets/x.css"></head><body><button type="button" data-el-mode-toggle>T'
+                 '</button><h1>Tool</h1></body></html>')
+PREFIXED_CSS = ("@keyframes grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }\n"
+                "@media (prefers-reduced-motion: reduce) { * { animation: none; } }\n")
+
+
+class PanelLintTest(unittest.TestCase):
+    def prefixed_site(self):
+        """HTML at the root, its stylesheet in static/ but linked as /assets/x.css (served under a prefix)."""
+        tmp = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, tmp)
+        os.makedirs(os.path.join(tmp, "static"))
+        with open(os.path.join(tmp, "index.html"), "w") as fh:
+            fh.write(PREFIXED_HTML)
+        with open(os.path.join(tmp, "static", "x.css"), "w") as fh:
+            fh.write(PREFIXED_CSS + "." + "w" * 4000 + " { color: red; }\n")
+        return tmp
+
+    def test_lint_maps_url_prefixes_and_routes(self):
+        site = self.prefixed_site()
+        res = by_id({"checks": check.lint(site, maps=[("/assets", os.path.join(site, "static"))], routes=["/favicon.ico"])})
+        self.assertEqual(failed_ids(res.values()), set())
+        self.assertEqual(res["lint.keyframes-layout"]["status"], "pass")
+        self.assertGreater(res["lint.page-weight"]["measured"], 4000, "the mapped stylesheet is weighed")
+        self.assertIn("lint.routes", res)
+        # negative controls: without the flags the files are missing and the CSS rules say skip, not pass
+        res = by_id({"checks": check.lint(site)})
+        self.assertEqual(res["lint.missing-asset"]["status"], "fail")
+        for rule in ("lint.keyframes-layout", "lint.fonts-exist", "lint.reduced-motion", "lint.page-weight"):
+            self.assertEqual(res[rule]["status"], "skip", rule)
+        # a map to a folder that lacks the file still fails
+        empty = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, empty)
+        res = by_id({"checks": check.lint(site, maps=[("/assets", empty)], routes=["/favicon.ico"])})
+        self.assertEqual(res["lint.missing-asset"]["status"], "fail")
+        # the same through the command line, with --root
+        code, out = run_main("lint", site, "--root", site, "--map", "/assets=" + os.path.join(site, "static"),
+                             "--route", "/favicon.ico", "--json")
+        self.assertEqual(code, 0, out[:2000])
+        code, _ = run_main("lint", site, "--map", "assets=static")
+        self.assertEqual(code, 2, "a map without a leading slash is a usage error")
+
+    def test_lint_reads_a_url_like_the_browser(self):
+        files = {"/": ("text/html", PREFIXED_HTML.encode()), "/assets/x.css": ("text/css", PREFIXED_CSS.encode())}
+        srv, url = serve(backend(files, routes=("/favicon.ico",)))
+        try:
+            res = by_id({"checks": check.lint(url)})
+            self.assertEqual(failed_ids(res.values()), set(), json.dumps(res, indent=1)[:2000])
+            self.assertEqual(res["lint.keyframes-layout"]["status"], "pass")
+            code, out = run_main("lint", url, "--json")
+            self.assertEqual(code, 0)
+        finally:
+            srv.shutdown()
+            srv.server_close()
+        # negative control: the stylesheet answers 404
+        srv, url = serve(backend({"/": files["/"]}, routes=("/favicon.ico",)))
+        try:
+            res = by_id({"checks": check.lint(url)})
+            self.assertEqual(res["lint.missing-asset"]["status"], "fail")
+            self.assertIn("HTTP 404", res["lint.missing-asset"]["summary"])
+            self.assertEqual(res["lint.keyframes-layout"]["status"], "skip")
+        finally:
+            srv.shutdown()
+            srv.server_close()
+
+    def test_all_on_a_url_lints_what_the_browser_gets(self):
+        files = {"/": ("text/html", PREFIXED_HTML.encode()), "/assets/x.css": ("text/css", PREFIXED_CSS.encode())}
+        srv, url = serve(backend(files, routes=("/favicon.ico",)))
+        try:
+            with unittest.mock.patch.object(check, "find_chrome", return_value="chrome"), \
+                    unittest.mock.patch.object(check, "film", return_value=[]), \
+                    unittest.mock.patch.object(check, "live", return_value=[]):
+                code, out = run_main("all", url, "--json")
+            rep = json.loads(out)
+            self.assertEqual(code, 0, out[:2000])
+            self.assertNotIn("lint", by_id(rep))
+            self.assertEqual(by_id(rep)["lint.missing-asset"]["status"], "pass")
+        finally:
+            srv.shutdown()
+            srv.server_close()
+
+    def test_panel_profile_in_lint(self):
+        page = os.path.join(PANEL, "index.html")
+        res = by_id({"checks": check.lint(page)})
+        self.assertEqual(failed_ids(res.values()), set())
+        for rule in ("lint.climax-length", "lint.steps-length"):
+            self.assertEqual(res[rule]["status"], "skip", rule)
+            self.assertIn("not applicable to a panel", res[rule]["summary"])
+        self.assertEqual(res["lint.theme-toggle"]["status"], "pass", "data-el-theme-toggle answers the rule in a panel")
+        # negative controls: the same page as a story fails the toggle rule; a panel without any toggle warns
+        res = by_id({"checks": check.lint(page, profile="story")})
+        self.assertEqual(res["lint.theme-toggle"]["status"], "fail")
+        self.assertEqual(res["lint.climax-length"]["status"], "pass")
+        tmp = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, tmp)
+        shutil.copytree(PANEL, os.path.join(tmp, "p"))
+        p = os.path.join(tmp, "p", "index.html")
+        with open(p) as fh:
+            body = fh.read()
+        with open(p, "w") as fh:
+            fh.write(body.replace(" data-el-theme-toggle", ""))
+        res = by_id({"checks": check.lint(p)})
+        self.assertEqual(res["lint.theme-toggle"]["status"], "warn")
+        code, out = run_main("lint", p, "--json")
+        self.assertEqual(code, 0)
+        self.assertEqual(json.loads(out)["profile"], "panel")
+        self.assertIn("skipped", run_main("lint", p)[1], "the human summary counts skips")
+
+    def test_apply_profile_keeps_every_id(self):
+        checks = [check.result("live.intro", "fail", "x"), check.result("film.still.desktop", "pass", "x"),
+                  check.result("lint.theme-toggle", "fail", "x"), check.result("live.hit", "fail", "x")]
+        got = {c["id"]: c["status"] for c in check.apply_profile([dict(c) for c in checks], "panel")}
+        self.assertEqual(got, {"live.intro": "skip", "film.still.desktop": "skip", "lint.theme-toggle": "warn",
+                               "live.hit": "fail"})
+        got = {c["id"]: c["status"] for c in check.apply_profile([dict(c) for c in checks], "story")}
+        self.assertEqual(got["live.intro"], "fail")
+        self.assertEqual(check.resolve_profile("auto", {"data-el-profile": "panel"}), "panel")
+        self.assertEqual(check.resolve_profile("story", {"data-el-profile": "panel"}), "story", "the flag wins")
+        self.assertEqual(check.resolve_profile("auto", {}), "story")
+
+    def test_opening_url_keeps_the_fragment(self):
+        self.assertEqual(check.opening_url("http://h/#a=1"), "http://h/?el-intro#a=1")
+        self.assertEqual(check.opening_url("http://h/p?x=1#a"), "http://h/p?x=1&el-intro#a")
+        self.assertEqual(check.opening_url("http://h/"), "http://h/?el-intro")
+        # negative control: the expression this replaced put the parameter inside the fragment
+        url = "http://h/#a=1"
+        self.assertNotEqual(url + ("&" if "?" in url else "?") + "el-intro", check.opening_url(url))
+
+    def test_states_and_steps_are_validated(self):
+        self.assertEqual(check.parse_states(["empty=?fixture=empty|#empty", "full=/"]),
+                         [("empty", "?fixture=empty", "#empty"), ("full", "/", None)])
+        for bad in (["empty"], ["=x"], ["a=x", "a=y"], ["bad name=x"]):
+            with self.assertRaises(check.UsageError):
+                check.parse_states(bad)
+        scripts = check.load_steps(os.path.join(PANEL, "steps-good.json"))
+        self.assertEqual(scripts[0]["name"], "filter")
+        tmp = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, tmp)
+        for body in ('{"steps": [{"jump": "#x"}]}', '{"name": "x"}', '{"steps": [], "devices": ["tv"]}', "not json"):
+            path = os.path.join(tmp, "s.json")
+            with open(path, "w") as fh:
+                fh.write(body)
+            with self.assertRaises(check.UsageError, msg=body):
+                check.load_steps(path)
+
+    def test_source_parses_as_python_38(self):
+        import ast
+        for path in (check.__file__, __file__):
+            with open(path, encoding="utf-8") as fh:
+                src = fh.read()
+            ast.parse(src, feature_version=(3, 8))
+            for later in ("removeprefix(", "removesuffix(", "BooleanOptionalAction", "functools.cache(", "strict=True"):
+                self.assertNotIn(later, src.replace('"%s"' % later, "").replace("(\"%s\"" % later, ""), (path, later))
+        # negative control: a 3.10 construct is refused by the same parse
+        with self.assertRaises(SyntaxError):
+            ast.parse("match x:\n    case 1:\n        pass\n", feature_version=(3, 8))
+
+
+# ---------------------------------------------------------------------------
+# The kit's advice to the agents that use this tool agrees with it (engine/API.md 15.1)
+
+
+def el_js_hiding_advice(text):
+    """Lines (joined per paragraph) that tell an agent to hide something under html.el-js or
+    html:not(.el-js) without forbidding it."""
+    out = []
+    for para in re.split(r"\n\s*\n|\n(?=\s*(?:[-*]|\d+\.)\s)", text):
+        flat = " ".join(para.split())
+        if re.search(r"html(?:\.el-js|:not\(\.el-js\))", flat) and re.search(r"\b(hide|hides|hidden|display: none|opacity: 0)\b", flat, re.I) \
+                and not re.search(r"\b(never|not)\b[^.]*html(?:\.el-js|:not\(\.el-js\))", flat, re.I):
+            out.append(flat[:160])
+    return out
+
+
+class KitAdviceTest(unittest.TestCase):
+    def docs(self):
+        for sub in ("playbook", "crew"):
+            for name in sorted(os.listdir(os.path.join(KIT, sub))):
+                if name.endswith(".md"):
+                    with open(os.path.join(KIT, sub, name), encoding="utf-8") as fh:
+                        yield sub + "/" + name, fh.read()
+
+    def test_no_rule_hides_a_tool_part_under_the_engine_class(self):
+        for name, text in self.docs():
+            self.assertEqual(el_js_hiding_advice(text), [], name)
+        with open(os.path.join(KIT, "playbook", "07-panels.md"), encoding="utf-8") as fh:
+            panels = fh.read()
+        self.assertTrue(re.search(r"never key a\s+hidden tool part on\s+`html\.el-js` or `html:not\(\.el-js\)`", panels))
+        budget = panels.split("## Motion budget", 1)[1].split("\n## ", 1)[0]
+        self.assertRegex(" ".join(budget.split()), r"held theme .* blurs small and big surfaces on plain tokens")
+        # negative controls: advice that hides a tool part under either form is caught
+        self.assertTrue(el_js_hiding_advice("- Hide the filter bar under `html:not(.el-js)` until the data loads."))
+        self.assertTrue(el_js_hiding_advice("1. Keep rows hidden with `html.el-js tbody { opacity: 0 }`."))
+        self.assertFalse(el_js_hiding_advice("- Never hide a part under `html.el-js`."))
+
+
+# ---------------------------------------------------------------------------
 # Browser: the measured checks, each with its negative control
 
 
 @unittest.skipUnless(browser_available(), "Chrome or Chromium not available (or ELEVATE_SKIP_BROWSER set)")
 class BrowserTest(unittest.TestCase):
+    # panels ------------------------------------------------------------------
+
+    def bad_panel(self):
+        """panel-good with one fault per panel check: no hover state, no focus ring, a control out of
+        the Tab order, proportional digits, no noscript message and a loading pill, a toggle that does
+        nothing, a stale state that looks like full, a fixed-width table outside its scroller, and a
+        see-through sticky header."""
+        tmp = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, tmp)
+        dst = os.path.join(tmp, "p")
+        shutil.copytree(PANEL, dst)
+        edit = lambda name, pairs: self._edit(os.path.join(dst, name), pairs)
+        # a face whose default digits are proportional, served beside the page
+        shutil.copy(os.path.join(KIT, "fonts", "files", "fraunces-latin-normal.woff2"), os.path.join(dst, "prop.woff2"))
+        edit("index.html", [('id="dead"', 'id="dead" tabindex="-1"'),
+                            ('<noscript><p>This panel needs JavaScript to read the fleet data.</p></noscript>', ''),
+                            ('<span id="status" role="status" hidden></span>', '<span id="status" role="status">Loading</span>'),
+                            ('<div class="scroller">', '<div>')])
+        edit("panel.css", [("tbody tr:hover td { background: #ffe58a; color: #000; }", ""),
+                           ("button:hover { background: #2a2a2a; color: #fff; }", ""),
+                           (":focus-visible { outline: 3px solid #b3261e; outline-offset: 2px; }", "*:focus { outline: none; }"),
+                           ("th.num, td.num { text-align: right; font-variant-numeric: tabular-nums; }",
+                            "@font-face { font-family: Prop; src: url(prop.woff2) format('woff2'); }\n"
+                            "td.num { font-family: Prop, serif; font-variant-numeric: proportional-nums oldstyle-nums; }"),
+                           ("table { border-collapse: collapse; width: 100%; }", "table { border-collapse: collapse; width: 1500px; }"),
+                           ("  background: #fbfaf7; border-bottom", "  background: transparent; border-bottom")])
+        edit("panel.js", [("document.documentElement.classList.toggle('dark');", ""),
+                          ("if (fx === 'stale') $('stale').hidden = false;", "")])
+        return dst
+
+    def _edit(self, path, pairs):
+        with open(path, encoding="utf-8") as fh:
+            body = fh.read()
+        for old, new in pairs:
+            self.assertIn(old, body, (path, old))
+            body = body.replace(old, new)
+        with open(path, "w", encoding="utf-8") as fh:
+            fh.write(body)
+
+    def test_panel_profile_passes_and_skips_story_checks(self):
+        """F1, F5, F6, F7, F8 to F12: a good panel passes every panel check and its story checks are
+        a visible skip with a reason; the same page judged as a story fails them."""
+        code, out = run_main("live", PANEL, "--json", "--only",
+                             "intro,pointer,scroll,hover,keys,dense,theme,widths,list,states,nojs,craft", *PANEL_STATES)
+        rep = json.loads(out)
+        checks = by_id(rep)
+        self.assertEqual(rep["profile"], "panel", "chosen by <html data-el-profile>")
+        self.assertEqual(failed_ids(rep["checks"]), set(), json.dumps(rep, indent=1)[:4000])
+        self.assertEqual(code, 0)
+        for cid in ("live.intro", "live.pointer", "live.states", "live.pinned", "live.axis", "live.nojs-content",
+                    "live.strip-cards"):
+            self.assertEqual(checks[cid]["status"], "skip", cid)
+            self.assertIn("not applicable to a panel", checks[cid]["summary"])
+        for cid in ("live.ready", "live.hover-answer", "live.keyboard-reach", "live.focus-visible", "live.focus-in-view",
+                    "live.data-text-size", "live.table-numerals", "live.theme", "live.overflow.laptop",
+                    "live.overflow.wide", "live.long-list", "live.state-coverage", "live.nojs-shell",
+                    "live.text-collision"):
+            self.assertEqual(checks[cid]["status"], "pass", (cid, checks[cid]["summary"]))
+        # negative control: the same page as a story fails the scroll story
+        code, out = run_main("live", PANEL, "--json", "--profile", "story", "--only", "scroll")
+        self.assertEqual(code, 1)
+        self.assertIn("live.states", failed_ids(json.loads(out)["checks"]))
+
+    def test_panel_checks_fail_on_a_bad_panel(self):
+        bad = self.bad_panel()
+        code, out = run_main("live", bad, "--json", "--only", "hover,keys,dense,theme,widths,states,nojs,craft",
+                             *PANEL_STATES)
+        rep = json.loads(out)
+        checks = by_id(rep)
+        self.assertEqual(code, 1)
+        for cid in ("live.hover-answer", "live.keyboard-reach", "live.focus-visible", "live.table-numerals",
+                    "live.theme", "live.overflow.laptop", "live.state-coverage", "live.nojs-shell",
+                    "live.text-collision"):
+            self.assertEqual(checks[cid]["status"], "fail", (cid, checks[cid]["summary"]))
+        self.assertEqual(checks["live.overflow.wide"]["status"], "pass", "a 1500 px table fits a 2560 px window")
+        self.assertIn("stale", checks["live.state-coverage"]["summary"] + " ".join(checks["live.state-coverage"].get("details", [])))
+        self.assertIn("button#dead", checks["live.keyboard-reach"]["summary"])
+        self.assertIn("still claims to be loading", checks["live.nojs-shell"]["summary"])
+
+    def test_wait_for_a_selector_that_never_appears_fails(self):
+        with unittest.mock.patch.dict(check.THRESHOLDS, {"ready_cap_s": 4}):
+            code, out = run_main("live", PANEL, "--json", "--only", "list", "--wait-for", "#never-there")
+        rep = json.loads(out)
+        self.assertEqual(code, 1)
+        self.assertEqual(by_id(rep)["live.ready"]["status"], "fail")
+        self.assertIn("never appeared", by_id(rep)["live.ready"]["summary"])
+
+    def test_film_steps_and_states(self):
+        out_dir = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, out_dir)
+        code, out = run_main("film", PANEL, "--json", "--out", out_dir, "--device", "desktop",
+                             "--steps", os.path.join(PANEL, "steps-good.json"), "--state", "empty=?fixture=empty")
+        rep = json.loads(out)
+        checks = by_id(rep)
+        self.assertEqual(code, 0, json.dumps(rep, indent=1)[:3000])
+        self.assertEqual(checks["film.steps"]["status"], "pass")
+        self.assertEqual(checks["film.still.desktop"]["status"], "skip", "panel profile")
+        self.assertEqual(checks["film.ready.desktop"]["status"], "pass")
+        names = os.listdir(out_dir)
+        self.assertEqual(len([n for n in names if n.startswith("steps-filter-desktop-")]), 4, names)
+        self.assertIn("state-empty-desktop.jpg", names)
+        # negative controls: a click with no visible answer, and a selector that does not exist
+        code, out = run_main("film", PANEL, "--json", "--out", out_dir, "--device", "desktop",
+                             "--steps", os.path.join(PANEL, "steps-bad.json"))
+        st = by_id(json.loads(out))["film.steps"]
+        self.assertEqual(code, 1)
+        self.assertEqual(st["status"], "fail")
+        text = " ".join(st["details"])
+        self.assertIn("no visible answer", text)
+        self.assertIn("#no-such-thing", text)
+
+    def test_film_dark_carries_the_scheme_into_state_and_step_loads(self):
+        """Kit feedback 1 (Invernadero): with --dark every load of the run, the states and the steps
+        included, emulates prefers-color-scheme: dark; the state and step frames say so in their names."""
+        seen = []
+        real = check.load_ready
+
+        def spy(b, target, dev, wait_for=None, url=None, dark=False, settle_ms=1500):
+            got = real(b, target, dev, wait_for, url=url, dark=dark, settle_ms=settle_ms)
+            seen.append((url or "main", b.eval("matchMedia('(prefers-color-scheme: dark)').matches")))
+            return got
+
+        out_dir = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, out_dir)
+        args = ("film", PANEL, "--json", "--out", out_dir, "--device", "desktop",
+                "--steps", os.path.join(PANEL, "steps-good.json"), "--state", "empty=?fixture=empty")
+        with unittest.mock.patch.object(check, "load_ready", spy):
+            code, out = run_main(*(args + ("--dark",)))
+        self.assertEqual(code, 0, out[:2000])
+        self.assertGreaterEqual(len(seen), 3, seen)
+        self.assertTrue(any("fixture=empty" in u for u, _ in seen), seen)
+        self.assertTrue(all(dark for _, dark in seen), seen)
+        names = os.listdir(out_dir)
+        self.assertIn("dark-state-empty-desktop.jpg", names)
+        self.assertTrue(any(n.startswith("dark-steps-filter-desktop-") for n in names), names)
+        # negative control: the same run without --dark loads every page light
+        seen[:] = []
+        with unittest.mock.patch.object(check, "load_ready", spy):
+            code, out = run_main(*args)
+        self.assertEqual(code, 0, out[:2000])
+        self.assertTrue(seen and not any(dark for _, dark in seen), seen)
+        self.assertIn("state-empty-desktop.jpg", os.listdir(out_dir))
+        self.assertNotIn("dark-state-empty-desktop.jpg", os.listdir(out_dir), "frames of the earlier run are cleared")
+
+    def card_table(self, cards):
+        """A panel with one table of three numbers aligned to the start: laid out as cards (header
+        hidden, rows as flex boxes, the phone layout) or as a plain table with its header."""
+        tmp = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, tmp)
+        css = ("body { font: 16px/1.4 sans-serif; margin: 24px; } td { text-align: left; font-variant-numeric: tabular-nums; }\n"
+               + ("thead { display: none; } tbody tr { display: flex; gap: 16px; padding: 8px 0; }\n" if cards else ""))
+        rows = "".join("<tr><td>Bench %d</td><td>%d.5</td><td>%d</td></tr>" % (i, 10 + i, 40 + i) for i in range(1, 5))
+        with open(os.path.join(tmp, "p.css"), "w") as fh:
+            fh.write(css)
+        with open(os.path.join(tmp, "index.html"), "w") as fh:
+            fh.write('<!doctype html><html lang="en" data-el-profile="panel"><head><meta charset="utf-8"><meta name="viewport" '
+                     'content="width=device-width"><title>t</title><link rel="stylesheet" href="p.css"></head><body><h1>Benches</h1>'
+                     '<table><thead><tr><th>Bench</th><th>Temp</th><th>Moisture</th></tr></thead><tbody>%s</tbody></table>'
+                     '</body></html>' % rows)
+        return tmp
+
+    def test_table_numerals_skips_a_table_laid_out_as_cards(self):
+        """Kit feedback 5: a table with no visible header whose rows are cards has no column to align."""
+        code, out = run_main("live", self.card_table(True), "--json", "--only", "dense")
+        c = by_id(json.loads(out))["live.table-numerals"]
+        self.assertEqual(c["status"], "pass", c)
+        self.assertEqual(c["measured"]["card_tables_skipped"], 1, c)
+        # negative control: the same numbers in a table with its header shown warn (aligned to the start)
+        code, out = run_main("live", self.card_table(False), "--json", "--only", "dense")
+        c = by_id(json.loads(out))["live.table-numerals"]
+        self.assertEqual(c["status"], "warn", c)
+        self.assertEqual(c["measured"]["card_tables_skipped"], 0, c)
+
+    def test_opening_films_a_css_animation_in_page_time(self):
+        """F3 sketch C: a bar that grows linearly over 2 s is 25 % grown at 500 ms of page time and
+        half grown at 1000 ms, however slow the machine."""
+        probe = "document.getElementById('bar').getBoundingClientRect().width / 800"
+        out_dir = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, out_dir)
+        t = check.Target(os.path.join(FIX, "opening-bar"))
+        with t, check.Browser(check.find_chrome(), 300) as b:
+            check.enable_domains(b)
+            items, values = check.film_opening(b, t, check.DESKTOP, out_dir, "opening-desktop", probe=probe)
+            at = dict(zip([ms for _, ms in items], values))
+            self.assertLess(at[0], 0.05, at)
+            self.assertTrue(0.2 <= at[500] <= 0.3, at)
+            self.assertTrue(0.45 <= at[1000] <= 0.55, at)
+            # negative control: without the hold the compositor clock runs ahead of the frames' page time
+            items, values = check.film_opening(b, t, check.DESKTOP, out_dir, "opening-desktop", freeze=False, probe=probe)
+            at = dict(zip([ms for _, ms in items], values))
+            self.assertFalse(at[0] < 0.05 and 0.2 <= at[500] <= 0.3 and 0.45 <= at[1000] <= 0.55, at)
+
     def test_alive_page_passes_all(self):
         out_dir = tempfile.mkdtemp()
         try:
@@ -894,6 +1336,179 @@ class BrowserTest(unittest.TestCase):
         left = [pid for pid, args in processes() if profile in args]
         self.assertEqual(left, [], "browser processes left behind")
         self.assertFalse(os.path.exists(profile), "profile left behind")
+
+
+# ---------------------------------------------------------------------------
+# The kit gaps of the first panel audit (Invernadero, round 1)
+
+GAPS = os.path.join(FIX, "panel-gaps")
+
+
+class KitGapsTest(unittest.TestCase):
+    """No browser: the step fields, the state names and the help text."""
+
+    def write(self, body):
+        tmp = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, tmp)
+        path = os.path.join(tmp, "s.json")
+        with open(path, "w") as fh:
+            fh.write(json.dumps(body))
+        return path
+
+    def test_drag_tap_swipe_steps_are_validated(self):
+        good = {"steps": [{"drag": "#k", "by": [200, 0], "moves": 8, "shot_held": "held"},
+                          {"drag": [10, 20], "to": "#v"}, {"tap": "#b", "expect": "none"},
+                          {"swipe": "#k", "by": [-50, 0], "at": [0.1, 0.5]}]}
+        self.assertEqual(len(check.load_steps(self.write(good))[0]["steps"]), 4)
+        self.assertEqual(len(check.load_steps(os.path.join(GAPS, "steps-hand.json"))[0]["steps"]), 9)
+        # negative controls: each malformed field is refused before a browser starts
+        for bad in ({"drag": "#k"}, {"drag": "#k", "by": [1, 2], "to": "#v"}, {"drag": "#k", "by": "right"},
+                    {"drag": 5, "by": [1, 0]}, {"swipe": "#k", "by": [1, 0], "moves": 0},
+                    {"tap": "#b", "at": [2, 0]}, {"click": "#b", "expect": "change"}):
+            with self.assertRaises(check.UsageError, msg=bad):
+                check.load_steps(self.write({"steps": [bad]}))
+
+    def test_failing_counts_as_error(self):
+        self.assertEqual(check.states_not_declared(["empty", "loading", "failing", "stale"]), ([], []))
+        self.assertEqual(check.states_not_declared(["empty", "loading", "error"]), ([], ["stale"]))
+        # negative controls: a name outside the list is not counted, and both names of one state are refused
+        self.assertEqual(check.states_not_declared(["empty", "loading", "broken"]), (["error"], ["stale"]))
+        for pair in (["failing=?a", "error=?b"], ["error=?b", "failing=?a"]):
+            with self.assertRaises(check.UsageError):
+                check.parse_states(pair)
+
+    def test_help_names_the_new_steps_states_and_selectors(self):
+        for cmd, words in (("film", ("drag", "tap", "swipe", "expect", "--device wins", "selectors")),
+                           ("live", ("failing is the same state", "phone-text", "text-collision")),
+                           ("selectors", ("--device",))):
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out), self.assertRaises(SystemExit):
+                check.parse_args([cmd, "--help"])
+            text = " ".join(out.getvalue().split())
+            for w in words:
+                self.assertIn(w, text, (cmd, w))
+        # the crew says the same: one list of state names, and where selectors come from
+        with open(os.path.join(KIT, "crew", "tool.md"), encoding="utf-8") as fh:
+            tool = fh.read()
+        self.assertIn("`failing` is the same state", tool)
+        for name in ("tool.md", "creativity-auditor.md", "reviewer.md"):
+            with open(os.path.join(KIT, "crew", name), encoding="utf-8") as fh:
+                self.assertIn("check.py selectors", " ".join(fh.read().split()), name)
+
+
+def chrome_busy():
+    """Another check.py Chrome on this machine (pids of its main process): wait, one at a time."""
+    return [pid for pid, args in processes() if "--user-data-dir=" in args and "elevate-check-" in args
+            and "--type=" not in args]
+
+
+@unittest.skipUnless(browser_available(), "Chrome or Chromium not available (or ELEVATE_SKIP_BROWSER set)")
+class KitGapsBrowserTest(unittest.TestCase):
+    def setUp(self):
+        deadline = time.time() + 120  # other agents' runs may hold it for long: wait a little, then share
+        while chrome_busy() and time.time() < deadline:
+            time.sleep(5)
+
+    def test_film_steps_drag_tap_swipe_and_repeat(self):
+        """Gap 1: a drag (pointer, with a shot while held), a swipe and a tap by touch, judged like a
+        click; a repeated click at an end stop warns; a tint under the pixel tolerance answers;
+        --device wins over the script's devices."""
+        out_dir = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, out_dir)
+        code, out = run_main("film", GAPS, "--json", "--out", out_dir, "--device", "desktop",
+                             "--steps", os.path.join(GAPS, "steps-hand.json"))
+        rep = json.loads(out)
+        st = by_id(rep)["film.steps"]
+        self.assertEqual(st["status"], "warn", json.dumps(st, indent=1))
+        self.assertEqual(code, 0)
+        self.assertEqual(st["measured"]["problems"], 0, st)
+        self.assertEqual(st["measured"]["runs"], 1, "the phone run of the script is left out by --device")
+        text = " ".join(st["details"])
+        self.assertIn("answered earlier", text)
+        self.assertIn("skipped, not in --device", text)
+        names = os.listdir(out_dir)
+        self.assertTrue(any(n.endswith("-held.jpg") for n in names), names)
+        # negative controls: a knob that takes no drag, a row with no hover state, a swipe on the dead knob
+        code, out = run_main("film", GAPS, "--json", "--out", out_dir, "--device", "desktop",
+                             "--steps", os.path.join(GAPS, "steps-dead.json"))
+        st = by_id(json.loads(out))["film.steps"]
+        self.assertEqual(code, 1)
+        self.assertEqual(st["status"], "fail")
+        self.assertEqual(st["measured"]["problems"], 3, st)
+        self.assertIn("no visible answer", " ".join(st["details"]))
+
+    def test_opening_virtual_time_does_not_leak(self):
+        """Gap 2: after film --opening, a later load runs on a real clock; an idle timer an hour away
+        is not jumped to. Negative control: the same page without a fresh page jumps."""
+        out_dir = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, out_dir)
+        t = check.Target(GAPS)
+
+        def clock(b):
+            b.pump(1.5)  # wall time with the page idle: a virtual clock jumps to its next timer meanwhile
+            return b.eval("performance.now()")
+        with t, check.Browser(check.find_chrome(), 300) as b:
+            check.enable_domains(b)
+            check.film_opening(b, t, check.DESKTOP, out_dir, "opening-desktop")
+            check.load_ready(b, t, check.DESKTOP, "#ready", settle_ms=200)
+            leaked = clock(b)
+            b.fresh_page()
+            b.listeners.remove(b.inflight)
+            check.enable_domains(b)
+            check.load_ready(b, t, check.DESKTOP, "#ready", settle_ms=200)
+            real = clock(b)
+        self.assertGreater(leaked, 3600000, "the control: the virtual clock jumps to the idle timer")
+        self.assertLess(real, 120000, "a fresh page counts real time")
+        # and the film run does it on its own: the ready wait after --opening is in real milliseconds
+        code, out = run_main("film", GAPS, "--json", "--out", out_dir, "--device", "desktop", "--opening")
+        ready = by_id(json.loads(out))["film.ready.desktop"]
+        ms = int(re.search(r"after (\d+) ms", ready["summary"]).group(1))
+        self.assertLess(ms, 120000, ready)
+
+    def test_text_checks_run_on_every_state(self):
+        """Gap 3: an overprint in one state and an aria-hidden readout cut by the phone's edge in
+        another fail text-collision and phone-text; the default state alone passes both."""
+        code, out = run_main("live", GAPS, "--json", "--only", "phone,craft")
+        checks = by_id(json.loads(out))
+        for cid in ("live.phone-text", "live.text-collision"):
+            self.assertEqual(checks[cid]["status"], "pass", (cid, checks[cid]["summary"]))
+        code, out = run_main("live", GAPS, "--json", "--only", "phone,craft",
+                             "--state", "cut=?fixture=cut", "--state", "overprint=?fixture=overprint")
+        checks = by_id(json.loads(out))
+        self.assertEqual(code, 1)
+        self.assertEqual(checks["live.phone-text"]["status"], "fail", checks["live.phone-text"])
+        self.assertIn("state cut", checks["live.phone-text"]["summary"])
+        clipped = " ".join(checks["live.phone-text"]["details"])
+        self.assertIn("runs off the screen edge", clipped, "the aria-hidden readout")
+        self.assertIn("its ground runs off the screen edge", clipped, "a pill whose words fit, its ground cut")
+        self.assertEqual(checks["live.text-collision"]["status"], "fail", checks["live.text-collision"])
+        self.assertIn("state overprint", checks["live.text-collision"]["summary"])
+        self.assertEqual(checks["live.text-edge"]["status"], "fail", checks["live.text-edge"])
+
+    def test_selectors_lists_the_controls(self):
+        """Gap 5: every visible control with a selector that matches it alone, its role and what the
+        hand can do; a hidden control is counted, not listed."""
+        code, out = run_main("selectors", GAPS, "--json")
+        self.assertEqual(code, 0, out[:2000])
+        rep = json.loads(out)
+        rows = {c["selector"]: c for c in rep["controls"]}
+        self.assertIn("drag", rows["#knob"]["hand"])
+        self.assertEqual(rows["#knob"]["role"], "slider")
+        self.assertEqual(rows["#knob"]["name"], "Water-at line")
+        self.assertIn("click", rows["#back"]["hand"])
+        self.assertGreaterEqual(rep["hidden"], 1)
+        self.assertNotIn("Never shown", [c["name"] for c in rep["controls"]])
+        log = [c for c in rep["controls"] if c["name"] == "Log"]
+        self.assertEqual(len(log), 1, rep["controls"])
+        # each selector, even a path for a control with no id, matches exactly one element
+        t = check.Target(GAPS)
+        with t, check.Browser(check.find_chrome(), 300) as b:
+            check.enable_domains(b)
+            check.load_ready(b, t, check.DESKTOP, "#ready", settle_ms=200)
+            for sel in rows:
+                self.assertEqual(b.eval("document.querySelectorAll(%s).length" % json.dumps(sel)), 1, sel)
+            # negative control: a selector that is not unique is caught by the same count
+            self.assertGreater(b.eval("document.querySelectorAll('td').length"), 1)
 
 
 def processes():

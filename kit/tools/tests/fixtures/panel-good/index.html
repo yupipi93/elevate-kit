@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en" data-el-profile="panel" data-el-ready="#rows tr, #empty:not([hidden]), #error:not([hidden]), #loading:not([hidden])">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fleet panel</title>
+<link rel="stylesheet" href="panel.css">
+<script src="panel.js" defer></script>
+</head>
+<body>
+<header class="bar">
+  <h1>Fleet panel</h1>
+  <label class="filter">Filter <input id="q" type="search"></label>
+  <button type="button" id="theme" data-el-theme-toggle>Theme</button>
+  <button type="button" id="dead">Export</button>
+  <span id="status" role="status" hidden></span>
+</header>
+<main>
+  <noscript><p>This panel needs JavaScript to read the fleet data.</p></noscript>
+  <p class="lead">Machines in the fleet, their region and what they cost this month.</p>
+  <div id="loading" class="box loading" hidden><p>Reading the fleet data from the server.</p></div>
+  <div id="empty" class="box" hidden><p>No machines match this filter yet. Add one to start the fleet.</p></div>
+  <div id="error" class="box error" hidden><p>The data source failed to answer. Try again in a moment.</p>
+    <button type="button" id="retry">Retry</button></div>
+  <p id="stale" class="box stale" hidden>These figures are three hours old: the data source is late.</p>
+  <div class="scroller">
+    <table>
+      <thead><tr><th>Name</th><th>Region</th><th class="num">Cost</th><th>State</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+</main>
+</body>
+</html>

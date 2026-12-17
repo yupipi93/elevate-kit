@@ -1,0 +1,2 @@
+/* A tool's own stylesheet, loaded BEFORE elevate.css: its html ground must still win. */
+html { background-color: rgb(10, 20, 30); color: rgb(230, 230, 230); }

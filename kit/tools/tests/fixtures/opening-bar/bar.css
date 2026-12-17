@@ -1,0 +1,5 @@
+body { margin: 0; padding: 24px; font: 16px sans-serif; }
+.track { width: 800px; height: 40px; background: #eee; }
+.bar { width: 800px; height: 40px; background: #c00; transform-origin: left; animation: grow 2s linear both; }
+@keyframes grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@media (prefers-reduced-motion: reduce) { .bar { animation: none; } }

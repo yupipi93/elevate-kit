@@ -1,0 +1,15 @@
+/* Test themes for the state flood (data-el-theme-hold). */
+[data-el-theme-def="calm"] {
+  --el-bg: #eef3ee;
+  --el-ink: #13201a;
+}
+[data-el-theme-def="failing"] {
+  --el-bg: #4a0d0d;
+  --el-ink: #fde9e4;
+  --el-muted: #e7b7ac;
+  --el-accent: #ffb199;
+  --el-accent-ink: #2a0606;
+  --el-surface: #5c1414;
+  --el-line: rgb(253 233 228 / 0.2);
+}
+.row { padding: 6px 0; }

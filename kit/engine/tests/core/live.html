@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Elevate core test: live content and the state flood</title>
+<link rel="stylesheet" href="../../elevate.css">
+<link rel="stylesheet" href="test.css">
+<link rel="stylesheet" href="live.css">
+<script src="../../elevate.js"></script>
+</head>
+<body>
+<section class="band">
+  <h1>Live content</h1>
+  <p id="static" data-el-reveal>Parse-time content of the page.</p>
+  <div id="live" data-el-live></div>
+  <div id="feed" data-el-live="each"></div>
+  <div id="dead"></div>
+</section>
+</body>
+</html>

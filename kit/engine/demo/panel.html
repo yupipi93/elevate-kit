@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en" data-el-profile="panel">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Elevate demo: panel primitives</title>
+<link rel="stylesheet" href="../elevate.css">
+<link rel="stylesheet" href="../elevate-panel.css">
+<link rel="stylesheet" href="demo.css">
+<link rel="stylesheet" href="panel.css">
+<script src="../elevate.js"></script>
+<script src="../elevate-panel.js" defer></script>
+<script src="panel.js" defer></script>
+</head>
+<body>
+<header class="nav"><a href="index.html">Elevate demos</a><span class="here">Panels</span><button data-el-mode-toggle></button></header>
+<main class="tool">
+  <section class="tool-head">
+    <div>
+      <p class="kicker">Fleet costs, seeded fake data</p>
+      <h1>Today <strong id="total" data-el-count="live" data-el-flash>0.00</strong> <span class="unit">EUR</span></h1>
+      <p id="src" class="src" data-el-updated="" data-el-stale-after="12s">Data as of <time data-el-ago>never</time>, last good read <span data-el-at>none</span> <span data-el-stale-chip hidden>Stale: the source stopped answering</span></p>
+      <p id="state-line" class="state-line" role="status">All sources answer.</p>
+    </div>
+    <div class="controls">
+      <input id="q" type="search" placeholder="Filter machines (/)" aria-label="Filter machines" data-el-key="/">
+      <div class="row" role="group" aria-label="Simulate">
+        <button type="button" id="b-pause" data-el-key="p" aria-pressed="false">Stop the source (p)</button>
+        <button type="button" id="b-state" data-el-key="s">Next state (s)</button>
+        <button type="button" id="b-load" data-el-key="l">Reload rows (l)</button>
+      </div>
+      <p class="hint">Keys: <kbd>/</kbd> filter, <kbd>p</kbd> stop or start the fake source, <kbd>s</kbd> healthy, warning, failing, <kbd>l</kbd> skeleton then rows.</p>
+    </div>
+  </section>
+  <section class="kpis" aria-label="Summary">
+    <div class="kpi"><span class="kpi-label">Requests per minute</span><strong data-el-count="live" data-el-flash id="k-rpm">0</strong><span id="s-rpm" data-el-spark="1,1" data-el-label="Requests" data-el-spark-fill></span></div>
+    <div class="kpi"><span class="kpi-label">Errors per minute</span><strong data-el-count="live" data-el-flash id="k-err">0</strong><span id="s-err" data-el-spark="0,0" data-el-label="Errors"></span></div>
+    <div class="kpi"><span class="kpi-label">Budget used</span><strong id="k-bud">0%</strong><span class="kbar" id="b-bud" data-el-bar="0" data-el-num>of 400 EUR</span></div>
+  </section>
+  <div class="pane" id="pane">
+    <table class="el-table" data-el-density="compact" aria-busy="true" id="tbl">
+      <thead><tr><th scope="col">Machine</th><th scope="col">Zone</th><th scope="col" data-el-num>Cost today (EUR)</th><th scope="col" data-el-num>Share</th><th scope="col">Last 12 reads</th></tr></thead>
+      <tbody id="rows" data-el-live>
+        <tr class="el-skeleton"><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr class="el-skeleton"><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr class="el-skeleton"><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr class="el-skeleton"><td></td><td></td><td></td><td></td><td></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <noscript><p>This page fills its table with JavaScript; without it only the headings show.</p></noscript>
+</main>
+</body>
+</html>

@@ -1,0 +1,6 @@
+{"name": "filter", "url": "?fixture=full", "steps": [
+  {"wait_for": "#rows tr"}, {"shot": "loaded"},
+  {"hover": "#rows tr:nth-child(3)"}, {"shot": "hover"},
+  {"click": "#theme"}, {"shot": "dark"},
+  {"type": "#q", "text": "machine"}, {"key": "Enter"}, {"shot": "typed"}
+]}

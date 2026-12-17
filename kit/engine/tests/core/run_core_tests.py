@@ -820,9 +820,284 @@ def test_round2(b, base, shots):
     check('round2: no console errors', not errs, errs[:3])
 
 
+ROWS = """((id, n, tag) => { const box = document.getElementById(id); for (let i = 0; i < n; i++) {
+  const p = document.createElement('p'); p.className = 'row ' + tag; p.setAttribute('data-el-reveal', ''); p.textContent = tag + ' row ' + i; box.appendChild(p); } })(%r, %d, %r)"""
+OPS = "[...document.querySelectorAll(%r)].filter(e => e.getBoundingClientRect().top < innerHeight * 0.85).map(e => [parseFloat(getComputedStyle(e).opacity), e.classList.contains('is-in'), e.classList.contains('el-instant'), e.style.getPropertyValue('--el-delay')])"
+
+
+BG = "getComputedStyle(document.documentElement).getPropertyValue('--el-bg').trim().replace(/^rgba?\\(|\\)$/g, '').split(/[ ,/]+/).slice(0, 3).map(Number).join(',')"
+
+
+def test_live(b, base, shots):
+    print('live content: rows inserted after boot (data-el-live, panel profile, failsafe)')
+    b.viewport(1440, 900); b.media(False)
+    b.goto(base + 'live.html?nointro'); b.settle()
+    b.js(ROWS % ('live', 10, 'first')); b.js(ROWS % ('dead', 3, 'dead'))
+    b.pump(1.6)
+    first = b.js(OPS % '.first'); dead = b.js(OPS % '.dead')
+    check('live: rows inserted after ready get is-in and opacity 1', all(r[1] and r[0] > 0.99 for r in first), first[:3])
+    check('live: negative control, the same rows outside any live container stay at opacity 0', all(not r[1] and r[0] < 0.01 for r in dead), dead)
+    delays = b.js("[...document.querySelectorAll('.first')].map(e => parseFloat(e.style.getPropertyValue('--el-delay')) || 0)")
+    check('live: the arrival stagger stops after six rows (last delay <= 0.36 s)', max(delays) <= 0.36, delays)
+    check('live: at least six rows were in view (else the checks above prove little)', len(first) >= 6, len(first))
+    check('live: the arrival plays (first batch not instant)', not any(r[2] for r in first), first[:2])
+    b.js("document.getElementById('live').textContent = ''"); b.js(ROWS % ('live', 4, 'second')); b.js(ROWS % ('feed', 2, 'feed1'))
+    b.pump(0.15)
+    second = b.js(OPS % '.second')
+    check('live: a re-render after the arrival shows at once (no replay)', all(r[1] and r[2] for r in second), second)
+    b.pump(0.8); b.js(ROWS % ('feed', 2, 'feed2')); b.pump(0.15)
+    feed = b.js(OPS % '.feed2')
+    check('live: data-el-live="each" reveals every batch (not instant)', all(not r[2] for r in feed), feed)
+    # A late odometer and the destroy of removed content.
+    b.js("(() => { const s = document.createElement('span'); s.id = 'late-count'; s.setAttribute('data-el-count', ''); s.textContent = '512'; document.getElementById('live').appendChild(s); })()")
+    b.pump(2.6)
+    check('live: a late data-el-count is set up', b.js("document.querySelector('#late-count').classList.contains('el-odometer')"))
+    n0 = b.js("Elevate.instance(document.querySelector('#late-count'), 'count') ? 1 : 0")
+    b.js("document.querySelector('#late-count').remove()"); b.pump(0.3)
+    check('live: content removed from a live container is dropped (no errors)', n0 == 1 and not b.console(), b.console()[:2])
+    # State flood: a theme held by data, calm fade, contrast guard, released again.
+    bg0 = b.js(BG)
+    b.js("Elevate.theme.hold('failing')"); b.pump(0.35)
+    mid = [b.js(BG)]
+    cr = b.js("""(() => { const c = Elevate.theme.current.rgb; const L = (x) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+      return 0.2126 * f(x[0]) + 0.7152 * f(x[1]) + 0.0722 * f(x[2]); }; const a = L(c['--el-ink']) + 0.05, b2 = L(c['--el-bg']) + 0.05; return a > b2 ? a / b2 : b2 / a; })()""")
+    check('state flood: the hold fades calmly (mid-way after 0.35 s, not a jump)', mid[0] not in (bg0, '74,13,13'), mid[0])
+    check('state flood: ink keeps at least 4.5:1 on the ground during the fade', cr >= 4.4, round(cr, 2))
+    b.pump(1.3)
+    st = b.js("[" + BG + ", document.documentElement.getAttribute('data-el-theme-now'), document.documentElement.getAttribute('data-el-theme-hold'), Elevate.theme.held]")
+    check('state flood: Elevate.theme.hold reaches the theme and mirrors the attribute', st == ['74,13,13', 'failing', 'failing', 'failing'], st)
+    b.js("document.documentElement.removeAttribute('data-el-theme-hold')"); b.pump(1.6); b.settle()
+    back = b.js("[" + BG + ", Elevate.theme.held]")
+    check('state flood: removing the attribute gives the page back to its own theme', back == [bg0, None], (back, bg0))
+    b.js("Elevate.setReduced(true)"); b.js("document.documentElement.setAttribute('data-el-theme-hold', 'calm')"); b.pump(0.15)
+    calm = b.js(BG)
+    check('state flood: under reduced motion the attribute switches in one step', calm == '238,243,238', calm)
+    b.js("Elevate.setReduced(null); Elevate.theme.hold(null)"); b.pump(0.6)
+    errs = b.console()
+    check('live page: no console errors', not errs, errs[:3])
+    # Panel profile: the whole body is live.
+    b.goto(base + 'live-panel.html'); b.pump(0.3)
+    b.js(ROWS % ('anywhere', 3, 'pp')); b.pump(1.2)
+    pp = b.js(OPS % '.pp')
+    check('panel profile: rows inserted anywhere in the body are revealed', all(r[1] and r[0] > 0.99 for r in pp), pp)
+    # Failsafe: engine reached ready, then stopped; rows land late.
+    b.goto(base + 'live-failsafe.html', ready=False); b.pump(1.0)
+    early = b.js("[...document.querySelectorAll('#live-row, #dead-row')].map(e => parseFloat(getComputedStyle(e).opacity))")
+    b.pump(3.0)
+    late = b.js("[...document.querySelectorAll('#live-row, #dead-row')].map(e => parseFloat(getComputedStyle(e).opacity))")
+    check('failsafe: a late row in a live container is hidden at first (control that the test can fail)', early and early[0] < 0.01, early)
+    check('failsafe: the late row in a live container shows within 3 s of landing; outside stays hidden', late == [1, 0], late)
+
+
+def test_addon(b, base, shots):
+    print('add-on layer: blocked engine, no JS, own toggles, own ground')
+    b.viewport(1440, 900); b.media(False)
+    b.goto(base + 'addon.html'); b.pump(0.4)
+    bg = b.js("getComputedStyle(document.documentElement).backgroundColor")
+    check("add-on: the tool's own html ground wins over the engine's (loaded before it)", bg == 'rgb(10, 20, 30)', bg)
+    mode0 = b.js("document.documentElement.getAttribute('data-el-mode')")
+    b.js("document.getElementById('t-ext').click()"); b.pump(0.2)
+    check('add-on: an external toggle gets no engine click handler', b.js("document.documentElement.getAttribute('data-el-mode')") == mode0)
+    b.js("Elevate.theme.setMode(document.documentElement.getAttribute('data-el-mode') === 'dark' ? 'light' : 'dark')"); b.pump(0.2)
+    ext = b.js("[document.getElementById('t-ext').getAttribute('aria-pressed'), document.documentElement.getAttribute('data-el-mode'), document.getElementById('t-ext').textContent]")
+    check('add-on: an external toggle mirrors aria-pressed and keeps its own content', ext[0] == ('true' if ext[1] == 'dark' else 'false') and ext[2] == 'Own theme', ext)
+    b.js("Elevate.theme.setMode('system')")
+    vis = "Object.fromEntries(['t-empty','t-own','t-ext','t-sys','tbl','spark'].map(id => [id, getComputedStyle(document.getElementById(id)).display !== 'none' && document.getElementById(id).getClientRects().length > 0]))"
+    b.cmd('Emulation.setScriptExecutionDisabled', value=True)
+    try:
+        b.goto(base + 'addon.html', ready=False); b.pump(0.6)
+        v = b.js(vis)
+        check('no-js: the engine hides only its own empty and fixed-mode toggles', v == {'t-empty': False, 't-own': True, 't-ext': True, 't-sys': False, 'tbl': True, 'spark': True}, v)
+    finally:
+        b.cmd('Emulation.setScriptExecutionDisabled', value=False)
+    b.cmd('Network.enable')
+    try:
+        b.cmd('Network.setBlockedURLs', urls=['*elevate.js*', '*elevate-panel.js*'])
+        b.goto(base + 'addon.html', ready=False); b.pump(0.8)
+        v = b.js(vis)
+        hidden = b.js("[...document.querySelectorAll('body *')].filter(e => e.getClientRects().length && parseFloat(getComputedStyle(e).opacity) < 0.99).length")
+        text = b.js("document.body.innerText")
+        check('blocked engine: no element is hidden and every own control shows', hidden == 0 and v['t-own'] and v['t-ext'] and v['tbl'], (hidden, v))
+        check('blocked engine: the numbers are there as plain text', '1,240' in text, text[:80])
+        b.cmd('Network.setBlockedURLs', urls=['*elevate.js'])
+        b.events = []
+        b.goto(base + 'addon.html', ready=False); b.pump(0.8)
+        warn = [w for w in b.console(('warning',)) if 'elevate-panel.js needs' in w]
+        check('blocked core, panel file loaded: one warning, no error, content visible', warn and not b.console() and '1,240' in b.js('document.body.innerText'), (warn, b.console()[:2]))
+    finally:
+        b.cmd('Network.setBlockedURLs', urls=[])
+        b.cmd('Network.disable')
+
+
+STRIP = """(sel => [...document.querySelectorAll(sel + ' .el-odo-strip')].map(s => { const m = new DOMMatrix(getComputedStyle(s).transform); const h = s.getBoundingClientRect().height; return Math.round(-m.m42 / (h / 11) * 100) / 100; }))(%r)"""
+
+
+def test_panel(b, base, shots):
+    print('panel primitives (elevate-panel.js / .css)')
+    b.viewport(1440, 900); b.media(False)
+    b.goto(base + 'panel.html')
+    b.wait_for('!!(window.Elevate && Elevate.panel)', 10); b.pump(0.3)
+    t = b.js("[document.querySelector('#total').textContent, document.querySelector('#total').getAttribute('data-el-value'), !!document.querySelector('#total .el-odo')]")
+    check('live count: the first value shows as written, no roll from zero', t == ['1,240', '1240', False], t)
+    # Rows land after a fetch; their bars and sparklines are set up by the live container.
+    b.js("""(() => { const tb = document.getElementById('rows'); for (let i = 0; i < 30; i++) { const tr = document.createElement('tr');
+      tr.innerHTML = '<td>machine-' + i + '</td><td data-el-num data-el-bar="' + (i / 30) + '"><span data-el-count="live" data-el-flash>' + (100 + i) + '</span></td><td><span data-el-spark="' + [i, 3, 5, i % 7, 9].join(',') + '"></span></td>';
+      tb.appendChild(tr); } })()""")
+    b.pump(0.4)
+    rows = b.js("[document.querySelectorAll('#rows .el-spark').length, getComputedStyle(document.querySelector('#rows tr:nth-child(16) td:nth-child(2)')).getPropertyValue('--el-v').trim()]")
+    check('live rows: late rows get their sparklines and bars', rows[0] == 30 and rows[1] == '0.5', rows)
+    h0 = b.js("document.querySelector('#rows tr').getBoundingClientRect().height")
+    b.js("document.querySelector('#rows tr span[data-el-count]').textContent = '187'"); b.pump(0.1)
+    h1 = b.js("document.querySelector('#rows tr').getBoundingClientRect().height")
+    check('live count: a row does not change height when its number starts rolling', abs(h0 - h1) < 0.5, (h0, h1))
+    # Updates arrive faster than the roll: carry on from where the digits are.
+    b.js("document.querySelector('#total').textContent = '1,300'"); b.pump(0.25)
+    mid = b.js(STRIP % '#total')
+    b.js("document.querySelector('#total').textContent = '1,250'"); b.pump(0.05)
+    after = b.js(STRIP % '#total')
+    b.pump(1.0)
+    end = b.js(STRIP % '#total') + [b.js("document.querySelector('#total').getAttribute('data-el-value')")]
+    check('live count: a new value mid-roll starts from the current digits, not from zero', mid and after and 0.5 < mid[2] < 9.9 and after[2] > 0.5 and abs(after[2] - mid[2]) < 2.5, (mid, after))
+    check('live count: a lower value rolls down and settles on 1,250 (data-el-value plain)', end[:4] == [1, 2, 5, 0] and end[4] == '1250', end)
+    fl = b.js("[...document.querySelector('#total').classList].filter(c => /^el-(up|down|changed)$/.test(c))")
+    check('flash: a falling number gets el-down', fl == ['el-down'], fl)
+    b.pump(1.4)
+    check('flash: the tint is gone after its time', not b.js("document.querySelector('#total').matches('.el-up, .el-down, .el-changed')"))
+    b.js("document.querySelectorAll('#rows span[data-el-count]').forEach((s, i) => { s.textContent = String(500 + i); })"); b.pump(0.2)
+    nflash = b.js("document.querySelectorAll('#rows .el-up, #rows .el-down, #rows .el-changed').length")
+    check('flash: a storm of 30 changes rings at most 8 per second', 1 <= nflash <= 8, nflash)
+    # Stale marker.
+    b.js("document.getElementById('src').setAttribute('data-el-updated', new Date(Date.now() - 200000).toISOString())"); b.pump(0.2)
+    s1 = b.js("[document.getElementById('src').getAttribute('data-el-age'), document.querySelector('#src [data-el-ago]').textContent, document.querySelector('#src [data-el-at]').textContent, document.querySelector('#src [data-el-stale-chip]').hidden, getComputedStyle(document.querySelector('#src [data-el-stale-chip]')).display]")
+    check('stale: an old update shows stale, the age, the last good time and the chip', s1[0] == 'stale' and s1[1] == '3 min ago' and len(s1[2]) >= 4 and s1[3] is False and s1[4] != 'none', s1)
+    b.js("document.getElementById('src').setAttribute('data-el-updated', String(Date.now() - 60000))"); b.pump(0.2)
+    check('stale: half way to the limit is aging (epoch milliseconds accepted)', b.js("document.getElementById('src').getAttribute('data-el-age')") == 'aging')
+    b.js("Elevate.panel.touch('#src')"); b.pump(0.2)
+    s2 = b.js("[document.getElementById('src').getAttribute('data-el-age'), document.querySelector('#src [data-el-ago]').textContent, document.querySelector('#src [data-el-stale-chip]').hidden]")
+    check('stale: touch() makes it fresh and hides the chip', s2 == ['fresh', 'just now', True], s2)
+    # Bars.
+    b.js("document.getElementById('bar').setAttribute('data-el-bar', '31/50')"); b.pump(0.1)
+    check('bar: a/b form sets --el-v', b.js("getComputedStyle(document.getElementById('bar')).getPropertyValue('--el-v').trim()") == '0.62')
+    b.js("document.getElementById('bar').setAttribute('data-el-bar', 'lots')"); b.pump(0.1)
+    w = [x for x in b.console(('warning',)) if 'data-el-bar="lots"' in x]
+    check('bar: a value that is not a share warns (negative control)', len(w) == 1, w)
+    # Sparkline.
+    sp = b.js("[document.querySelectorAll('#spark path').length, document.getElementById('spark').getAttribute('aria-label'), document.querySelector('#spark .el-spark-dot').getAttribute('d')]")
+    check('spark: line, area and last point drawn, label says first, last, low, high', sp[0] == 3 and sp[1] == 'Cost: 5 points, from 3 to 12, low 3, high 12' and sp[2].startswith('M100 '), sp)
+    d0 = b.js("document.querySelector('#spark .el-spark-line').getAttribute('d')")
+    b.js("Elevate.panel.spark('#spark', [12, 9, 4, 5, 3])"); b.pump(0.1)
+    d1 = b.js("document.querySelector('#spark .el-spark-line').getAttribute('d')")
+    b.pump(0.6)
+    d2 = b.js("[document.querySelector('#spark .el-spark-line').getAttribute('d'), document.getElementById('spark').getAttribute('data-el-spark')]")
+    check('spark: new values morph (mid-way frame differs from both ends)', d1 not in (d0, d2[0]), (d0, d1, d2))
+    check('spark: ends on the new values and mirrors the attribute', d2[1] == '12,9,4,5,3' and d2[0].startswith('M0 2.5'), d2)
+    # Table: sticky header inside its pane, tabular numerals, numbers to the end.
+    b.js("document.getElementById('pane').scrollTop = 400"); b.pump(0.2)
+    tb = b.js("""(() => { const th = document.querySelector('#tbl thead th'), pane = document.getElementById('pane'), num = document.querySelector('#rows td[data-el-num]');
+      return [Math.round(th.getBoundingClientRect().top - pane.getBoundingClientRect().top), getComputedStyle(th).backgroundColor, getComputedStyle(num).fontVariantNumeric, getComputedStyle(num).textAlign, Math.round(document.querySelector('#rows tr').getBoundingClientRect().height)]; })()""")
+    check('table: the header sticks to the top of its scrolling pane on an opaque ground', tb[0] == 0 and 'rgba(0, 0, 0, 0)' not in tb[1], tb)
+    check('table: numbers are tabular and end aligned, rows 40 px', tb[2] == 'tabular-nums' and tb[3] == 'end' and tb[4] == 40, tb)
+    # Skeleton.
+    sk = b.js("[getComputedStyle(document.getElementById('skel')).animationName, getComputedStyle(document.getElementById('skel')).color, getComputedStyle(document.querySelector('#skelrow td'), '::before').animationName, Math.round(document.getElementById('skelrow').getBoundingClientRect().height)]")
+    check('skeleton: pulses, hides its placeholder text, a skeleton row keeps the row height', sk[0] == 'el-skeleton' and sk[1] == 'rgba(0, 0, 0, 0)' and sk[2] == 'el-skeleton' and sk[3] == 40, sk)
+    # Keys.
+    KEY = "document.dispatchEvent(new KeyboardEvent('keydown', Object.assign({ key: %r, bubbles: true, cancelable: true }, %s)))"
+    b.js("window.__r = 0; document.getElementById('refresh').addEventListener('click', () => window.__r++); document.activeElement.blur()")
+    b.js(KEY % ('/', '{}')); b.pump(0.05)
+    check('keys: "/" focuses the filter (data-el-key)', b.js("document.activeElement.id") == 'q')
+    b.js("document.getElementById('q').dispatchEvent(new KeyboardEvent('keydown', { key: 'r', bubbles: true, cancelable: true }))")
+    check('keys: a letter typed in a field never fires a shortcut', b.js('window.__r') == 0)
+    b.js("document.activeElement.blur()"); b.js(KEY % ('r', '{ ctrlKey: true }'))
+    check('keys: a modifier combination is ignored', b.js('window.__r') == 0)
+    b.js(KEY % ('r', '{}'))
+    check('keys: "r" clicks the refresh button', b.js('window.__r') == 1)
+    b.js("window.__h = 0; Elevate.panel.keys({ '?': { run: () => { window.__h++; }, label: 'Help' } })"); b.js(KEY % ('?', '{ shiftKey: true }'))
+    lst = b.js("Elevate.panel.keys.list().map(k => k.key + ':' + k.label).join('|')")
+    check('keys: Elevate.panel.keys map runs, and list() names every shortcut', b.js('window.__h') == 1 and '?:Help' in lst and '/:Filter' in lst and 'r:Refresh' in lst, lst)
+    check('keys: aria-keyshortcuts is set', b.js("document.getElementById('refresh').getAttribute('aria-keyshortcuts')") == 'r')
+    # Reduced motion.
+    b.js("Elevate.setReduced(true)")
+    b.js("document.querySelector('#total').textContent = '1,999'"); b.pump(0.15)
+    red = b.js("[" + (STRIP % '#total') + ", getComputedStyle(document.querySelector('#total')).animationName, getComputedStyle(document.querySelector('#total')).backgroundColor, getComputedStyle(document.getElementById('skel')).animationName]")
+    check('reduced: the number swaps with no roll, the tint holds still, the skeleton is still', red[0] == [1, 9, 9, 9] and red[1] == 'none' and red[2] != 'rgba(0, 0, 0, 0)' and red[3] == 'none', red)
+    b.js("Elevate.setReduced(null)")
+    b.shot(os.path.join(shots, 'panel-01.png'))
+    errs = b.console()
+    check('panel page: no console errors (strict CSP)', not errs, errs[:3])
+
+
+PATCH_RENDER = """((ids, word) => ids.map(id => '<li data-id="' + id + '" class="row"><span class="t">' + id + ' ' + word + '</span>'
+  + '<button type="button" class="ack" data-n="' + id + '">Ack ' + id + '</button></li>').join('') + '<li><button type="button" class="more">More</button></li>')"""
+
+
+def test_patch(b, base, shots):
+    print('Elevate.panel.patch: a live list re-rendered in place keeps the keyboard focus')
+    b.viewport(1440, 900); b.media(False)
+    b.goto(base + 'panel.html')
+    b.wait_for('!!(window.Elevate && Elevate.panel)', 10); b.pump(0.2)
+    b.js("window.__render = " + PATCH_RENDER + "; const ol = document.createElement('ol'); ol.id = 'plist'; document.querySelector('main').appendChild(ol);"
+         "Elevate.panel.patch(ol, __render(['a', 'b', 'c'], 'calm'));"
+         "document.querySelector('#plist [data-n=b]').classList.add('el-in'); document.querySelector('#plist [data-n=b]').focus(); window.__btn = document.activeElement;")
+    check('patch: first render builds the list', b.js("document.querySelectorAll('#plist > li').length") == 4)
+    # A packet changes the words of every item and adds one at the top.
+    b.js("Elevate.panel.patch('#plist', __render(['z', 'a', 'b', 'c'], 'dry'))")
+    st = b.js("""[document.activeElement === window.__btn, document.activeElement.getAttribute('data-n'),
+      [...document.querySelectorAll('#plist > li')].map(li => li.getAttribute('data-id') || 'more').join(','),
+      document.querySelector('#plist [data-id=b] .t').textContent, window.__btn.classList.contains('el-in')]""")
+    check('patch: the focused button keeps its element and the focus while its words change around it',
+          st[0] and st[1] == 'b' and st[2] == 'z,a,b,c,more' and st[3] == 'b dry' and st[4], st)
+    b.js("Elevate.panel.patch('#plist', __render(['a', 'c'], 'dry'))")
+    st = b.js("[[...document.querySelectorAll('#plist > li')].map(li => li.getAttribute('data-id') || 'more').join(','), document.activeElement === window.__btn]")
+    check('patch: removed keys leave the list (the focus goes with its item)', st[0] == 'a,c,more' and not st[1], st)
+    b.js("document.querySelector('#plist .more').focus(); window.__more = document.activeElement; Elevate.panel.patch('#plist', __render(['c', 'a'], 'cold'))")
+    check('patch: an item without a key matches by order (the "more" button keeps the focus)', b.js("document.activeElement === window.__more"))
+    # Negative control: the same packet written with innerHTML loses the focus.
+    b.js("document.querySelector('#plist [data-n=a]').focus(); window.__btn = document.activeElement;"
+         "document.getElementById('plist').innerHTML = __render(['c', 'a'], 'warm')")
+    check('patch: negative control, innerHTML of the same packet drops the focus', b.js("document.activeElement !== window.__btn && document.activeElement === document.body"))
+    b.js("document.getElementById('plist').remove()")
+    errs = b.console()
+    check('patch: no console errors', not errs, errs[:3])
+
+
+def test_panel_size(b, base, shots):
+    print('panel file size budget')
+    import gzip
+    budget = 8192
+    fits = lambda data: len(gzip.compress(data, 9)) < budget
+    with open(os.path.join(ENGINE, 'elevate-panel.js'), 'rb') as f:
+        js = f.read()
+    check('size: elevate-panel.js is under 8 KB gzip', fits(js), len(gzip.compress(js, 9)))
+    check('size: negative control, 9 KB of incompressible bytes fails the same rule', not fits(os.urandom(9216)))
+
+
+def test_panel_demo(b, base, shots):
+    print('demo/panel.html in light and dark')
+    demo = base.replace('tests/core/', 'demo/')
+    b.viewport(1440, 900); b.media(False)
+    for mode in ('light', 'dark'):
+        b.goto(demo + 'panel.html', ready=False); b.js("localStorage.setItem('el-mode', %r)" % mode)
+        b.goto(demo + 'panel.html')
+        ok = b.wait_for("document.querySelectorAll('#rows tr[id]').length === 24 && document.querySelectorAll('#rows .el-spark').length === 24", 10)
+        b.pump(4.5)
+        st = b.js("""[document.documentElement.getAttribute('data-el-mode'), document.documentElement.getAttribute('data-el-theme-now'),
+          document.getElementById('src').getAttribute('data-el-age'), document.querySelectorAll('#rows [data-el-bar]').length,
+          !!document.querySelector('#rows .el-odo'), document.getElementById('total').getAttribute('data-el-value')]""")
+        check('demo %s: 24 rows with bars and sparklines, live numbers rolling, fresh source' % mode,
+              ok and st[0] == mode and st[1] == 'calm' and st[2] == 'fresh' and st[3] == 24 and st[4] and float(st[5]) > 0, st)
+        b.shot(os.path.join(shots, 'panel-demo-%s.png' % mode))
+        b.js("document.getElementById('b-state').click(); document.getElementById('b-state').click()"); b.pump(2.0); b.settle()
+        b.shot(os.path.join(shots, 'panel-demo-%s-failing.png' % mode))
+        check('demo %s: the state flood reaches failing' % mode, b.js("document.documentElement.getAttribute('data-el-theme-now')") == 'failing')
+        errs = b.console()
+        check('demo %s: no console errors' % mode, not errs, errs[:3])
+    b.js("localStorage.removeItem('el-mode')")
+
+
 TESTS = [('scenes', test_scenes), ('debug', test_debug), ('reduced', test_reduced), ('nojs', test_nojs), ('phone', test_phone),
          ('reveal', test_reveal_page), ('intro', test_intro), ('mistakes', test_mistakes), ('file', test_file_url),
-         ('contrast', test_theme_contrast), ('nav', test_navigation), ('deeplink', test_deeplink_intro), ('failsafe', test_failsafe), ('round2', test_round2)]
+         ('contrast', test_theme_contrast), ('nav', test_navigation), ('deeplink', test_deeplink_intro), ('failsafe', test_failsafe), ('round2', test_round2),
+         ('live', test_live), ('addon', test_addon), ('panel', test_panel), ('patch', test_patch), ('panelsize', test_panel_size), ('paneldemo', test_panel_demo)]
 
 
 def main():

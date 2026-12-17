@@ -58,20 +58,21 @@
     <h1 class="keep" data-i18n="hero.title">Your page, <em>elevated</em>.</h1>
     <p class="lede keep" data-i18n="hero.lede">A free kit for AI agents. Give yours one line: a crew of roles designs, builds and judges your website until it performs.</p>
     <!-- The proof at rest: a real page built by the kit, floating and tilting toward the hand; it
-         turns every few seconds to the next of the four worlds. -->
+         turns every few seconds to the next of the five worlds. -->
     <div class="hero-art" aria-hidden="true" data-w="0">
       <div class="ha-tilt">
         <div class="ha-sheet">
-          <div class="ha-bar"><i></i><i></i><i></i><span class="ha-url"><b class="u0">selva.shop</b><b class="u1">lumen.lamp</b><b class="u2">raiz14.org</b><b class="u3">marea.studio</b></span></div>
+          <div class="ha-bar"><i></i><i></i><i></i><span class="ha-url"><b class="u0">selva.shop</b><b class="u1">lumen.lamp</b><b class="u2">raiz14.org</b><b class="u3">marea.studio</b><b class="u4">invernadero.panel</b></span></div>
           <div class="ha-faces">
             <div class="ha-face hf-0 is-on"><img src="/img/art-selva.webp" width="860" height="670" alt=""><span class="ha-name">Selva</span></div>
             <div class="ha-face hf-1"><img src="/img/art-lumen.webp" width="670" height="810" alt=""><span class="ha-name">Lumen</span></div>
             <div class="ha-face hf-2"><img src="/img/art-raiz.webp" width="800" height="680" alt=""><span class="ha-name">Raíz</span></div>
             <div class="ha-face hf-3"><img src="/img/art-estudio.webp" width="730" height="690" alt=""><span class="ha-name">Marea</span></div>
+            <div class="ha-face hf-4"><img src="/img/art-invernadero.webp" width="820" height="570" alt=""><span class="ha-name">Invernadero</span></div>
           </div>
           <i class="ha-light"></i>
         </div>
-        <span class="ha-badge"><small data-i18n="ha.badge">judged</small><b class="s0">7.8</b><b class="s1">8.0</b><b class="s2">7.7</b><b class="s3">7.2</b></span>
+        <span class="ha-badge"><small data-i18n="ha.badge">judged</small><b class="s0">7.8</b><b class="s1">8.0</b><b class="s2">7.7</b><b class="s3">7.2</b><b class="s4">8.5</b></span>
       </div>
     </div>
     <div class="prompt keep" id="copy">
@@ -81,9 +82,10 @@
         <button type="button" class="copy" data-copy="prompt-line" aria-describedby="prompt-label"><span data-i18n="copy">Copy the line</span></button>
       </div>
       <p class="prompt-note" data-i18n="prompt.note">Write your site after “Website:”, or leave it and the agent works on the project it is in.</p>
+      <p class="prompt-tool" data-i18n="prompt.tool">Already have a tool, an admin panel or a dashboard? It is elevated in place, without breaking it: the agent keeps a copy, compares before and after, and changes only the presentation layer.</p>
       <p class="copy-status" role="status" aria-live="polite"></p>
     </div>
-    <p class="hero-links"><a href="#road" data-i18n="hero.see">See four sites it built</a><a href="#crew" data-i18n="hero.how">What happens after you paste it</a><a href="{{repo_url}}" rel="noopener" data-i18n="hero.src">Read the code on GitHub</a></p>
+    <p class="hero-links"><a href="#road" data-i18n="hero.see">See five worlds it built</a><a href="#crew" data-i18n="hero.how">What happens after you paste it</a><a href="{{repo_url}}" rel="noopener" data-i18n="hero.src">Read the code on GitHub</a></p>
   </div>
 </section>
 
@@ -154,13 +156,13 @@
   </div>
 </section>
 
-<!-- 3 The road: four worlds side by side, one per example, then the plain page waiting. -->
+<!-- 3 The road: five worlds side by side, one per example (four sites, then a panel), then the plain page waiting. -->
 <section class="road" id="road" data-el-scene="horizontal" data-el-ratio="1.3" data-el-phone="pin">
   <div class="el-track">
     <div class="el-panel p-lead">
       <p class="kicker" data-i18n="road.kicker">Built by the kit, one line each</p>
-      <h2 data-i18n="road.title">Four sites, <em>four worlds</em>.</h2>
-      <p class="road-p" data-i18n="road.p">Each one made by the same crew for a client invented to test it. Walk through; open any.</p>
+      <h2 data-i18n="road.title">Five builds, <em>five worlds</em>.</h2>
+      <p class="road-p" data-i18n="road.p">Four sites and one working panel, each made by the same crew for a client invented to test it. Walk through; open any.</p>
       <div class="lead-sheet" aria-hidden="true"><img src="/img/ex-selva.webp" width="1200" height="750" alt="" loading="lazy"><span class="ls-badge">7.8</span></div>
       <svg class="ground g-flat" viewBox="0 0 400 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40 L400 40 L400 100 L0 100 Z"/></svg>
     </div>
@@ -229,6 +231,23 @@
       <div class="tickets" aria-hidden="true"><i class="tk tk-1">Ola</i><i class="tk tk-2">Coral</i><i class="tk tk-3">Bruma</i><i class="tk tk-4">Arena</i><i class="tk tk-5">Faro</i><i class="tk tk-6">Alga</i><i class="tk tk-7">Sal</i></div>
     </article>
 
+    <article class="el-panel world w-inv" data-el-theme="invernadero" aria-labelledby="t-inv">
+      <svg class="edge" viewBox="0 0 40 100" preserveAspectRatio="none" aria-hidden="true"><path d="M40 0 L16 0 L16 24 L22 24 L22 26 L16 26 L16 50 L22 50 L22 52 L16 52 L16 76 L22 76 L22 78 L16 78 L16 100 L40 100 Z"/></svg>
+      <div class="glazing" aria-hidden="true"></div>
+      <div class="w-copy">
+        <p class="w-tag" data-i18n="inv.tag">A tool, not a site</p>
+        <h3 id="t-inv" class="w-name">Invernadero</h3>
+        <p class="w-kind" data-i18n="inv.kind">A glasshouse monitor</p>
+        <p class="w-line" data-i18n="inv.p">Twelve benches in one look: which one needs water first, and which one gets cold tonight.</p>
+        <a class="w-open" href="/examples/invernadero/" data-i18n="inv.open">Open Invernadero</a>
+      </div>
+      <a class="still plan" href="/examples/invernadero/" tabindex="-1" aria-hidden="true">
+        <img src="/img/art-invernadero.webp" width="820" height="570" alt="" loading="lazy">
+        <span class="scrub"><b>17:00</b></span>
+      </a>
+      <svg class="ground g-inv" viewBox="0 0 1200 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40 L1200 40 L1200 100 L0 100 Z"/></svg>
+    </article>
+
     <div class="el-panel p-exit paper-world" data-el-theme="base">
       <div class="exit-copy">
         <p class="kicker" data-i18n="exit.kicker">Next on the road</p>
@@ -286,8 +305,8 @@
           <div class="f-text"><h3><span class="f-n">04</span> <span data-i18n="part.4.t">The check tool</span></h3><p data-i18n="part.4.p">A film of the page and measured liveness. It passes, or says what to fix.</p></div>
         </li>
         <li class="floor f-5">
-          <div class="f-art f-cards" aria-hidden="true"><img src="/img/art-selva.webp" width="860" height="670" alt=""><img src="/img/art-lumen.webp" width="670" height="810" alt=""><img src="/img/art-raiz.webp" width="800" height="680" alt=""><img src="/img/art-estudio.webp" width="730" height="690" alt=""></div>
-          <div class="f-text"><h3><span class="f-n">05</span> <span data-i18n="part.5.t">Four examples</span></h3><p data-i18n="part.5.p">Complete sites with their storyboards, for range, never to copy.</p></div>
+          <div class="f-art f-cards" aria-hidden="true"><img src="/img/art-selva.webp" width="860" height="670" alt=""><img src="/img/art-lumen.webp" width="670" height="810" alt=""><img src="/img/art-raiz.webp" width="800" height="680" alt=""><img src="/img/art-estudio.webp" width="730" height="690" alt=""><img src="/img/art-invernadero.webp" width="820" height="570" alt=""></div>
+          <div class="f-text"><h3><span class="f-n">05</span> <span data-i18n="part.5.t">Five examples</span></h3><p data-i18n="part.5.p">Four sites and a panel, with their storyboards, for range, never to copy.</p></div>
         </li>
       </ol>
     </div>
@@ -301,14 +320,15 @@
     <p class="kicker" data-i18n="top.kicker">Top floor</p>
     <h2 id="top-title" data-i18n="top.title">Copy the line. <em>Your agent takes it from here.</em></h2>
   </div>
-  <!-- The place: the four worlds return as lit buildings on the skyline of plain pages. -->
+  <!-- The place: the five worlds return as lit buildings on the skyline of plain pages. -->
   <div class="city-gap">
     <div class="horizon" aria-hidden="true"></div>
-    <nav class="skyline keep" aria-label="The four examples">
+    <nav class="skyline keep" aria-label="The five examples">
       <a class="win w-1" href="/examples/selva/"><img src="/img/art-selva.webp" width="860" height="670" alt="" loading="lazy"><span>Selva</span></a>
       <a class="win w-2" href="/examples/lumen/"><img src="/img/art-lumen.webp" width="670" height="810" alt="" loading="lazy"><span>Lumen</span></a>
       <a class="win w-3" href="/examples/raiz/"><img src="/img/art-raiz.webp" width="800" height="680" alt="" loading="lazy"><span>Raíz</span></a>
       <a class="win w-4" href="/examples/estudio/"><img src="/img/art-estudio.webp" width="730" height="690" alt="" loading="lazy"><span>Marea</span></a>
+      <a class="win w-5" href="/examples/invernadero/"><img src="/img/art-invernadero.webp" width="820" height="570" alt="" loading="lazy"><span>Inver&shy;nadero</span></a>
     </nav>
   </div>
   <div class="top-end keep">
@@ -333,7 +353,7 @@
     </details>
   </div>
   <footer class="foot keep">
-    <p data-i18n="foot.p">Version {{version}}, release {{release}}, {{kit_files}} files. This page was built with the kit it gives away, on the same engine. The four examples are made-up clients, invented to test the kit.</p>
+    <p data-i18n="foot.p">Version {{version}}, release {{release}}, {{kit_files}} files. This page was built with the kit it gives away, on the same engine. The five examples are made-up clients, invented to test the kit.</p>
   </footer>
 </section>
 

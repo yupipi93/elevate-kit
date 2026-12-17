@@ -3,6 +3,10 @@
 Read during the build. The scenes make the page perform; this file makes it look made by hand.
 Look reference: Wispr Flow (cream, ink, one green, italic serif, text on curves, rounded sheets).
 
+A tool (`Kind: tool`): the override table and the motion budget of `07-panels.md` replace C1,
+measure, section padding, radius ladder, colour shares, layout vocabulary, micro-interactions and
+details 2, 5, 6, 9, 10 and 12. C2, C3, C5, the tokens, the focus ring and the copy rules still hold.
+
 ## Type
 
 Two families: one display, one text (`01-direction.md` names them per sector); the italic of either

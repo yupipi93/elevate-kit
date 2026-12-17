@@ -43,3 +43,10 @@
   font-display: swap;
   src: url(/kit/fonts/files/bricolage-grotesque-latin-normal.woff2) format('woff2');
 }
+@font-face {
+  font-family: 'Nunito';
+  font-style: normal;
+  font-weight: 200 1000;
+  font-display: swap;
+  src: url(/kit/fonts/files/nunito-latin-normal.woff2) format('woff2');
+}

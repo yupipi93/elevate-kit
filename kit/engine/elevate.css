@@ -38,7 +38,8 @@
   --el-line: rgb(241 237 228 / 0.16);
   color-scheme: dark;
 }
-html {
+/* Zero specificity: a tool's own html rule always wins, wherever its stylesheet sits. */
+:where(html) {
   background-color: var(--el-bg);
   color: var(--el-ink);
 }
@@ -476,8 +477,13 @@ img.el-seq-poster {
 }
 
 /* ------------------------------------------------------------------ mode toggle icon */
-/* Without JavaScript the toggle cannot work, so it is not shown. */
-html:not(.el-js) [data-el-mode-toggle] {
+/* Without JavaScript only the toggles the engine itself drives are useless: the empty button it fills
+   with its icon, and the fixed-mode buttons. A button with its own content and no value, or
+   data-el-mode-toggle="external", belongs to the page and is never hidden by the engine. */
+html:not(.el-js) [data-el-mode-toggle]:empty,
+html:not(.el-js) [data-el-mode-toggle="system"],
+html:not(.el-js) [data-el-mode-toggle="light"],
+html:not(.el-js) [data-el-mode-toggle="dark"] {
   display: none;
 }
 .el-mode-icon {
@@ -545,6 +551,19 @@ html.el-js:not(.el-ready) [data-el-reveal],
 html.el-js:not(.el-ready) [data-el-reveal] .el-c,
 html.el-js:not(.el-ready) [data-el-reveal] .el-wi {
   animation: el-failsafe 0.01s linear 3s forwards;
+}
+/* Live content (data-el-live, or the whole page under data-el-profile="panel"): whatever happens to
+   the script, nothing inserted there stays hidden longer than 3 s after it lands. */
+html.el-js [data-el-live] [data-el-reveal]:not(.is-in):not(.el-scrub),
+html.el-js [data-el-live] [data-el-reveal]:not(.is-in):not(.el-scrub) :is(.el-c, .el-wi),
+html.el-js[data-el-profile="panel"] [data-el-reveal]:not(.is-in):not(.el-scrub),
+html.el-js[data-el-profile="panel"] [data-el-reveal]:not(.is-in):not(.el-scrub) :is(.el-c, .el-wi) {
+  animation: el-failsafe 0.01s linear 3s forwards;
+}
+/* Arrivals in a tool are short and barely travel: rows never slide over their neighbours. */
+:where([data-el-live], html[data-el-profile="panel"] body) {
+  --el-reveal-dur: 0.32s;
+  --el-rise: 6px;
 }
 @keyframes el-failsafe {
   to {

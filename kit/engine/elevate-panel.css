@@ -1,0 +1,185 @@
+/*
+ * Elevate 2 panel styles, elevate-panel.css (optional, goes with elevate-panel.js)
+ * Dense tables, in-cell bars, sparklines, skeleton rows, value flash and the stale marker.
+ * Nothing here hides content, with or without JavaScript. Colours come from the core tokens.
+ * Selectors wrapped in :where() have zero specificity, so a tool's own CSS wins without fights.
+ */
+
+/* ------------------------------------------------------------------ dense table */
+:where(.el-table) {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: var(--el-table-size, 0.875rem);
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+}
+:where(.el-table) :where(th, td) {
+  height: var(--el-row-h, 40px);
+  padding: 0 var(--el-cell-x, 0.75rem);
+  border-bottom: 1px solid var(--el-line);
+  text-align: start;
+  vertical-align: middle;
+}
+:where(.el-table[data-el-density="compact"]) { --el-row-h: 32px; --el-cell-x: 0.5rem; }
+:where(.el-table[data-el-density="relaxed"]) { --el-row-h: 48px; }
+/* The header sticks inside the scrolling pane (or the page) on an opaque ground. */
+:where(.el-table) :where(thead th) {
+  position: sticky;
+  top: var(--el-sticky-top, 0);
+  z-index: 1;
+  background-color: var(--el-table-head, var(--el-bg));
+  color: var(--el-muted);
+  font-size: 0.8em;
+  font-weight: 600;
+  white-space: nowrap;
+}
+:where(.el-table) :where(tbody tr) {
+  scroll-margin-top: calc(var(--el-sticky-top, 0px) + var(--el-row-h, 40px));
+}
+:where(.el-table) :where(tbody tr:hover) {
+  background-color: color-mix(in oklab, var(--el-ink) 4%, transparent);
+}
+:where(.el-table) :where(tbody tr[aria-selected="true"], tbody tr.is-selected) {
+  background-color: color-mix(in oklab, var(--el-accent) 12%, transparent);
+}
+:where(.el-table) :where(tbody tr:focus-visible) {
+  outline: 2px solid var(--el-accent);
+  outline-offset: -2px;
+}
+/* Numbers: right aligned, equal-width digits, never wrapped; the header aligns as its column. */
+:where([data-el-num]) {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* ------------------------------------------------------------------ in-cell bar */
+/* data-el-bar="0.62": a soft bar behind the cell's content; --el-bar-h: 3px for a thin underline. */
+:where([data-el-bar]) {
+  background-image: linear-gradient(var(--el-bar-color, color-mix(in oklab, var(--el-accent) 22%, transparent)), var(--el-bar-color, color-mix(in oklab, var(--el-accent) 22%, transparent)));
+  background-repeat: no-repeat;
+  background-position: left bottom;
+  background-size: calc(var(--el-v, 0) * 100%) var(--el-bar-h, 100%);
+  transition: background-size 0.3s var(--el-ease-out, ease-out);
+}
+
+/* ------------------------------------------------------------------ sparkline */
+:where([data-el-spark]) {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  vertical-align: middle;
+}
+.el-spark {
+  display: block;
+  flex: none;
+  width: var(--el-spark-w, 6em);
+  height: var(--el-spark-h, 1.4em);
+  overflow: visible;
+}
+.el-spark path {
+  fill: none;
+  stroke: var(--el-spark-ink, currentColor);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+.el-spark .el-spark-area {
+  fill: color-mix(in oklab, var(--el-spark-ink, currentColor) 12%, transparent);
+  stroke: none;
+}
+.el-spark .el-spark-dot {
+  stroke: var(--el-spark-dot, var(--el-accent));
+  stroke-width: 4.5;
+}
+
+/* ------------------------------------------------------------------ skeleton */
+/* A placeholder that keeps the final height: on any element, or on a table row (empty cells). */
+:where(.el-skeleton:not(tr)),
+:where(tr.el-skeleton) > :where(td, th)::before {
+  border-radius: 4px;
+  background-color: color-mix(in oklab, var(--el-ink) 9%, transparent);
+  animation: el-skeleton 1.6s ease-in-out infinite alternate;
+}
+:where(.el-skeleton:not(tr)) {
+  color: transparent;
+  user-select: none;
+}
+:where(tr.el-skeleton) > :where(td, th)::before {
+  content: "";
+  display: block;
+  height: 0.9em;
+  width: var(--el-skeleton-w, 70%);
+}
+@keyframes el-skeleton {
+  to { opacity: 0.45; }
+}
+
+/* ------------------------------------------------------------------ value flash */
+/* el-up, el-down (number moved) or el-changed (text moved): one tint that fades in 1.2 s. */
+.el-up,
+.el-changed {
+  --el-flash: var(--el-flash-up, color-mix(in oklab, var(--el-accent) 28%, transparent));
+}
+.el-down {
+  --el-flash: var(--el-flash-down, color-mix(in oklab, var(--el-ink) 16%, transparent));
+}
+.el-up,
+.el-down,
+.el-changed {
+  animation: el-flash var(--el-flash-dur, 1.2s) ease-out;
+}
+@keyframes el-flash {
+  from { background-color: var(--el-flash); }
+}
+
+/* ------------------------------------------------------------------ stale marker */
+/* data-el-age="fresh|aging|stale|unknown" is set on the element with data-el-updated. */
+:where([data-el-ago], [data-el-at]) {
+  font-variant-numeric: tabular-nums;
+}
+:where([data-el-age="stale"], [data-el-age="unknown"]) :where([data-el-ago]) {
+  color: var(--el-stale-ink, #a8431a);
+  font-weight: 600;
+}
+:where([data-el-age="stale"]) :where([data-el-stale-dim]) {
+  opacity: 0.6;
+}
+:where([data-el-stale-chip]) {
+  display: inline-block;
+  padding: 0.05em 0.5em;
+  border: 1px dashed currentColor;
+  border-radius: 999px;
+  color: var(--el-stale-ink, #a8431a);
+  font-size: 0.8em;
+  font-weight: 600;
+}
+:where([data-el-mode="dark"]) :where([data-el-stale-chip], [data-el-age="stale"] [data-el-ago], [data-el-age="unknown"] [data-el-ago]) {
+  color: var(--el-stale-ink, #f0a27a);
+}
+:where([data-el-stale-chip][hidden]) {
+  display: none;
+}
+
+/* ------------------------------------------------------------------ reduced motion */
+/* Values swap with no roll (the core), tints hold still for their time, skeletons do not pulse. */
+.el-reduced :is(.el-up, .el-down, .el-changed) {
+  animation: none;
+  background-color: var(--el-flash);
+}
+.el-reduced :is(.el-skeleton, tr.el-skeleton > td, tr.el-skeleton > th),
+.el-reduced tr.el-skeleton > :is(td, th)::before,
+.el-reduced [data-el-bar] {
+  animation: none;
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .el-skeleton,
+  tr.el-skeleton > :is(td, th)::before,
+  [data-el-bar] {
+    animation: none;
+    transition: none;
+  }
+}
