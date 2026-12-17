@@ -1484,6 +1484,13 @@ class KitGapsBrowserTest(unittest.TestCase):
         self.assertEqual(checks["live.text-collision"]["status"], "fail", checks["live.text-collision"])
         self.assertIn("state overprint", checks["live.text-collision"]["summary"])
         self.assertEqual(checks["live.text-edge"]["status"], "fail", checks["live.text-edge"])
+        # note 18: the count of each state, so a baseline with fewer states can be compared
+        self.assertEqual(checks["live.phone-text"]["measured"]["per_state"]["default"], 0)
+        self.assertGreaterEqual(checks["live.phone-text"]["measured"]["per_state"]["cut"], 1)
+        self.assertIn("(by state: default 0, cut ", checks["live.phone-text"]["summary"])
+        self.assertEqual(checks["live.text-collision"]["per_state"]["default"], 0)
+        self.assertGreaterEqual(checks["live.text-collision"]["per_state"]["overprint"], 1)
+        self.assertIn("by state: default 0", checks["live.text-collision"]["summary"])
 
     def test_selectors_lists_the_controls(self):
         """Gap 5: every visible control with a selector that matches it alone, its role and what the
@@ -1509,6 +1516,409 @@ class KitGapsBrowserTest(unittest.TestCase):
                 self.assertEqual(b.eval("document.querySelectorAll(%s).length" % json.dumps(sel)), 1, sel)
             # negative control: a selector that is not unique is caught by the same count
             self.assertGreater(b.eval("document.querySelectorAll('td').length"), 1)
+
+
+# ---------------------------------------------------------------------------
+# The second tool field test (2.1.1): film steps, states by steps, text counts, the lock, jscheck
+
+FIELD = os.path.join(FIX, "field-steps")
+HANG = os.path.join(FIX, "api-hang")
+
+
+class FieldTest2Test(unittest.TestCase):
+    """No browser: step fields, keys, states by steps, help texts, the lint hint, the lock, output."""
+
+    def tmp(self):
+        d = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, d)
+        return d
+
+    def write(self, body, name="s.json"):
+        path = os.path.join(self.tmp(), name)
+        with open(path, "w") as fh:
+            fh.write(body if isinstance(body, str) else json.dumps(body))
+        return path
+
+    def test_keys_with_modifiers(self):
+        self.assertEqual(check.parse_key("Shift+Tab"), (["shift"], "Tab"))
+        self.assertEqual(check.parse_key("Ctrl+Alt+a"), (["ctrl", "alt"], "a"))
+        self.assertEqual(check.parse_key("+"), ([], "+"))
+        self.assertEqual(check.parse_key("Ctrl++"), (["ctrl"], "+"))
+        self.assertEqual(check.parse_key("Enter"), ([], "Enter"))
+        # negative controls: an unknown modifier, an unknown key, a modifier with no key
+        for bad in ("Hyper+Tab", "Shift+Tabb", "Shift+"):
+            with self.assertRaises(check.UsageError, msg=bad):
+                check.parse_key(bad)
+
+    def test_new_step_fields_are_validated(self):
+        good = {"wait_ready": False, "steps": [
+            {"select": "#s", "value": "a"}, {"select": "#s", "label": "A"}, {"focus": "#f"}, {"clear": "#q"},
+            {"move": [10, 20]}, {"move": "away"}, {"move": "#row"}, {"key": "Shift+Tab"}, {"navigate": "#acct=2"},
+            {"hover": "#row", "region": "#chart"}, {"click": "#chip", "region": [0, 0, 100, 40]},
+            {"shot": "first", "blur": 8}]}
+        self.assertEqual(len(check.load_steps(self.write(good))[0]["steps"]), 12)
+        self.assertEqual(len(check.load_steps(os.path.join(FIELD, "steps-new.json"))[0]["steps"]), 12)
+        # negative controls: each malformed new field is refused before a browser starts
+        for bad in ({"select": "#s"}, {"select": "#s", "value": "a", "label": "A"}, {"select": "#s", "value": 3},
+                    {"focus": ""}, {"clear": [1, 2]}, {"move": "nowhere at all["[:0]}, {"move": [1]},
+                    {"key": "Super+Tab"}, {"navigate": ""}, {"hover": "#r", "region": [0, 0, 0, 10]},
+                    {"hover": "#r", "region": 5}, {"shot": "x", "blur": 0}, {"click": "#c", "blur": 4}):
+            with self.assertRaises(check.UsageError, msg=bad):
+                check.load_steps(self.write({"steps": [bad]}))
+        with self.assertRaises(check.UsageError):
+            check.load_steps(self.write({"wait_ready": "no", "steps": [{"wait": 1}]}))
+
+    def test_a_state_reached_by_steps(self):
+        states = check.parse_states(["stale=@" + os.path.join(FIELD, "stale-steps.json") + "|#stale-banner",
+                                     "empty=?fixture=empty"])
+        self.assertEqual(states[0][0], "stale")
+        self.assertEqual(states[0][2], "#stale-banner")
+        self.assertEqual(states[0].script["steps"][0], {"click": "#go-stale"})
+        self.assertIsNone(states[1].script)
+        self.assertEqual(states[1], ("empty", "?fixture=empty", None), "the URL form is unchanged")
+        # negative controls: a missing file, a file with two scripts, a file with a bad step
+        two = self.write([{"steps": [{"wait": 1}]}, {"steps": [{"wait": 1}]}])
+        bad = self.write({"steps": [{"jump": "#x"}]})
+        for spec in ("stale=@/no/such/steps.json", "stale=@" + two, "stale=@" + bad, "stale=@"):
+            with self.assertRaises(check.UsageError, msg=spec):
+                check.parse_states([spec])
+
+    def test_per_state_counts(self):
+        self.assertEqual(check.per_state_text({"default": 3, "stale": 2}), " (by state: default 3, stale 2)")
+        self.assertEqual(check.per_state_text({"default": 3}), "", "no state declared: nothing to compare")
+
+    def test_help_names_the_new_flags_steps_and_devices(self):
+        for cmd, words in (("film", ("select", "\"value\"", "\"label\"", "focus", "clear", "move", "Shift+Tab", "region",
+                                     "already pressed", "navigate", "blur", "wait_ready", "dark-<device>-NNN-y<scroll>.jpg",
+                                     "state-<name>-<device>.jpg", "tablet 820x1180", "small 1024x768", "zoom200", "NAME=@FILE",
+                                     "--no-browser-lock", "waited N s for the browser")),
+                           ("live", ("NAME=@FILE", "by state", "per_state")),
+                           ("selectors", ("--all", "--match", "tablet")),
+                           ("jscheck", ("SyntaxError", "--module", "never run"))):
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out), self.assertRaises(SystemExit):
+                check.parse_args([cmd, "--help"])
+            text = " ".join(out.getvalue().split())
+            for w in words:
+                self.assertIn(w, text, (cmd, w))
+        for name in ("tablet", "small", "zoom200"):
+            self.assertIn(name, check.DEVICES)
+        self.assertEqual(check.base_id("film.still.zoom200"), "film.still")
+
+    def test_lint_hint_when_every_asset_is_missing(self):
+        app = self.tmp()
+        os.makedirs(os.path.join(app, "templates"))
+        os.makedirs(os.path.join(app, "static"))
+        with open(os.path.join(app, "templates", "index.html"), "w") as fh:
+            fh.write('<!doctype html><html lang="en" data-el-profile="panel"><head><meta charset="utf-8">'
+                     '<meta name="viewport" content="width=device-width, initial-scale=1"><title>T</title>'
+                     '<link rel="stylesheet" href="/static/app.css"><script src="/static/app.js" defer></script>'
+                     '</head><body><h1>T</h1><button type="button" data-el-mode-toggle>Theme</button></body></html>')
+        for name, body in (("app.css", "@media (prefers-reduced-motion: reduce) { * { animation: none; } }"),
+                           ("app.js", "1;")):
+            with open(os.path.join(app, "static", name), "w") as fh:
+                fh.write(body)
+        code, out = run_main("lint", os.path.join(app, "templates"), "--json")
+        miss = by_id(json.loads(out))["lint.missing-asset"]
+        self.assertEqual(miss["status"], "fail")
+        self.assertIn("--root", miss["hint"])
+        self.assertIn("--map /static=", miss["hint"])
+        code, human = run_main("lint", os.path.join(app, "templates"))
+        self.assertEqual(" ".join(human.split()).count("Pass --root"), 1, "one hint, not one per asset")
+        # negative control: with the folders the URLs come from, nothing is missing and there is no hint
+        code, out = run_main("lint", os.path.join(app, "templates"), "--json", "--root", app,
+                             "--map", "/static=" + os.path.join(app, "static"))
+        miss = by_id(json.loads(out))["lint.missing-asset"]
+        self.assertEqual(miss["status"], "pass", miss)
+        self.assertNotIn("hint", miss)
+        # and one missing file among several found is a broken path, not a template: no hint
+        with open(os.path.join(app, "static", "page.html"), "w") as fh:
+            fh.write('<!doctype html><html lang="en"><head><link rel="stylesheet" href="app.css">'
+                     '<script src="gone.js"></script></head><body><h1>x</h1></body></html>')
+        code, out = run_main("lint", os.path.join(app, "static", "page.html"), "--json")
+        self.assertNotIn("hint", by_id(json.loads(out))["lint.missing-asset"])
+
+    def test_browser_lock_waits_and_says_so(self):
+        path = os.path.join(self.tmp(), "browser.lock")
+        holder = subprocess.Popen(
+            [sys.executable, "-c", "import sys, time; sys.path.insert(0, %r); import check; "
+             "check.browser_lock_acquire(%r); print('held', flush=True); time.sleep(2.5)" % (os.path.dirname(HERE), path)],
+            stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+        self.addCleanup(holder.stdout.close)
+        self.addCleanup(holder.wait)
+        self.assertEqual(holder.stdout.readline().strip(), b"held")
+        said = []
+        saved = dict(check.BROWSER_LOCK)
+        self.addCleanup(check.BROWSER_LOCK.update, saved)
+        # negative control first: turned off, it does not wait for the holder
+        check.BROWSER_LOCK.update(enabled=False, depth=0, fh=None)
+        t0 = time.time()
+        self.assertEqual(check.browser_lock_acquire(path, say=said.append), 0.0)
+        self.assertLess(time.time() - t0, 0.5)
+        check.BROWSER_LOCK.update(enabled=True)
+        with unittest.mock.patch.dict(os.environ, {"ELEVATE_NO_BROWSER_LOCK": ""}):
+            waited = check.browser_lock_acquire(path, poll=0.1, say=said.append)
+            try:
+                self.assertGreaterEqual(waited, 1.0)
+                self.assertTrue(any("another check.py run holds the browser" in m for m in said), said)
+                self.assertTrue(any(re.match(r"check\.py: waited \d+ s for the browser", m) for m in said), said)
+                self.assertEqual(check.browser_lock_acquire(path, say=said.append), 0.0, "re-entrant in one process")
+                check.browser_lock_release()
+            finally:
+                check.browser_lock_release()
+        self.assertEqual(check.BROWSER_LOCK["depth"], 0)
+
+    def test_output_is_line_flushed(self):
+        code = ("import sys; sys.path.insert(0, %r); import check; %s"
+                "print(sys.stdout.line_buffering, sys.stderr.line_buffering)" % (os.path.dirname(HERE), "%s"))
+        on = subprocess.run([sys.executable, "-c", code % "check.line_flush(); "], stdout=subprocess.PIPE).stdout
+        off = subprocess.run([sys.executable, "-c", code % ""], stdout=subprocess.PIPE).stdout
+        self.assertEqual(on.split(), [b"True", b"True"])
+        self.assertEqual(off.split(), [b"False", b"False"], "the control: a pipe is block buffered by default")
+        # in a log file, progress is one line per message with the time; on a terminal it overwrites
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err):
+            check.progress("film desktop 1/9", same_line=True)
+            check.progress("film desktop 2/9", same_line=True)
+            check.progress_end()
+        lines = err.getvalue().splitlines()
+        self.assertEqual(len(lines), 2, lines)
+        self.assertNotIn("\r", err.getvalue())
+
+        class Tty(io.StringIO):
+            def isatty(self):
+                return True
+        tty = Tty()
+        with contextlib.redirect_stderr(tty):
+            check.progress("film desktop 1/9", same_line=True)
+            check.progress_end()
+        self.assertIn("\r", tty.getvalue())
+
+    def test_selectors_match_and_truncation(self):
+        rows = [{"selector": "#c%d" % i, "tag": "button", "role": "button", "name": "Chip %d" % i, "box": [0, i, 10, 10],
+                 "first_screen": True, "hand": "click", "aria_hidden": False, "why": "control"} for i in range(130)]
+        rows.append({"selector": "#chart rect.hit[data-i=\"3\"]", "tag": "rect", "role": "", "name": "", "box": [0, 0, 5, 5],
+                     "first_screen": True, "hand": "hover click", "aria_hidden": False, "why": "svg hit target"})
+        self.assertEqual(len(check.match_controls(rows, ".HIT")), 1)
+        self.assertEqual(len(check.match_controls(rows, "chip 12")), 11, "Chip 12 and Chip 120 to 129")
+        self.assertEqual(check.match_controls(rows, "#c129")[0]["name"], "Chip 129")
+        rep = {"url": "u", "device": "desktop", "viewport": [1440, 900], "controls": rows, "hidden": 4}
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            check.print_controls(rep)
+        text = out.getvalue()
+        self.assertIn("11 more not printed: --all", text)
+        self.assertIn("--match TEXT", text)
+        self.assertIn("4 hidden (--all lists them, with why)", text)
+        # negative control: with --all every row is printed and nothing is said to be left out
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            check.print_controls(dict(rep, all=True))
+        self.assertNotIn("more not printed", out.getvalue())
+        self.assertIn("#c129", out.getvalue())
+
+    def test_module_detection(self):
+        self.assertTrue(check.is_module_source("a.mjs", "1;"))
+        self.assertTrue(check.is_module_source("a.js", "// x\nimport { a } from './b.js';\n"))
+        self.assertTrue(check.is_module_source("a.js", "export const a = 1;\n"))
+        # negative controls: a dynamic import and the word in a comment are a classic script
+        self.assertFalse(check.is_module_source("a.js", "import('./b.js').then(f);\n"))
+        self.assertFalse(check.is_module_source("a.js", "/* import { a } from 'b' */\nvar x = 1;\n"))
+
+
+@unittest.skipUnless(browser_available(), "Chrome or Chromium not available (or ELEVATE_SKIP_BROWSER set)")
+class FieldTest2BrowserTest(unittest.TestCase):
+    """Few runs on purpose: headless Chrome here is software-rendered, slow and shared."""
+
+    def test_new_steps_and_a_state_reached_by_steps(self):
+        """Notes 11-14, 4b: select by label and by value, clear, focus, Shift+Tab, a neutral move, a hash
+        navigation, a blurred shot, an answer drawn in the chart judged with "region", a click on a
+        pressed chip and the option already chosen as notes; a state reached by a click is filmed."""
+        out_dir = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, out_dir)
+        t0 = time.time()
+        code, out = run_main("film", FIELD, "--json", "--out", out_dir, "--device", "desktop",
+                             "--steps", os.path.join(FIELD, "steps-new.json"),
+                             "--state", "stale=@" + os.path.join(FIELD, "stale-steps.json"))
+        rep = json.loads(out)
+        st = by_id(rep)["film.steps"]
+        self.assertEqual(st["status"], "pass", json.dumps(st, indent=1))
+        self.assertLess(time.time() - t0, 300, "a hash navigation must not wait 45 s for a load")
+        text = " ".join(st["details"])
+        self.assertIn('aria-pressed="true" before the step (a note, not a problem)', text)
+        self.assertIn("the option was already chosen", text)
+        self.assertRegex(text, r'"region": "#chart"}: [\d.]+ % changed, [\d.]+ levels near the target, region')
+        names = os.listdir(out_dir)
+        for n in ("steps-new-desktop-01-sorted.jpg", "steps-new-desktop-02-blurred.jpg", "state-stale-desktop.jpg"):
+            self.assertIn(n, names)
+        # negative controls: the same row hover without its region, a missing option, a focus on a <p>
+        code, out = run_main("film", FIELD, "--json", "--out", out_dir, "--device", "desktop",
+                             "--steps", os.path.join(FIELD, "steps-new-bad.json"))
+        st = by_id(json.loads(out))["film.steps"]
+        self.assertEqual(code, 1)
+        self.assertEqual(st["measured"]["problems"], 3, st)
+        text = " ".join(st["details"])
+        self.assertIn("no visible answer", text)
+        self.assertIn('"region": "<selector>"', text)
+        self.assertIn('has no option with value "no-such-option"', text)
+        self.assertIn("does not take focus", text)
+
+    def test_page_level_behaviours_in_one_browser(self):
+        """Notes 12, 15, 17, 18, 19 against one page: Shift+Tab goes back, a hash-only navigation keeps the
+        document and returns at once, closed details and visually hidden text are not visible text, an
+        aria-busy table in static HTML is not loading, and SVG hit shapes are listed."""
+        t = check.Target(FIELD)
+        with t, check.Browser(check.find_chrome(), 300) as b:
+            check.enable_domains(b)
+            check.load_ready(b, t, check.DESKTOP, "#ready", settle_ms=200)
+            b.eval("document.getElementById('b2').focus()")
+            b.key("Shift+Tab")
+            self.assertEqual(b.eval("document.activeElement.id"), "b1")
+            b.eval("document.getElementById('b2').focus()")
+            b.key("Tab")
+            self.assertEqual(b.eval("document.activeElement.id"), "b3", "the control: Tab alone goes forward")
+            # a hash-only change: the same document (the marker survives), back at once
+            b.eval("window.__marker = 7")
+            t0 = time.time()
+            b.navigate(t.url + "#acct=7")
+            self.assertLess(time.time() - t0, 10)
+            self.assertEqual(b.eval("[window.__marker, document.getElementById('hashout').textContent]"),
+                             [7, "Account acct=7"])
+            # the control: another query is a new document, waited for (the marker is gone)
+            b.navigate(t.url + "?r=1")
+            self.assertIsNone(b.eval("window.__marker === undefined ? null : window.__marker"))
+            check.load_ready(b, t, check.DESKTOP, "#ready", settle_ms=200)
+
+            def texts():
+                m = b.eval(check.JS_TEXT_AUDIT % (0, check.THRESHOLDS["text_opaque"],
+                                                  check.THRESHOLDS["text_collision_share"], 1))
+                return " | ".join(i[2] for i in m["items"])
+            seen = texts()
+            self.assertNotIn("The long story", seen)
+            self.assertNotIn("Screen reader note", seen)
+            self.assertIn("More about the benches", seen, "a closed details still shows its summary")
+            phone = b.eval(check.JS_PHONE % (2, 40, 1))
+            self.assertNotIn("Screen reader", json.dumps(phone["clipped"]))
+            # negative control: opened, and unclipped, the same texts count
+            b.eval("document.getElementById('more').open = true; "
+                   "document.querySelector('.sr').style.setProperty('clip-path', 'none')")
+            seen = texts()
+            self.assertIn("The long story", seen)
+            self.assertIn("Screen reader note", seen)
+            rows = b.eval(check.JS_CONTROLS % "false")
+            hits = [r for r in rows["controls"] if r["why"] == "svg hit target"]
+            self.assertEqual(len(hits), 3, rows["controls"])
+            for r in hits:
+                self.assertEqual(b.eval("document.querySelectorAll(%s).length" % json.dumps(r["selector"])), 1, r)
+            self.assertEqual([r for r in rows["controls"] if r["tag"] == "rect" and "bar" in r["selector"]], [],
+                             "the painted bars are not hit shapes")
+            # no JavaScript: aria-busy alone is listed, not loading; loading words are
+            check.open_page(b, t, check.DESKTOP, scripts=False)
+            b.wait_load(10)
+            b.settle(300, frames=False)
+            m = b.eval(check.JS_NOJS_SHELL)
+            self.assertEqual(m["busy"], [])
+            self.assertEqual(m["ariaBusy"], ["div#tbl"])
+            b.eval("document.getElementById('tbl').textContent = 'Loading the benches'")
+            m = b.eval(check.JS_NOJS_SHELL)
+            self.assertEqual(len(m["busy"]), 1, "the control: a visible loading word still fails")
+            b.call("Emulation.setScriptExecutionDisabled", value=False)
+
+    def test_state_coverage_with_a_state_reached_by_steps(self):
+        """Note 4b: stale reached by a click differs from the full state; a script that does nothing
+        leaves stale looking like full, and the coverage says so."""
+        base = ["--json", "--only", "states", "--state", "empty=?fixture=empty", "--state", "loading=?fixture=loading",
+                "--state", "error=?fixture=error", "--state", "full=?"]
+        code, out = run_main("live", FIELD, *(base + ["--state", "stale=@" + os.path.join(FIELD, "stale-steps.json")]))
+        cov = by_id(json.loads(out))["live.state-coverage"]
+        self.assertEqual(cov["status"], "pass", cov)
+        self.assertIn("stale", cov["measured"]["states"])
+        code, out = run_main("live", FIELD, *(base + ["--state", "stale=@" + os.path.join(FIELD, "still-steps.json")]))
+        cov = by_id(json.loads(out))["live.state-coverage"]
+        self.assertEqual(cov["status"], "fail")
+        self.assertIn("full and stale look the same", cov["summary"])
+
+    def test_opening_on_an_api_that_never_answers(self):
+        """Note 16: the opening fails its own check within seconds, names the request, and the film
+        goes on (frames, contact sheet). The control: the same page with the API answering passes."""
+        stop = threading.Event()
+        state = {"hang": True}
+
+        class Handler(check.QuietCSPHandler):
+            def __init__(self, *a, **kw):
+                super().__init__(*a, directory=HANG, **kw)
+
+            def do_GET(self):
+                if self.path.startswith("/api/"):
+                    if state["hang"]:
+                        stop.wait(120)
+                        return
+                    body = b'["North", "South"]'
+                    self.send_response(200)
+                    self.send_header("Content-Type", "application/json")
+                    self.send_header("Content-Length", str(len(body)))
+                    self.end_headers()
+                    self.wfile.write(body)
+                    return
+                super().do_GET()
+        import http.server
+        srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        srv.daemon_threads = True
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        self.addCleanup(srv.server_close)
+        self.addCleanup(srv.shutdown)
+        self.addCleanup(stop.set)
+        url = "http://127.0.0.1:%d/" % srv.server_address[1]
+        out_dir = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, out_dir)
+        with unittest.mock.patch.dict(check.THRESHOLDS, {"opening_net_wait_s": 4}):
+            t0 = time.time()
+            code, out = run_main("film", url, "--json", "--out", out_dir, "--device", "desktop", "--opening")
+            took = time.time() - t0
+            rep = json.loads(out)
+            self.assertNotIn("error", rep, rep.get("error"))
+            op = by_id(rep)["film.opening.desktop"]
+            self.assertEqual(op["status"], "fail", op)
+            self.assertIn("never answered", op["summary"])
+            self.assertIn("/api/pumps", op["summary"])
+            self.assertEqual(code, 1)
+            self.assertLess(took, 120, "fails within seconds, not after minutes")
+            names = os.listdir(out_dir)
+            self.assertIn("film.html", names)
+            self.assertGreater(len([n for n in names if n.startswith("opening-desktop-")]), 5, (names, op))
+            state["hang"] = False
+            code, out = run_main("film", url, "--json", "--out", out_dir, "--device", "desktop", "--opening")
+            op = by_id(json.loads(out))["film.opening.desktop"]
+            self.assertEqual(op["status"], "pass", op)
+
+    def test_jscheck(self):
+        """Note 22: a SyntaxError in a classic script and in a module, each with its line; good files pass,
+        and a module whose imports can not be resolved is still only parsed."""
+        d = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, d)
+        files = {"bad.js": "const a = 1;\nfunction f() {\n  return a +;\n}\n",
+                 "good.js": "var a = 1;\nfunction f() { return a + 1; }\n",
+                 "bad.mjs": "import { x } from './other.js';\nexport const y = x +;\n",
+                 "good.mjs": "import { x } from './other.js';\nexport const y = x + 1;\ndocument.title = 'ran';\n"}
+        for name, body in files.items():
+            with open(os.path.join(d, name), "w") as fh:
+                fh.write(body)
+        paths = [os.path.join(d, n) for n in sorted(files)]
+        code, out = run_main("jscheck", *(paths + ["--json"]))
+        rep = json.loads(out)
+        self.assertEqual(code, 1, out)
+        st = {os.path.basename(c["id"]): c for c in rep["checks"]}
+        self.assertEqual(st["bad.js"]["status"], "fail")
+        self.assertEqual(st["bad.js"]["measured"]["line"], 3)
+        self.assertIn("SyntaxError", st["bad.js"]["summary"])
+        self.assertEqual(st["bad.mjs"]["status"], "fail")
+        self.assertEqual(st["bad.mjs"]["measured"]["line"], 2)
+        self.assertIn("module", st["bad.mjs"]["summary"])
+        self.assertEqual(st["good.js"]["status"], "pass")
+        self.assertEqual(st["good.mjs"]["status"], "pass")
+        # the control: the good files alone exit 0
+        code, out = run_main("jscheck", os.path.join(d, "good.js"), os.path.join(d, "good.mjs"))
+        self.assertEqual(code, 0, out)
 
 
 def processes():

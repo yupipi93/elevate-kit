@@ -5,7 +5,7 @@ export const meta = {
   phases: [
     { title: 'Intake', detail: 'brief-extractor writes BRIEF.md; for an existing tool, a baseline maker records it as it is' },
     { title: 'Concepts', detail: 'three blind creative directors, then the synthesis' },
-    { title: 'Build', detail: 'developer until check.py all exits 0' },
+    { title: 'Build', detail: 'developer until its gate passes (check.py all for a site, tool.md T5 for a tool)' },
     { title: 'Audit', detail: 'fresh technical reviewer and creativity auditor each round' },
     { title: 'Rework', detail: 'rework developer from both verdicts; a fix-only pass when a high finding is left' },
   ],
@@ -45,7 +45,7 @@ const REVIEW = { type: 'object', properties: {
   regressions: { type: 'number' }, own_gates: { type: 'string' }, behaviour_diff: { type: 'string' }, rubric: { type: 'object' },
   findings: { type: 'array', items: { type: 'object', properties: {
     severity: { type: 'string', enum: ['high', 'medium', 'low'] }, where: { type: 'string' }, what: { type: 'string' },
-    repro: { type: 'string' }, fix: { type: 'string' } }, required: ['severity', 'where', 'what'] } },
+    repro: { type: 'string' }, fix: { type: 'string' }, pre_existing: { type: 'boolean' } }, required: ['severity', 'where', 'what'] } },
   not_checked: { type: 'array', items: { type: 'string' } },
 }, required: ['round', 'findings'] }
 const CREATIVE = { type: 'object', properties: {
@@ -65,6 +65,11 @@ if (brief.case === 'no-subject') return { ask_user: 'Which website: describe it 
 const SITE = brief.site_dir
 const TOOL = brief.kind === 'tool'
 const KIND = TOOL ? `tool (BRIEF.md says Kind: tool: read ${KIT}/crew/tool.md, the section your role file names)` : 'site'
+// {GATE}: the check each role runs (crew/README.md). check.py all on a tool's folder runs the story checks and can never pass.
+const GATE = (film) => TOOL ? `the commands of ${KIT}/crew/tool.md T5 on the working copy, every data set${film ? ' (the film commands only, as T7 lists them)' : ''}; never check.py all`
+  : film ? `python3 ${KIT}/tools/check.py film ${SITE} --out <folder>, again with --opening and with --dark` : `python3 ${KIT}/tools/check.py all ${SITE} --out <folder>, until it exits 0`
+// A tool's pre-existing high (the before copy has it too) does not hold the loop (tool.md T6).
+const highs = (rv) => rv.findings.filter((f) => f.severity === 'high' && !(TOOL && f.pre_existing)).length
 log(`Brief: ${brief.kind || 'site'}, ${brief.case}, ${brief.subject || ''} -> ${SITE}`)
 if (TOOL && brief.case === 'elevate') {
   await agent(head('baseline maker') + `\nYour instructions are the prompt template "baseline" in ${KIT}/crew/tool.md, section T2. Read that file and follow the template exactly, with these values: {USER_REQUEST} = ${REQ}; {KIT} = ${KIT}; {WORK} = ${WORK}; {SITE} = ${SITE}.`,
@@ -90,20 +95,20 @@ const story = await agent(role('lead creative director', 'creative-director.md',
 }), { label: 'storyboard', phase: 'Concepts', ...CRE })
 
 phase('Build')
-const built = await agent(role('developer', 'developer.md', { SITE, KIND }), { label: 'developer', phase: 'Build', ...DEV })
+const built = await agent(role('developer', 'developer.md', { SITE, KIND, GATE: GATE(false) }), { label: 'developer', phase: 'Build', ...DEV })
 
 const rounds = []
 for (let r = 1; r <= ROUNDS; r++) {
-  const vals = { SITE, ROUND: String(r), KIND }
+  const vals = { SITE, ROUND: String(r), KIND, GATE: GATE(false) }
   const reviewer = () => agent(role('independent technical reviewer, round ' + r, 'reviewer.md', vals),
     { label: 'reviewer:r' + r, phase: 'Audit', schema: REVIEW, ...DEV })
-  const auditor = (n) => () => agent(role('independent creativity auditor, round ' + r, 'creativity-auditor.md', vals),
+  const auditor = (n) => () => agent(role('independent creativity auditor, round ' + r, 'creativity-auditor.md', { ...vals, GATE: GATE(true) }),
     { label: 'creativity-auditor:r' + r + (n ? ':retry' : ''), phase: 'Audit', schema: CREATIVE, ...AUD })
   let review, creative
   if (A.oneBrowser) { review = await reviewer(); creative = await auditor(0)() } else { [review, creative] = await parallel([reviewer, auditor(0)]) }
   const isVoid = (c) => !c || !c.frames_looked_at || (c.frames_required && c.frames_looked_at < c.frames_required) || (TOOL && !c.driven_steps)
   if (isVoid(creative)) creative = await auditor(1)() // an audit that looked at nothing, or skipped required frames, is void
-  const high = review ? review.findings.filter((f) => f.severity === 'high').length : null
+  const high = review ? highs(review) : null
   const medium = review ? review.findings.filter((f) => f.severity === 'medium').length : null
   const score = isVoid(creative) ? null : creative.score
   rounds.push({ round: r, score, high, medium, one_line: creative ? creative.one_line : null, check: review ? review.check_summary : null })
@@ -127,14 +132,14 @@ const passing = !!last && last.score !== null && last.score >= 8 && last.high ==
 const level = last && last.high ? 'high' : (passing && last.medium && A.fixMediums !== false ? 'medium' : null)
 if (level) {
   phase('Rework')
-  await agent(role('rework developer, fix-only pass', 'rework-developer.md', { SITE, KIND, ROUND: String(last.round), SCORE: String(last.score),
+  await agent(role('rework developer, fix-only pass', 'rework-developer.md', { SITE, KIND, GATE: GATE(false), ROUND: String(last.round), SCORE: String(last.score),
     CONCEPT_NOTE: `FIX-ONLY PASS. Fix only the ${level} findings of ${WORK}/audit/review-r${last.round}.json, each with the smallest change. Apply no must_fix item, change no design, touch no file a finding does not name. Write ${WORK}/audit/rework-fix.md.` }),
     { label: 'rework:fix', phase: 'Rework', ...DEV })
   phase('Audit')
-  const confirm = await agent(role('independent technical reviewer, confirmation pass', 'reviewer.md', { SITE, KIND, ROUND: 'fix' }) +
-    ` This is the confirmation pass: check only the ${level} findings of review-r${last.round}.json and that nothing else moved (a tool: its own gates and the behaviour comparison).`,
+  const confirm = await agent(role('independent technical reviewer, confirmation pass', 'reviewer.md', { SITE, KIND, GATE: GATE(false), ROUND: 'fix' }) +
+    ` This is the confirmation pass: check only the ${level} findings of review-r${last.round}.json and that nothing else moved (a tool: its own gates and the behaviour comparison), and rescore only the rubric lines those findings touched, copying the others.`,
     { label: 'reviewer:fix', phase: 'Audit', schema: REVIEW, ...DEV })
-  fix = { level, high: confirm ? confirm.findings.filter((f) => f.severity === 'high').length : null }
+  fix = { level, high: confirm ? highs(confirm) : null }
   log(`Fix-only pass: high findings left ${fix.high === null ? 'unknown' : fix.high}`)
 }
 return {

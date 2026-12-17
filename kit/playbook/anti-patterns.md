@@ -87,6 +87,9 @@ the tool must keep is never an anti-pattern.
 
 ## Panels and tools (`07-panels.md`)
 
+On an existing tool, "Preserve" wins over this table (`crew/tool.md` T0): a figure it shows twice
+stays twice unless "Intended changes" says otherwise.
+
 | Generic | Replace with |
 |---|---|
 | A row of equal KPI tiles as the top of the page, a chart in a card below | The hero instrument on the ground at its share of the first screen; tiles as a strip beside or under it |

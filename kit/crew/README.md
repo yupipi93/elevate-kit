@@ -19,23 +19,23 @@ the section of `tool.md` it needs.
 | 6 Rework | rework-developer | both verdicts, `STORYBOARD.md`, the site | the site, `audit/rework-rN.md` | `check.py all` exits 0 again (a tool: T4 again) |
 | 7 Report | the lead | everything above | `REPORT.md` and the final message | the user has it |
 
-**The loop.** After Stage 5: if the creativity score is 8 or more and the review has no high finding,
-go to Stage 7. Otherwise run Stage 6, then Stages 4 and 5 again with new agents. Stop after three
+**The loop.** After Stage 5: if the creativity score is 8 or more and the review has no high finding
+(a tool: none that is not `pre_existing`, `tool.md` T6), go to Stage 7. Otherwise run Stage 6, then Stages 4 and 5 again with new agents. Stop after three
 audit rounds whatever the score, and report the last score honestly. A site: if round 2 scores under
 7, the concept is the problem and the round 2 rework rebuilds around the runner-up concept from
 Stage 2. A tool: the concept changes only in the round 1 rework (`tool.md`, T8).
 
 **The fix-only pass.** When the last audit round leaves a high finding open, the run does not end
 there: one more rework fixes only the high findings, each with the smallest change, with no design
-change and no must_fix item; then a fresh reviewer confirms only those findings and that nothing else
-moved (a tool: its own gates and the behaviour comparison). No creativity audit follows and the score
-stays as it was. After a passing round (8 or more, no high) with medium findings open, the lead may
+change and no must_fix item; then a fresh reviewer (`{ROUND}` = `fix`) confirms only those findings
+and that nothing else moved (a tool: its own gates and the behaviour comparison), and rescores the
+rubric lines those findings touched. No creativity audit follows and the score stays as it was. After a passing round (8 or more, no high) with medium findings open, the lead may
 run the same pass once for those mediums. Most a run can hold: three audit rounds, one fix-only
 pass, one confirmation.
 
 First passes score about 6 of 10. That is normal and is why the loop exists: plan for at least one
 rework before the end. Tell the user in the first progress line that a full run takes hours, not
-minutes.
+minutes; a tool with many data sets takes a working day or more (`tool.md` T8 has the budget).
 
 ## Roles and their prompt templates
 
@@ -51,12 +51,19 @@ minutes.
 | `modes.md` | how to run all this with subagents, in one session, or with no browser | |
 | `claude-code-workflow.js` | a ready orchestration script for agents with a Workflow tool | |
 | `tool.md` | tool mode: what changes in every stage when `BRIEF.md` says `Kind: tool`; the baseline maker | no |
+| `behaviour-skeleton.md` | tool mode: a starting `behaviour.py` (T2), with the traps it avoids and the browser lock | |
 
 Every template uses the same placeholders: `{USER_REQUEST}` (the user's words, verbatim), `{KIT}`
 (absolute path of `elevate-kit/`), `{WORK}` (absolute path of the work folder holding `BRIEF.md`,
 `STORYBOARD.md` and `audit/`; by default `./elevate-work/` at the project root, in `.git/info/exclude`,
 never inside a folder the project serves or builds from), `{SITE}` (absolute path of the site or tool
-folder that is edited), `{ROUND}` (1, 2 or 3; `fix` for the confirmation pass).
+folder that is edited), `{ROUND}` (1, 2 or 3; `fix` for the confirmation pass), `{GATE}` (the check
+the role runs, below).
+
+| `{GATE}` for | A site | A tool (`Kind: tool`) |
+|---|---|---|
+| developer, rework-developer, reviewer | `python3 {KIT}/tools/check.py all {SITE} --out <folder>`; passes at exit 0 | the commands of `tool.md` T5 on every data set; passes as T5 says. Never `check.py all` on a folder: it runs the story checks and can not pass |
+| creativity-auditor | `python3 {KIT}/tools/check.py film {SITE} --out <folder>`, again with `--opening` and with `--dark` | the film commands of `tool.md` T5, as T7 lists them |
 
 ## The rules of the crew
 

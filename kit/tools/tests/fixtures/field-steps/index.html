@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en" data-el-profile="panel" data-el-ready="#ready">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bench readings</title>
+<link rel="stylesheet" href="field.css">
+<script src="field.js" defer></script>
+</head>
+<body>
+<main>
+  <noscript><p>This tool needs JavaScript to read the benches.</p></noscript>
+  <h1>Bench readings</h1>
+  <p id="stale-banner" class="banner" hidden>Readings are 5 min old: the last refresh failed.</p>
+  <div class="bar">
+    <label for="sort">Sort</label>
+    <select id="sort"><option value="name">By name</option><option value="dry">Driest first</option></select>
+    <label for="q">Filter</label> <input id="q" type="search" value="Bench">
+    <button type="button" class="chip" id="chip-all" aria-pressed="true">All</button>
+    <button type="button" class="chip" id="chip-dry" aria-pressed="false">Dry</button>
+    <button type="button" id="go-stale">Fail refresh</button>
+  </div>
+  <p id="sortlabel" class="note">Sorted by name</p>
+  <table>
+    <tbody id="rows">
+      <tr id="r1" data-i="0"><td>Bench 1</td><td class="num">41 %</td></tr>
+      <tr id="r2" data-i="1"><td>Bench 2</td><td class="num">12 %</td></tr>
+      <tr id="r3" data-i="2"><td>Bench 3</td><td class="num">77 %</td></tr>
+    </tbody>
+  </table>
+  <svg id="chart" viewBox="0 0 300 120" width="150" height="60" role="img" aria-label="Moisture by bench">
+    <rect class="bar" data-bar="0" x="20" y="50" width="60" height="70"></rect>
+    <rect class="bar" data-bar="1" x="120" y="100" width="60" height="20"></rect>
+    <rect class="bar" data-bar="2" x="220" y="10" width="60" height="110"></rect>
+    <rect class="hit" data-i="0" x="10" y="0" width="80" height="120"></rect>
+    <rect class="hit" data-i="1" x="110" y="0" width="80" height="120"></rect>
+    <rect class="hit" data-i="2" x="210" y="0" width="80" height="120"></rect>
+  </svg>
+  <div class="keys"><button type="button" id="b1">One</button> <button type="button" id="b2">Two</button>
+    <button type="button" id="b3">Three</button></div>
+  <p id="hashout" class="note">No account</p>
+  <details id="more"><summary>More about the benches</summary>
+    <p id="hidden-long" class="tiny">The long story of every bench and its sensor, kept for later reading.</p></details>
+  <p class="note">Benches are read every minute.<span class="sr">Screen reader note about the table</span></p>
+  <div id="tbl" aria-busy="true"><p>Bench table, filled by the script.</p></div>
+</main>
+</body>
+</html>

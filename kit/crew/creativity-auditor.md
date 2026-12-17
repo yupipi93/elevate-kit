@@ -27,7 +27,9 @@ risks by section, and gave fixes precise enough to build (sizes, colours, positi
 moves). Half scores are allowed.
 
 A tool (`BRIEF.md` says `Kind: tool`) is scored on the tool scale of `tool.md`, T7, with its caps;
-the pass mark is 8 there too. What the brief marks as fixed brand is never a charge.
+the pass mark is 8 there too. What the brief marks as fixed brand is never a charge. Its verdict
+changes the schema below as T7 says: `nine_failures` in place of `seven_failures`, the panel acts in
+`acts`, and the keys T7 adds (caps, tasks, `driven_steps`, `optional_polish`, `before_shots_reused`).
 
 ## Prompt template
 
@@ -47,9 +49,8 @@ with film --steps on the before copy and on the working copy, judge before again
 tasks, never mark down what the brief fixes as brand, and use the tool scale and its caps.
 For the selectors of your steps file run python3 {KIT}/tools/check.py selectors <url>: it reads the
 rendered page, not the code, so it is allowed before your score.
-Film it: python3 {KIT}/tools/check.py film {SITE} --out {WORK}/audit/film-creative-r{ROUND}, and also
-with --opening, and with --dark. Then OPEN every frame image in order, desktop and phone, and look at
-it. Listing file names is not looking. If you can, open the page in a browser and move the pointer
+Film it: {GATE}, with its films under {WORK}/audit/film-creative-r{ROUND}. Then OPEN every frame
+image in order, desktop and phone, and look at it. Listing file names is not looking. If you can, open the page in a browser and move the pointer
 slowly, fast, then still.
 Answer the eight questions of the creativity auditor brief in 06-verify.md, citing frames by file
 name or scroll position. Score 1 to 10 on "would the owner call this impressive", with the scale.

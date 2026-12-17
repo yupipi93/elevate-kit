@@ -588,3 +588,8 @@ Pointer answer: <what the visitor's hand does>
 Cliches avoided: <the two for this sector>
 Differs from the kit example in: <three things, or "no example for this sector">
 ```
+
+A tool with a free brand writes the same block with `Field:` and `Pointer answer:` replaced by
+`Ground: <flat tint, and what the state flood does to it>` and `Hand: <the gesture on the hero
+instrument>`; the palette gives the accent and the neutrals only (`07-panels.md`, the look for
+eight hours).

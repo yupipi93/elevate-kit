@@ -1,0 +1,1 @@
+{"name": "stale", "steps": [{"click": "#go-stale"}, {"wait_for": "#stale-banner:not([hidden])"}]}

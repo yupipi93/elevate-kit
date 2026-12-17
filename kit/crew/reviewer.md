@@ -21,7 +21,7 @@ files that differ from {WORK}/before/, and add its keys to the JSON below. Read 
 (intent, "Preserve", declared exceptions) and STORYBOARD.md, then every HTML, CSS and JS file of the
 site, and {KIT}/engine/API.md section 13 (common mistakes). Follow the technical auditor brief in
 {KIT}/playbook/06-verify.md ("Brief: technical auditor"):
-run python3 {KIT}/tools/check.py all {SITE} --out {WORK}/audit/film-review-r{ROUND} --json, then test
+run the gate, {GATE}, with --json and its films under {WORK}/audit/film-review-r{ROUND}, then test
 what the tool does not (keyboard, light and dark, five widths, mid-scroll load, resize while pinned,
 reduced motion, JavaScript off, zoom, forms, contrast, alt texts, headings, credits, external hosts).
 For an existing site, also check that every URL, form, link and analytics tag in "Preserve" still
@@ -46,7 +46,7 @@ Write {WORK}/audit/review-r{ROUND}.json with the JSON below, then return the sam
 {
   "round": 1,
   "check_exit": 0,
-  "check_summary": "the last summary line of check.py all",
+  "check_summary": "the last summary line of the gate",
   "findings": [
     {
       "severity": "high | medium | low",
@@ -63,7 +63,12 @@ Write {WORK}/audit/review-r{ROUND}.json with the JSON below, then return the sam
 }
 ```
 
+`round` is 1, 2 or 3, or `"fix"` for the confirmation after the fix-only pass: then check only the
+findings the pass fixed and that nothing else moved, and rescore only the rubric lines those
+findings touched (a tool: `tool.md` T6, "The confirmation review").
+
 High: broken, inaccessible, content lost, a preserved URL or form changed, a CSP breach or an
 undeclared external request. Medium: wrong on one device or mode. Low: polish. For a tool the
 severity list is that of `tool.md`, T6: any difference in behaviour outside "Intended changes" is
-high. The keys `own_gates` to `sets_seen` are for a tool; a site leaves them out.
+high, and a `pre_existing` high does not block the end of the loop. The keys `own_gates` to
+`sets_seen` are for a tool; a site leaves them out.

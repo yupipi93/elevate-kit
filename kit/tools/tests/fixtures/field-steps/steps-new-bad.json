@@ -1,0 +1,6 @@
+{"name": "newbad", "devices": ["desktop"], "steps": [
+  {"move": [5, 5]},
+  {"hover": "#r3 td"},
+  {"select": "#sort", "value": "no-such-option"},
+  {"focus": "#hashout"}
+]}

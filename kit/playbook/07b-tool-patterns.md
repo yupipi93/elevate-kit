@@ -2,8 +2,9 @@
 
 Read before building a tool, after `07-panels.md`. Each section is a list of checkable rules for one
 part of a data-heavy tool. Numbers set by judgement say "starting value"; tune them in a field test.
-On an existing tool every rule that changes behaviour is an intended change: build it only when
-`BRIEF.md` lists it (`07-panels.md`, "An existing tool").
+On an existing tool "Preserve" wins over every rule here (`crew/tool.md` T0): a rule that changes
+behaviour, adds a control or merges a figure the tool shows twice is built only when `BRIEF.md`
+lists it under "Intended changes", and otherwise reported as not built.
 
 ## Many numbers at once
 
@@ -222,13 +223,14 @@ Drill: a tick opens outward into its last fourteen runs. Lens: the ring unrolls 
 strips. State flood: calm is a cool, closed ring; alarm warms the ground from the failed hour's
 angle. Hand: drag the hand back to see 03:00. Faster: "what failed last night" is one look.
 
-**An analysis tool: cloud costs under a fixed vendor brand.** "This tool is a month built of towers,
-one a day, each made of what spent the money; when a day costs too much, its tower stands above the
-horizon line and the ground warms under it." Instrument: thirty stacked bars on the ground, full
-width, the top five resources in their colours and the rest grey, the usual day as the horizon.
-Drill: the picked tower lies on its side and becomes the share strip; its segments drop to become
-the rows. Lens: group by application and the same segments re-stack. State flood: the brand's own
-red at 6 % behind the spike day. Brand: untouched. Faster: the culprit shows before any click.
+**An analysis tool: the water a town's public fountains draw, under the town hall's fixed brand.**
+"This tool is the town's street plan with a basin at each fountain, filled to this week's water;
+when a fountain draws far more than its usual week, its basin spills onto the street and the street
+darkens under it." Instrument: the streets in the brand's line colour, one basin per fountain, its
+usual week as a ring. Drill: the picked basin tips into a strip of seven days, and the days become
+the rows. Lens: group by district and the basins line up on one shelf, ranked, each keeping its
+fill. State flood: the brand's own red at 6 % under the spilling street. Brand: untouched. Faster:
+the leaking fountain shows before any click.
 
 **An admin queue: membership requests waiting for a decision.** "This tool is a column whose height
 is the work left; when a request is decided, its slice leaves and the column drops, until the

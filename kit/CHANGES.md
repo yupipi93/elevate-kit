@@ -5,6 +5,75 @@ more reworked them after creativity audits, and independent creative directors s
 passes at about 6 of 10, for the same seven reasons. This round turns that evidence into rules, checks
 and engine fixes, so an agent that follows the kit gets those seven right the first time.
 
+## 2.1.1: field test fixes
+
+A second tool field run (an existing panel, nine data sets, three audit rounds, about 13 hours)
+passed the done rule of `crew/tool.md` T9 and left 36 notes on the kit. These are the fixes.
+
+### Crew and playbook
+
+- **One `{GATE}` per role template** (`crew/README.md` has the table): a site gets `check.py all`, a
+  tool gets the commands of `tool.md` T5. No role sends a tool to `check.py all` on its folder,
+  which runs the story checks and can never pass. The Workflow script fills it.
+- **Preserve wins over every playbook rule** (`tool.md` T0, echoed in `07-panels.md`, `07b` and
+  `anti-patterns.md`): a rule that would change a Preserve item is not built, and the report says so.
+- **Special scopes are driven** (T2): every control again in each scope `BRIEF.md` "States" names,
+  one keystroke in each input, zero or blank figures counted as differences. The reviewer probes one.
+- **The stale set has a recipe** (T1): the stub answers the first request and fails the rest; a
+  state reached by an action is filmed by steps. A `calm` set when `typical` holds an alert.
+- **Pre-existing highs** do not block done or the loop; the report lists them (T6, T9, `README.md`).
+- **The confirmation review** has its scope and its round name `fix`, and rescores the rubric lines
+  its findings touched (T6, `reviewer.md`).
+- **Operator rubric**: "n/a" for lines 9 and 10 with a reason, 2 points off both sides; lines 4 to 6
+  never n/a; a state shown for the wrong scope scores 1, unknown shown as a figure 0; soak for a tool
+  with no polling (`07-panels.md`).
+- **Blind concepts stay blind**: the worked example of `07b` that matched a real tool is replaced by
+  one no user is likely to bring.
+- **Time and the machine**: a time budget and a priority order of data sets (T1, T8); a rework
+  re-records only what it changed; timing lines judged only under the core count (T2); one browser
+  lock for every role (T11, `modes.md`).
+- **`crew/behaviour-skeleton.md`**: a starting `behaviour.py` with its traps (state attributes,
+  text cut in a `<select>`, closed `<details>`, static files, ticking text), the browser lock and the
+  zero-figure check; its negative control was run before it shipped.
+- Wording: the Kind line, one concept and one variant (variant defined), the `07b` sections a
+  director reads, the three boards of the storyboard (Watch and Refreshing columns, a phone board,
+  the step that proves each task), the tool Direction block, the auditor's keys for a tool, the
+  driven row-to-instrument shot, fewer dark films and paired before shots, the order of work and
+  the engine as an add-on, and a change made only for a check declared in the rework report.
+
+### Check tool
+
+- **`film --steps`** drives what a tool needs: `select` (an option by `value` or `label`, fires input
+  and change), `focus`, `clear` (empties a field, fires input), `move` (a point, a selector or
+  `"away"`), `navigate` (a hash-only change returns at once), keys with modifiers (`Shift+Tab`,
+  `Ctrl+a`), `"blur"` on a shot, and `"wait_ready": false` to act during the arrival.
+- **Fewer false "no visible answer"**: a per-step `"region"` (selector or box) judges an answer drawn
+  elsewhere; a click on a control already pressed or checked, a hover on an element already under the
+  pointer, the option already chosen and an empty field cleared are notes; a covered point is named.
+- **Same-document navigation**: `Browser.navigate` to a URL that differs only by its hash no longer
+  waits 45 s for a load that never comes.
+- **A state reached by actions**: `--state stale=@stale-steps.json` runs a steps file, then judges
+  and films that state (film, state coverage, phone text, text checks). The URL form is unchanged.
+- **Text checks by state**: phone-text, text-size, text-contrast, text-collision and text-edge print
+  `(by state: default 3, stale 2)` and give `per_state` in JSON. Text in a closed `<details>` (its
+  summary excepted) and visually hidden screen-reader text (clip, clip-path, a one pixel box) is not
+  visible text.
+- **`live.nojs-shell`** no longer fails on `aria-busy="true"` alone in static HTML; it lists it.
+  Loading words and `data-state="loading"` still fail.
+- **An API that never answers**: `film --opening` fails its own check (`film.opening.<device>`) in
+  seconds, names the request, films the rest on the real clock and writes the contact sheet,
+  instead of exit 3 with an empty folder.
+- **`selectors`** lists the SVG hit shapes of a chart; the human list stops at 120 rows and says how
+  to see the rest: `--all` (hidden controls too, with why) and `--match TEXT`.
+- **Devices** `tablet` 820x1180, `small` 1024x768 and `zoom200` (the desktop window at 200 % zoom);
+  `--help` names the dark frame files; panel lint that finds every asset missing prints one hint
+  naming `--root` and `--map`.
+- **One browser at a time**: a lock file in the system temp folder, held while Chrome runs, prints
+  "waited N s for the browser" (`--no-browser-lock` or `ELEVATE_NO_BROWSER_LOCK=1` turns it off).
+  Progress lines are flushed one by one, with their time in a log file.
+- **`check.py jscheck <files>`**: JavaScript syntax without node, parsed in the browser and never
+  run, as a classic script or a module; a SyntaxError with its line and column exits 1.
+
 ## 2.1.0: tools and panels
 
 The kit now improves an existing data-heavy tool (a dashboard, an admin panel, a mission control) as

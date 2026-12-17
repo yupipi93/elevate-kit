@@ -3,7 +3,8 @@
 Read when the build is complete. Three gates, in this order. A site is not done until all three
 are passed, and the builder is never the judge of gates 2 and 3.
 
-1. The machine: `tools/check.py all` exits 0.
+1. The machine: `tools/check.py all` exits 0 (a tool: gate 1 of `crew/tool.md` T5; `check.py all` on
+   a tool's folder runs the story checks and can never pass).
 2. The rubric: filled honestly from the film, 32 of 38 or more, no zero, and lines 13 to 19 at 2.
 3. Two independent auditors: no high finding, creativity 8 of 10 or more.
 
@@ -150,7 +151,7 @@ gate 1 and the rubric, not gate 3.
 You are an independent, read-only technical auditor of the website in <site-dir>, built with the
 Elevate kit in <kit-dir>. Read <site-dir>/BRIEF.md and STORYBOARD.md for the intent, then every
 HTML, CSS and JS file of the site, and elevate-kit/engine/API.md section 13 (common mistakes).
-Run: python3 <kit-dir>/tools/check.py all <site-dir> --out <scratch>/film --json
+Run: python3 <kit-dir>/tools/check.py all <site-dir> --out <scratch>/film --json (a tool: the T5 commands)
 Then test what the tool does not: keyboard walk (tab order, visible focus, the mode toggle, every
 link); light and dark; 360, 390, 768, 1440 and 1920 px widths; the page loaded mid-scroll and
 resized while pinned; reduced motion (?el-reduced); JavaScript off; a slow first load; long words

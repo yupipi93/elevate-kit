@@ -26,7 +26,7 @@ Values marked (starting value) come from one field run and are to be calibrated 
 
 ## T0 Intake: kind, case, where to work, the brief, the baseline
 
-**Kind.** Decide it in Stage 0 and write it on the second line of `BRIEF.md`.
+**Kind.** Decide it in Stage 0 and write it on the `Kind:` line of `BRIEF.md`, under `Case:`.
 
 | Signal | Kind |
 |---|---|
@@ -76,7 +76,7 @@ Kind: tool
 ## Who operates it   roles; how often, how long; on what (desk, phone, wall screen); what they already know
 ## Top tasks         three to five, ranked. For each: what the operator wants to see or do; the path today (screens, clicks, scroll); where it hurts
 ## Data              each source: route and method, shape, refresh interval, size at its largest, who may read it
-## States            for each region, which of full, empty, loading, partial, failing, stale it can be in and how each looks today
+## States            for each region, which of full, empty, loading, partial, failing, stale it can be in and how each looks today; the special scopes that change what it shows (an account that can not be read, a role, a filter, one source down)
 ## Stack and build   framework and template engine; source and generated files; the build command and its tool; where static files go; the cache-bust habit; the page's own CSP
 ## How to run        command, port and settings for the before copy and the working copy on each data set (T1)
 ## Its own gates     every test and check the project has, the exact command, and the result BEFORE any edit
@@ -111,6 +111,11 @@ sector's palette or type.
 - **Its own gates**: they pass exactly as before. A test is never edited to make it pass.
 - **Honesty rules** the project states (for example "unreadable is never shown as 0").
 
+**Preserve wins over every playbook rule.** When a rule of `07-panels.md`, `07b-tool-patterns.md` or
+`anti-patterns.md` would change an item above (a new storage key, key or control, a repeated figure
+merged, a hint moved behind a click, a retry or countdown the tool did not have), it is not built,
+unless "Intended changes" lists it. The report names each such rule as "not built: Preserve".
+
 **Baseline.** Stage 0 ends with it, and no design or edit starts before it. It is made by an agent
 that will not build (the baseline maker, template in T2):
 
@@ -130,11 +135,11 @@ A tool is judged on what it shows in every state, so every state is put on scree
 
 | Set | What it holds | Required |
 |---|---|---|
-| `typical` | A normal day, as the operator sees it most | yes |
+| `typical` | A normal day, as the operator sees it most. When it holds an alert, add `calm`: the same day with nothing that needs the operator (the calm picture) | yes |
 | `full` | The largest real size times ten (starting value): most rows, longest names, biggest numbers, every kind of item | yes |
 | `empty` | A valid answer with nothing in it (a new account, a quiet day) | yes |
 | `failing` | A source answers with an error or not at all; with several sources, one failing and all failing | yes |
-| `stale` | A good load, then every refresh fails; or data with an old time stamp | yes |
+| `stale` | A good load, then every refresh fails; or data with an old time stamp. A fixture switch with no cache can not make the first kind: the stub counts requests per route and answers the first from `typical`, every later one with an error | yes |
 | `loading` | The first answer has not come yet (a route that never answers, or the `slow` set caught early) | yes, for `check.py live` |
 | `one`, `slow`, `partial`, `storm` | One item; answers after 3 s or more; some sources answered and some not; an alert storm | only when the tool can be in that state; say which in `BRIEF.md` "States" |
 
@@ -146,7 +151,12 @@ once, the longest history the tool keeps. Write in `BRIEF.md` "Data" which count
 The names given to `check.py --state` are the set names above. `live.state-coverage` counts four of
 them: `empty`, `loading` and `error` are required, `stale` is recommended. `failing` is the same state
 as `error`: pass either name, not both. Any other name (`typical`, `full`, `frost`) is filmed and
-compared with the others, not counted.
+compared with the others, not counted. A state reached only by an action (stale after a failed
+refresh) is filmed with `film --steps` (a step that waits for the refresh, then a shot); for
+`--state`, give it a URL whose first answer is already stale (an old time stamp).
+
+Order of priority, when time is short or a set must wait for the browser: `typical`, `failing`,
+`stale`, `empty`, `full`, `loading`, then the optional sets. Record, film and review in that order.
 
 Where the data comes from, the first that exists:
 
@@ -173,14 +183,17 @@ and looks like the real tool. If the page can not be fed at all, T11 applies.
 ## T2 Behaviour comparison: before against after, by script
 
 The before copy is the specification. The script is `{WORK}/behaviour.py`; when the project already
-has a browser test tool (Playwright, Cypress, Selenium), use that one, never install one.
+has a browser test tool (Playwright, Cypress, Selenium), use that one, never install one. Start from
+`crew/behaviour-skeleton.md`: its traps cost a field run hours.
 `behaviour.py record <base-url> <set> > <file>.json` records, at 1440 px and at 390 px:
 
 - After load: which hooks of "Preserve" are present; every visible line of text; the count of rows;
   the requests made (method, path, how many); storage keys and cookies written; console errors; the
-  tab title; the time until the first data is on screen.
+  tab title; the time until the first data is on screen, with the machine's load average.
 - For every control in "Preserve": act on it (click, type, key), then record the same again plus the
-  address (path, query, hash) and where the focus is.
+  address (path, query, hash) and where the focus is. Do it on the default load and again in each
+  special scope `BRIEF.md` "States" names: type one character in each input there, and record every
+  readable figure. A zero or a blank figure where the before copy said "no data" is a difference.
 - Every deep link loaded; every download hashed; any text that is cut (an ellipsis, a line clamp).
 - The load again with each added script blocked in turn (the engine files, any new presentation file).
 
@@ -193,11 +206,17 @@ Negative control, before the script is trusted: before against before, twice, gi
 (otherwise the script is unstable: fix it); before against a copy broken on purpose (one hook
 removed, one region hidden) reports both.
 
-The developer runs it after every large edit and at the end; the reviewer runs it again on its own,
-with probes of its own. Nobody weakens the script; a selector that must change because of an
-intended change is listed in the rework note and checked by the reviewer. No way to drive a browser
-by script: write the same steps in `{WORK}/behaviour.md` with the result seen on the before copy;
-the reviewer performs them by hand on both copies, and the report says "compared by hand".
+Timing lines. "Slower" is believed only when both records ran with a load average under the core
+count and a re-run agrees; above that, `compare` prints "not measured: load N", not a difference.
+
+The developer runs it after every large edit and at the end; a rework re-records only the sets and
+the controls of the regions it changed (its file list against the last round says which). The
+reviewer of each round and the confirmation record every set, with probes of their own. The
+before copy is recorded once, at baseline. Nobody weakens the script; a selector that must change
+because of an intended change is listed in the rework note and checked by the reviewer. No way to
+drive a browser by script: write the same steps in `{WORK}/behaviour.md` with the result seen on
+the before copy; the reviewer performs them by hand on both copies, and the report says "compared
+by hand".
 
 Prompt template "baseline" (a strong coding model; never the developer):
 
@@ -225,8 +244,9 @@ copy, and anything that could not be run and why.
 Three directors, blind to each other, as for a site. A tool has no scroll story; it still needs one
 idea and five acts. Each director reads `BRIEF.md` (most of all "Archetype", "Brand", "Preserve",
 "Top tasks"), `playbook/07-panels.md` in full (the hero instrument, the five panel acts, signature
-moves, which site rules give way), the sections of `07b-tool-patterns.md` its archetype names, the
-panel table of `anti-patterns.md`, and the before films in `{WORK}/baseline/`. Not `03-scenes.md`.
+moves, which site rules give way), the sections of `07b-tool-patterns.md` on what the top tasks
+touch (numbers, tables, charts, live data, alerts) and always "The phone", the panel table of
+`anti-patterns.md`, and the before films in `{WORK}/baseline/`. Not `03-scenes.md`.
 
 | Angle | Name | Starts from |
 |---|---|---|
@@ -234,7 +254,10 @@ panel table of `anti-patterns.md`, and the before films in `{WORK}/baseline/`. N
 | B | The shape of the data | what the data is when nobody draws it: a flow, a queue that drains, a cycle, a map, a tree, a pulse |
 | C | The hand | the one gesture the operator makes fifty times a day, and what the page does in answer |
 
-Deliver `concepts-{ANGLE}.md`: one concept and one variant of it, under 100 lines, no code. For it:
+Deliver `concepts-{ANGLE}.md`: one concept and one variant of it, under 100 lines, no code. A variant
+keeps the one sentence and the hero instrument and changes one act, the drill or the lens: a part
+the synthesis can graft. Return five lines: both in one sentence each, the pick, its biggest risk.
+For it:
 
 - The one sentence: "This tool is <an instrument made of its own data>; when <the event that
   matters> happens, <the instrument> <visibly does what>."
@@ -254,15 +277,21 @@ Deliver `concepts-{ANGLE}.md`: one concept and one variant of it, under 100 line
   carries no data; the developer-world look.
 
 The synthesis writes `STORYBOARD.md`: the one sentence, the hero instrument, the Direction block (or
-"Brand: fixed, see BRIEF.md"), the five acts each with the step that will prove it, two tables in
-place of the scene table, and the runner-up in five lines (T8 says when it may be used).
+"Brand: fixed, see BRIEF.md"; a free brand: the tool form of the block in `01-direction.md`), the
+five acts each with the step that will prove it, the three boards below in place of the scene
+table, and the runner-up in five lines (T8 says when it may be used).
 
 ```markdown
 ## State board
-| Region | Calm | Data changes | Needs attention | Failing | Stale | Empty | Loading | Phone |
+| Region | Calm | Watch | Needs attention | Data changes | Refreshing | Failing | Stale | Empty | Loading |
+## Phone board
+| Region | Phone job (07b "The phone") | Calm | Needs attention | Failing |
 ## Task board
-| Top task | Path before (clicks, scroll) | Path after | What moves | Hooks kept |
+| Top task | Path before (clicks, scroll) | Path after | What moves | Hooks kept | Step that proves it |
 ```
+
+"Step that proves it" names the steps of `{WORK}/steps.json` (T5), one name per act and per top task;
+the developer writes that file from the board.
 
 Checklist before building (it replaces the checklist of `03-scenes.md`):
 
@@ -275,7 +304,7 @@ Checklist before building (it replaces the checklist of `03-scenes.md`):
 6. One accent; status colours used for status only.
 7. A change in the data has a named motion; an idle screen has none.
 8. The long list has a shape (ranked, grouped, folded), and every row can still be reached and searched.
-9. The phone column is a designed version for one hand, not a stack.
+9. The phone board is a designed version for one hand, not a stack.
 10. The page works with the engine files missing.
 
 A concept is rejected when its hero instrument could be dropped into another tool unchanged, or when
@@ -318,22 +347,28 @@ place of `03-scenes.md`, and `05-craft.md` only where `07-panels.md` says it sti
 - **No new figure.** Nothing is computed in the page that the back end did not send, unless
   "Intended changes" lists it and the page says how it is made.
 - **Speed.** The first data is on screen no later than before; the arrival never waits for motion.
-- Order of work: tokens mapped; the state board region by region; the drill; the hero instrument;
-  arrival and motion last.
+- Order of work (it replaces the order of `05-craft.md`): tokens mapped; the state board region by
+  region; the drill; the hero instrument; arrival and motion last. The engine is an add-on: load
+  only the engine files the storyboard uses, never because a site template says "copy the three".
+- **No change made for a check.** A change whose only effect is on what a kit check measures (text
+  hidden from the check but not from the operator, a closed `<details>` made to count differently)
+  is declared in the rework report with the check it moves, and the reviewer judges it.
 - After every large edit and at the end, in this order: the project's own gates, `behaviour.py`
   against the baseline, then gate 1 of T5. The stage ends when all three are clean. The rework
   developer runs the same three before it stops.
 
 ## T5 Gate 1 for a tool: the machine
 
-`check.py all` on a site folder is the gate for a site. For a tool, run the check tool with the panel
-profile, on the working copy served on each data set (`python3 {KIT}/tools/check.py --help` gives the
-exact flags of this version):
+`check.py all` on a site folder is the gate for a site. For a tool it runs the story profile and can
+never pass: never run it. A role template's `{GATE}` is, for a tool, this section: the check tool with
+the panel profile, on the working copy served on each data set (`python3 {KIT}/tools/check.py --help`
+gives the exact flags of this version):
 
 ```
 python3 {KIT}/tools/check.py lint <static folder> --profile panel --root <dir> --map <prefix>=<dir> --route <pattern>
 python3 {KIT}/tools/check.py film <url of set> --profile panel --wait-for <first data selector> --out {WORK}/film-<round>-<set>
-python3 {KIT}/tools/check.py film <url of full> --profile panel --wait-for <selector> --dark --opening --out {WORK}/film-<round>-full-dark
+python3 {KIT}/tools/check.py film <url of set> --profile panel --wait-for <selector> --dark --out {WORK}/film-<round>-<set>-dark
+python3 {KIT}/tools/check.py film <url of typical> --profile panel --wait-for <selector> --opening --out {WORK}/film-<round>-opening
 python3 {KIT}/tools/check.py selectors <url of typical> --profile panel --wait-for <selector> [--device phone]
 python3 {KIT}/tools/check.py film <url of typical> --profile panel --steps {WORK}/steps.json --out {WORK}/film-<round>-steps
 python3 {KIT}/tools/check.py live <url of full> --profile panel --wait-for <selector> \
@@ -352,12 +387,15 @@ The profile skips the scroll-story checks and says so, judges the shell with Jav
 (`live.nojs-shell`), the answer to the hand on the data (`live.hover-answer`), the state coverage
 (the names of T1), and runs the text checks (`live.phone-text`, `live.text-collision`,
 `live.text-edge`, `live.text-contrast`) on every declared `--state` as well as on the default page.
+Films: every set in light; `full`, `empty`, `failing` and `stale` in dark as well (T9 point 4); the
+opening once, on `typical`.
 Open the first frame of the dark film: if it is not dark, the tool's theme is a stored choice; set it
 the tool's own way and film again.
 
 **Declared exceptions.** A check that fails on the before copy, and only for the same reason after
 (a CSP line or an external host the tool already had, a theme control of its own), goes in "Declared
-exceptions" with its measured value, so the count is never higher than before. They are written at
+exceptions" with its measured value, so the count is never higher than before. It is measured with
+the same command, set and `--state` list as gate 1, so the two counts compare. They are written at
 intake, by the baseline maker. Later only the lead may add one, with the reason, and the report lists
 it as added late. The developer never declares one. A failure not in the list is a failure. The tool
 and its thresholds are never edited.
@@ -373,7 +411,7 @@ Function first. The reviewer works in this order and writes the result of each s
 1. Run the project's own gates. Compare with `{WORK}/baseline/gates.txt`.
 2. Run `behaviour.py record` on the working copy for every set and `compare` with the baseline. Add
    at least five probes of its own (a deep link, a key, a filter after a refresh, a narrow screen, a
-   blocked script).
+   blocked script, one keystroke in a special scope of "States").
 3. Walk the "Preserve" list item by item: each gets "holds" or "broken", with the evidence.
 4. Content: everything the before copy showed is shown, whole, in no more clicks. Every new figure
    is in "Intended changes".
@@ -392,7 +430,15 @@ behind a click; a state that lies (failing looks calm, unknown shown as zero); a
 failure; new load on the back end; an undeclared failing check; a control of a top task that exists
 and does not work (a drag that jumps to the wrong value, a button that does nothing), on any device.
 Medium: wrong in one state, on one device or in one theme. Low: polish. A defect the before copy
-also has is `pre_existing`: listed, not a regression, fixed only when the brief asks.
+also has is `pre_existing`: listed, not a regression, fixed only when the brief asks. A
+`pre_existing` high does not block "done" (T9) and the loop does not count it; the report lists it
+under honest limits. It stops being `pre_existing` when the work made it worse, or when "Intended
+changes" lists its fix.
+
+**The confirmation review** (after the fix-only pass, `{ROUND}` = `fix`, `"round": "fix"`): it
+checks only the findings the pass fixed, runs steps 1 and 2 above on every set, and rescores the
+rubric lines those findings touched, with a frame each; the other lines are copied from the last
+review and marked "copied". It writes `review-fix.json` with the same keys.
 
 **The broken-control cap is the reviewer's.** A high finding on a control of a top task caps the
 creativity score of the same round at 5 until a later review marks it fixed. The reviewer writes it
@@ -425,21 +471,24 @@ fast tool nobody would show is a 6.
 
 **What it films and drives.** `BRIEF.md` (archetype, top tasks, what the brand fixes), the before
 films in `{WORK}/baseline/`, and the working copy on every data set. It films each set itself (the
-film commands of T5, into `{WORK}/audit/film-creative-r{ROUND}-<set>`), light and dark, desktop and
-phone, and with `--opening`. Then it drives the page with `film --steps` (a steps file of its own in
-`{WORK}/audit/`), on the before copy and on the working copy, and keeps every shot in
+film commands of T5, into `{WORK}/audit/film-creative-r{ROUND}-<set>`), desktop and phone, with the
+dark films and the opening T5 lists. Then it drives the page with `film --steps` (a steps file of
+its own in `{WORK}/audit/`), on the before copy and on the working copy, and keeps every shot in
 `{WORK}/audit/creative-r{ROUND}-shots/`: load and wait; press a key during the arrival; move slowly
-over the hero instrument, then fast, then hold still; pick an item with the pointer and with the
-keyboard; go back; change the lens if there is one; refresh twice; each top task of the brief; the
-same pick on the phone by touch; the first screen in calm and in alarm with every text blurred.
+over the hero instrument, then fast, then hold still; point at a row while the instrument is in view
+(does the instrument answer?); pick an item with the pointer and with the keyboard; go back; change
+the lens if there is one; refresh twice; each top task of the brief; the same pick on the phone by
+touch; the first screen in calm and in alarm with every text blurred.
 The selectors come from `check.py selectors <url>` (T5), which reads the rendered page, not the
 code: running it is allowed before the score. Drags, taps and swipes are steps of the file
 (`"drag"`, `"tap"`, `"swipe"`); a private browser script is never needed.
 An auditor that could not drive the page says so; the lead reports its verdict as provisional.
 
 **Required frames.** Not every frame of a long list. Required: the first screen of every set,
-desktop and phone; the first screen in the other theme; the opening strip; every driven shot; the
-before frame beside each of these. `frames_required` is their count. A new tool has no before copy:
+desktop and phone; the dark films of T5; the opening strip; every driven shot; and the before frame
+of the same set, device and step for the first screens and the top-task shots only. The before
+shots are driven once, by the round 1 auditor, into `{WORK}/audit/before-shots/`; later rounds reuse
+them and say so. `frames_required` is their count. A new tool has no before copy:
 there are no before frames, `frames_required` counts the rest, the before side of `tasks` is a plain
 table of the same data (T7 caps), and `jump_from_before` is "no before".
 
@@ -503,8 +552,15 @@ and `acts` holding `arrival`, `drill`, `lens`, `state_flood`, `hand`. Added keys
 "jump_from_before": "what a person would notice in five seconds, or 'no before'",
 "review_defects_seen": ["a control that did not work: what, the shot; the reviewer judges it"],
 "sets_seen": ["typical", "full", "empty", "failing", "stale"],
-"frames_required": 30, "driven_steps": 14
+"frames_required": 30, "driven_steps": 14,
+"optional_polish": ["at 8 or more, in place of must_fix: what would lift it further"],
+"before_shots_reused": "the round whose before shots were used, or 'none'"
 ```
+
+`driven_steps` counts the steps run on the working copy whose shot it opened; before shots are not
+counted. Cap keys, one each: `failing_differs_from_calm`, `preserve_intact`, `tasks_not_slower`,
+`first_action_obvious`, `no_wait_on_motion`, `key_and_touch_path`, `still_when_idle`,
+`rows_reachable`.
 
 A tool verdict is void when `frames_looked_at` is under `frames_required` or `driven_steps` is 0: a
 tool performs under the hand, and stills of a scrolled page do not show it. `must_fix` items never
@@ -523,6 +579,10 @@ ask for a change to anything under "Preserve" or to the fixed brand.
   one confirmation review. A high finding that survives the fix-only pass: put that region back from
   `{WORK}/before/`, run gate 1 again, and report it.
 - When in doubt between the new design and the old behaviour, the old behaviour wins.
+- **Time.** A tool with many data sets is a working day or more (one field run, nine sets: about
+  13 hours). Budget (starting values): baseline 1 h plus 5 to 8 min a set for each copy; build 2 to
+  3 h; a review or an audit 1.5 to 3 h; a rework 0.5 to 1.5 h. Say so in the first progress line.
+  A step at twice its budget: the lead cuts to the priority order of sets (T1) and reports it.
 
 ## T9 Done means for a tool
 
@@ -532,10 +592,11 @@ ask for a change to anything under "Preserve" or to the fixed brand.
 3. Every item of "Preserve" is marked "holds" by an independent reviewer.
 4. Gate 1 of T5 passes, or fails only on declared exceptions; the required frames of full, empty,
    failing and stale were looked at, desktop and phone, light and dark.
-5. The operator rubric of `playbook/07-panels.md` passes (20 of 24 or more, no zero, lines 4, 5 and
-   6 at 2), scored by the reviewer and copied by the lead into `VERIFY.md`.
-6. The last independent review, or the confirmation after the fix-only pass, has no high finding; an
-   independent creativity audit gives 8 of 10 or more on the tool scale.
+5. The operator rubric of `playbook/07-panels.md` passes (20 of 24 or more, or its "n/a" form; no
+   zero; lines 4, 5 and 6 at 2), scored by the reviewer and copied by the lead into `VERIFY.md`.
+6. The last independent review, or the confirmation after the fix-only pass, has no high finding
+   other than `pre_existing` ones (T6); an independent creativity audit gives 8 of 10 or more on the
+   tool scale.
 7. Nothing from the panel table of `anti-patterns.md` is on the page; every figure comes from the
    data or is listed in "Intended changes".
 8. The way back exists and was tried once: `{WORK}/before/` holds the original files and the report
@@ -569,8 +630,11 @@ The six points of `README.md` Stage 7, changed like this:
   missing in `BRIEF.md`.
 - The project's own gates and `behaviour.py` are facts, not opinions: they are signed in mode (a)
   and in mode (b) alike; only the audits are provisional in mode (b).
-- One browser at a time and one server for each data set and copy: on a small machine run the
-  reviewer and the auditor one after the other.
+- **One browser at a time.** `check.py` takes the machine's browser lock while Chrome runs and
+  prints "waited N s"; a `behaviour.py` built on `crew/behaviour-skeleton.md` shares it, and any
+  other browser tool runs under its `lock` command. A wait over 10 minutes is a progress line. One
+  server for each data set and copy; on a small machine the reviewer and the auditor run one after
+  the other.
 - **A working tool is never left changed and unverified.** With no browser (mode c), a build that
   can not run, or a page that can not be fed at all: make the changes in a copy (`./elevated-<name>/`)
   or leave them as `{WORK}/elevate.patch`, leave the original as it was, run what can be run (the

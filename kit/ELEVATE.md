@@ -167,7 +167,7 @@ python3 tools/check.py film <site-dir> --opening --dark --out film-2   # the fir
 It needs Python 3.8+ and, for `film` and `live`, Chrome or Chromium. It measures what the bar asks
 for (opening, states, pin, axis, pointer, reduced motion, phone, no JavaScript, console) and the seven
 failures where it can (empty frames, text, strip, climax). Every check id: `playbook/06-verify.md`.
-Passing the tool is the floor, not the goal.
+A tool's gate is `crew/tool.md` T5, never `all` on its folder. Passing is the floor, not the goal.
 
 ## Done means
 

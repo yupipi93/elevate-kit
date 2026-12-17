@@ -20,10 +20,12 @@ browser. `--chrome <path>` or `CHROME_PATH` points the tool at a browser it did 
 For agents that can start other agents: a Task or Agent tool, a Workflow tool, or a command that runs
 a headless session (for example `claude -p "<prompt>"` or `codex exec "<prompt>"`).
 
-- Run each role as its own agent with the prompt template of its file, placeholders filled.
+- Run each role as its own agent with the prompt template of its file, placeholders filled
+  (`{GATE}` from the table in `README.md`).
 - Models: auditors (creativity, and the concept directors) on the strongest model at the highest
   reasoning effort; developers and the reviewer on a strong coding model at high effort.
-- At most three agents at once, and at most one Chrome at a time on a small machine. On a slow or
+- At most three agents at once, but one Chrome at a time: reviewer, auditor, developer and a tool's
+  `behaviour.py` share one browser lock (`tool.md` T11), so a third agent mostly waits. On a slow or
   shared machine (software rendering, a load above the core count, other agents running) run every
   agent one at a time, the reviewer and the auditor included (`oneBrowser` in the Workflow script).
 - The lead (the session the user talks to) never builds and never audits. It runs the stages, reads

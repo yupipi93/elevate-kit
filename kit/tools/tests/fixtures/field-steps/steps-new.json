@@ -1,0 +1,14 @@
+{"name": "new", "devices": ["desktop"], "steps": [
+  {"select": "#sort", "label": "Driest first"},
+  {"shot": "sorted"},
+  {"select": "#sort", "value": "dry"},
+  {"clear": "#q"},
+  {"focus": "#b2"},
+  {"key": "Shift+Tab"},
+  {"move": "away"},
+  {"click": "#chip-all"},
+  {"click": "#chip-dry"},
+  {"hover": "#r3 td", "region": "#chart"},
+  {"navigate": "#acct=2"},
+  {"shot": "blurred", "blur": 8}
+]}

@@ -5,7 +5,7 @@ a mission control, a work queue. A site is visited; a tool is worked in, for hou
 The process (intake, the baseline, data sets, the before copy, who may declare an exception) is
 `crew/tool.md`. The reference patterns (numbers, tables, charts, live data, alerts, navigation,
 forms, panes, accessibility, the phone, three example concepts) are `07b-tool-patterns.md`: the
-builder reads it in full before the build; a director reads the sections its archetype names.
+builder reads it in full before the build; a director reads the sections `crew/tool.md` T3 names.
 
 Numbers here are of two kinds. Sourced or measured ones stand alone. Numbers set by judgement say
 "starting value": tune them in a field test, never treat them as measured.
@@ -32,9 +32,11 @@ Order of duty. A gain lower in the list never pays for a loss higher up:
 2. The operator is faster or surer at the top tasks.
 3. It looks better and it lives.
 
-- The recipes in this file are the default for what the brief leaves free. A recipe that changes
-  what the tool does (a new shortcut, undo in place of a confirm dialog, a moved control, a second
-  theme button, another chart drawing) is an intended change: build it only if `BRIEF.md` lists it.
+- The recipes in this file are the default for what the brief leaves free. **Preserve wins over
+  every rule here and in `07b` and `anti-patterns.md`** (`crew/tool.md` T0): a recipe that changes
+  what the tool does or stores (a new shortcut or storage key, undo in place of a confirm dialog, a
+  moved control, a retry button, a hint moved into `?`, one figure of two merged) is an intended
+  change, built only if `BRIEF.md` lists it, and otherwise reported as not built.
 - A control, a column or a shortcut keeps its place unless the report says why it moved. Filters
   stay above what they scope.
 - An existing tool keeps its chart library and is styled through its options. A new tool draws its
@@ -125,7 +127,7 @@ event that matters> happens, <the instrument> <visibly does what>."
 
 The **hero instrument** is that sentence drawn: one drawing of this tool's own data, on the ground and
 not inside a card, at the share of the first screen the archetype table gives. It is to a tool what
-the carrier is to a story. Examples of the kind: a river whose width is cost, a ring of the day's
+the carrier is to a story. Examples of the kind: a river whose width is traffic, a ring of the day's
 jobs, a floor plan whose rooms carry their state, a column whose height is the work left.
 
 - It is drawn from real fields. No invented precision (no hourly curve from daily data).
@@ -284,7 +286,11 @@ The tool's version of the seven failures. An auditor marks each absent or presen
 ## The operator rubric
 
 It replaces gate 2 of `06-verify.md` for a tool. Score each line 0, 1 or 2 in `VERIFY.md` with a
-frame or a step of the task run. **Pass: 20 of 24 or more, no zero, and lines 4, 5 and 6 at 2.** The
+frame or a step of the task run. **Pass: 20 of 24 or more, no zero, and lines 4, 5 and 6 at 2.** A
+line that can not apply is "n/a" with its reason from the brief, never a free 2: line 9 when the tool
+has no polling, push or refresh while open; line 10 when no control creates, changes, sends or
+deletes. Each n/a takes 2 points off both sides: 18 of 22 with one, 16 of 20 with two. Lines 4 to 6
+are never n/a. The
 creativity audit stays on top of it with the tool scale of `crew/tool.md` (pass 8).
 
 | # | Question | 0 | 2 | If low, see |
@@ -302,7 +308,10 @@ creativity audit stays on top of it with the tool scale of `crew/tool.md` (pass 
 | 11 | Is it still when idle, every motion caused by data or the operator? | Ambient motion | The calm test passes | Motion budget |
 | 12 | Is the phone a triage version? | The desktop squeezed | The phone job of the archetype, by thumb | `07b`, phone |
 
-For a new tool, lines 5 and 6 compare against a plain table of the same data.
+For a new tool, lines 5 and 6 compare against a plain table of the same data. Line 4: a state picture
+right in kind but drawn for the wrong scope (the whole page failing when one source failed, a
+marker that ignores the account picked) is 1; a scope that turns unknown into a figure (unreadable
+shown as 0) is 0.
 
 ## Verifying a tool
 
@@ -323,8 +332,9 @@ python3 elevate-kit/tools/check.py live <url> --profile panel --wait-for "<first
   and swipe (touch) and films each step: the panel acts appear only there, so every act of the
   storyboard has a step that proves it, the hand's drag included. `check.py selectors <url>` lists
   the controls with a selector each.
-- **Data sets**, each filmed on desktop and phone, light and dark. Required: typical; full (the
-  largest real size times ten with the longest names and largest numbers; a count fixed by a place
+- **Data sets**, each filmed on desktop and phone, and in dark for the sets `crew/tool.md` T5 names.
+  Required: typical; full (the largest real size times ten with the longest names and largest
+  numbers; a count fixed by a place
   stays real and the rest is pushed to its largest); empty; failing (one source, and all); stale;
   loading. Only when the tool can be in that state: one item, slow (3 s answers), partial, an alert
   storm. `crew/tool.md` T1 has the table, the names `--state` takes and how to feed them.
@@ -332,8 +342,9 @@ python3 elevate-kit/tools/check.py live <url> --profile panel --wait-for "<first
   is the state, what needs action first, how old is the data. Three right answers, or line 1 is 0.
 - **Task run.** The top tasks of the brief, performed in the browser by script, once by pointer and
   once by keyboard only; count steps and seconds; compare with the before copy (or a plain table).
-- **Soak.** 30 minutes live (starting value): no layout shift on refresh, memory flat, GPU idle near
-  zero with the tab visible and nothing changing.
+- **Soak.** 30 minutes open on `typical` (starting value): no layout shift on refresh, memory flat,
+  GPU idle near zero with the tab visible and nothing changing. A tool with no polling has no
+  refresh to watch: it soaks 5 minutes idle, for memory and GPU only.
 - Checks the profile cannot settle are judged by eye in the review: keyboard reach and visible focus,
   both themes, 1366 by 768 and 2560 by 1440, 200 % zoom, reduced motion.
 - After the last audit round, a fix-only pass with no new design, then one confirmation review.
