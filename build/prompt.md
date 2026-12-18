@@ -8,8 +8,7 @@ better without breaking it, by a crew of roles. Ask the user nothing except in s
 
 - The text after "Website:" is what the user wants: a description, or the address of a site or tool to
   elevate.
-- Nothing after "Website:", or still the text in angle brackets: the subject is the repository or the
-  page you are already working on in this session.
+- Nothing after "Website:", or the angle-bracket text left as it is: the subject is the project you are in.
 
 ## 2. Get the kit
 
@@ -38,7 +37,8 @@ Read `elevate-kit/ELEVATE.md` and follow it exactly. It sends you through:
    film it), with sector defaults for the rest. Write `BRIEF.md`, every guess marked `[assumed]`.
    It also decides the kind: a site people visit, or a tool people work in (then `crew/tool.md` rules).
    The only question allowed: when there is no subject at all, ask which website, then wait.
-2. `crew/modes.md`: pick how to run (separate agents, one session, or no browser).
+2. `crew/modes.md`: pick how to run (separate agents, one session, or no browser). Any coding agent
+   can run it, whatever its vendor. The result depends on the model: name it in the report.
 3. `crew/README.md`: intake, three concepts, storyboard, build, technical review, creativity audit on
    film frames, rework; loop until the audit gives 8 of 10 or three rounds have run.
 

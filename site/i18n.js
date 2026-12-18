@@ -105,6 +105,7 @@
     'get.l2': 'la puerta de entrada del kit',
     'get.l3': 'el índice para agentes',
     'get.l4': 'versión y suma de control',
+    'foot.model': 'Elevate funciona con cualquier agente de programación capaz, y el resultado depende del modelo. Esta página y los cinco ejemplos se construyeron con Claude Opus 5.5 como modelo desarrollador, con rondas de auditoría independientes. Los modelos más capaces dan mejores resultados.',
     'foot.p': null
   };
   var EN = {

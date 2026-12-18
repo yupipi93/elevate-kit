@@ -5,6 +5,14 @@ more reworked them after creativity audits, and independent creative directors s
 passes at about 6 of 10, for the same seven reasons. This round turns that evidence into rules, checks
 and engine fixes, so an agent that follows the kit gets those seven right the first time.
 
+## 2.1.2: any agent, any model
+
+- `crew/modes.md`, `crew/README.md`, `ELEVATE.md` and the prompt name no harness: mode (a) needs a
+  subagent or task tool, a workflow tool, or a command that runs a second session; without one, use
+  mode (b). `crew/claude-code-workflow.js` is an optional helper for one client.
+- New cases: a model that cannot open images skips the creativity audit and says so; with one model,
+  use it for every role. The report names the mode and the model.
+
 ## 2.1.1: field test fixes
 
 A second tool field run (an existing panel, nine data sets, three audit rounds, about 13 hours)

@@ -1,7 +1,8 @@
 # The crew: from one sentence to a finished, audited site or tool, with no questions
 
 The user copied one prompt. Everything below runs without them until Stage 7. Paths are relative to
-the kit folder (`elevate-kit/`). Pick the execution mode in `modes.md` first, then run the stages.
+the kit folder (`elevate-kit/`). Any capable coding agent can run it: the files are plain Markdown and
+the tool is one Python file. Pick the execution mode in `modes.md` first, then run the stages.
 When `BRIEF.md` says `Kind: tool`, `tool.md` changes every stage; each role file sends its role to
 the section of `tool.md` it needs.
 
@@ -49,7 +50,7 @@ minutes; a tool with many data sets takes a working day or more (`tool.md` T8 ha
 | `creativity-auditor.md` | Stage 5, with the scoring scale and the JSON verdict | no |
 | `rework-developer.md` | Stage 6 | yes |
 | `modes.md` | how to run all this with subagents, in one session, or with no browser | |
-| `claude-code-workflow.js` | a ready orchestration script for agents with a Workflow tool | |
+| `claude-code-workflow.js` | optional: the recipe of `modes.md` as a script for one client (the Workflow tool of Claude Code). No other agent needs it | |
 | `tool.md` | tool mode: what changes in every stage when `BRIEF.md` says `Kind: tool`; the baseline maker | no |
 | `behaviour-skeleton.md` | tool mode: a starting `behaviour.py` (T2), with the traps it avoids and the browser lock | |
 
@@ -100,8 +101,9 @@ Write `{WORK}/REPORT.md` and give its content as the final message, short:
    `check.py all` summary line, the rubric total from `VERIFY.md` (the reviewer scores it in its last
    verdict and the lead copies it there; the lead never scores).
 5. What was assumed (`[assumed]`) and what must be confirmed (`[to confirm]`), as two short lists.
-6. Honest limits: every gate that could not run (no browser, no second agent, three rounds under
-   8), every finding left open with its reason, and, for an existing site, what was not touched.
+6. Honest limits: the mode that ran and the model behind each role (the result depends on it), every
+   gate that could not run (no browser, no second agent, no image viewing, three rounds under 8),
+   every finding left open with its reason, and, for an existing site, what was not touched.
 
 For a tool the same six points, changed as `tool.md` T10 says: how to run it (stub and real back end),
 before and after frames in pairs, its own tests before and after, the behaviour comparison, the files

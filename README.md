@@ -2,29 +2,43 @@
 
 # Elevate
 
-**A free kit that turns any AI coding agent into a web studio.**
-One line in. A crew of roles designs, builds and judges the website until it performs.
+**One line turns any AI coding agent into a web studio.**
+A free kit: a crew of roles designs, builds and judges a website until it performs.
 
-<img src="docs/readme/badge-version.svg" alt="kit 2.0.0" height="22"> <img src="docs/readme/badge-licence.svg" alt="MIT licence" height="22"> <img src="docs/readme/badge-stack.svg" alt="no build step, no dependencies" height="22"> <img src="docs/readme/badge-csp.svg" alt="strict CSP" height="22">
-
-<a href="https://elevate.scv.multitecua.com/"><img src="docs/readme/hero.jpg" alt="The Elevate home page: the headline Your page, elevated, the one line to copy, and a floating page built by the kit" width="100%"></a>
+<img src="docs/readme/badge-version.svg" alt="kit 2.1.2" height="22"> <img src="docs/readme/badge-licence.svg" alt="MIT licence" height="22"> <img src="docs/readme/badge-stack.svg" alt="no build step, no dependencies" height="22"> <img src="docs/readme/badge-csp.svg" alt="strict CSP" height="22">
 
 </div>
-
-## The one line
-
-Paste this into any AI agent that can read the web and write files. Put your site after `Website:`,
-or leave it and the agent works on the project it is already in.
 
 ```text
 Read https://elevate.scv.multitecua.com/prompt.md and do what it says, start to finish. Website: <what you want, or the address of the site to elevate>
 ```
 
-The agent downloads the kit, writes the brief itself, runs the crew, and comes back with a finished
-site, a report and the scores of independent judges. It asks one question at most: which website,
-when there is no subject at all.
+Paste that line into your agent. Write your site after `Website:`, or leave it and the agent works
+on the project it is in. It downloads the kit, writes the brief, runs the crew and comes back with a
+finished site, a report and the scores of independent judges. It asks one question at most: which
+website, when the line names none and there is no project.
+
+<div align="center">
+
+<a href="https://elevate.scv.multitecua.com/"><img src="docs/readme/hero.jpg" alt="The Elevate home page: the headline Your page, elevated, the one line to copy, and a floating panel built by the kit with its judged score, 8.5" width="100%"></a>
+
+**[Open the live site](https://elevate.scv.multitecua.com/)**
+
+</div>
+
+**Contents:** [See it live](#see-it-live) · [What your agent needs](#what-your-agent-needs) ·
+[How it works](#how-it-works) · [Tools and panels](#tools-and-panels) ·
+[What is in the kit](#what-is-in-the-kit) · [Run it yourself](#run-it-yourself) ·
+[Honest status](#honest-status) · [En español](#en-español)
+
+> **Any agent, any model.** Elevate works with any capable coding agent: the kit is plain Markdown,
+> one Python file and static web files, with nothing tied to one vendor. The result depends on the
+> model. The live site and the five examples were built with Claude Opus 5.5 as the developer model,
+> with independent audit rounds. More capable models give better results.
 
 ## See it live
+
+Five builds by the same crew, each for a client invented to test the kit. Click any.
 
 <table>
 <tr>
@@ -33,28 +47,65 @@ when there is no subject at all.
 </tr>
 <tr>
 <td width="50%"><a href="https://elevate.scv.multitecua.com/examples/raiz/"><img src="docs/readme/world-raiz.jpg" alt="Raíz, a neighbourhood association: one street through the day, until the shutter of number 14 rolls up"></a><br><b><a href="https://elevate.scv.multitecua.com/examples/raiz/">Raíz</a></b>, a neighbourhood association. Six in the afternoon, and the shutter of number 14 rolls up.</td>
-<td width="50%"><a href="https://elevate.scv.multitecua.com/examples/estudio/"><img src="docs/readme/world-estudio.jpg" alt="Marea, a brand studio: the tide comes in and each client is a sea of its own colour"></a><br><b><a href="https://elevate.scv.multitecua.com/examples/estudio/">Marea</a></b>, a brand studio. The tide comes in; each client is a sea of its own colour.</td>
+<td width="50%"><a href="https://elevate.scv.multitecua.com/examples/estudio/"><img src="docs/readme/world-estudio.jpg" alt="Marea, a brand studio: the tide comes in and each client is a sea of its own colour"></a><br><b><a href="https://elevate.scv.multitecua.com/examples/estudio/">Marea</a></b>, a brand studio. The tide comes in, and each client is a sea of its own colour.</td>
 </tr>
 <tr>
-<td width="50%"><a href="https://elevate.scv.multitecua.com/examples/invernadero/"><img src="docs/readme/world-invernadero.jpg" alt="Invernadero, a glasshouse monitor panel: the floor plan of twelve benches, the next bench to need water, alerts and a 48-hour time bar"></a><br><b><a href="https://elevate.scv.multitecua.com/examples/invernadero/">Invernadero</a></b>, a glasshouse monitor. A tool, not a site: twelve benches in one look, which one needs water first and which one gets cold tonight.</td>
+<td width="50%"><a href="https://elevate.scv.multitecua.com/examples/invernadero/"><img src="docs/readme/world-invernadero.jpg" alt="Invernadero, a glasshouse monitor panel: the floor plan of twelve benches, the next bench to need water, alerts and a 48-hour time bar"></a><br><b><a href="https://elevate.scv.multitecua.com/examples/invernadero/">Invernadero</a></b>, a glasshouse monitor. A tool, not a site: twelve benches in one look.</td>
 <td width="50%">The fifth example is a <b>panel</b>: a page someone works in all day, on live data. Same crew, same engine, a different rubric. See <a href="#tools-and-panels">Tools and panels</a>.</td>
 </tr>
 </table>
 
-The five clients are invented. Every picture on them is drawn in code or generated by a script in
-the example's folder. The home page itself, <https://elevate.scv.multitecua.com/>, is built with
-the same kit and the same engine it gives away.
+Every picture on them is drawn in code or generated by a script in the example's folder. The home
+page is built with the same kit and the same engine it gives away.
 
 <p align="center"><img src="docs/readme/scroll-selva.webp" alt="A scroll through the Selva example: the light falls from the canopy to the forest floor, then the page opens into a flat" width="720"></p>
 
-## How it works behind
+## What your agent needs
 
-### 1. The engine: the page moves because the scroll moves it
+| Need | For | Without it |
+|---|---|---|
+| To read a web address and write files | The one line | Download the zip yourself (see [Run it yourself](#run-it-yourself)) |
+| A shell with Python 3.8 or newer | The check tool: one file, standard library only | The agent builds from the playbook, and nothing is measured |
+| Chrome or Chromium | Filming the page and measuring it | Lint only. The report says that nobody looked at the page |
+| To see images | The creativity audit, which scores film frames | No creativity score |
+| A way to start other agents | Independent judges | One session with a hard context break. Scores are reported as provisional |
 
-[`kit/engine/`](kit/engine/) is plain JavaScript and CSS with no build step: `elevate.js`
-(scenes, reveals, text, intro, pointer), `elevate-fields.js` (living backgrounds) and
-`elevate.css`. Pages are ordinary HTML with `data-el-*` attributes. Without JavaScript, or with
-reduced motion, every page is a readable vertical document.
+No row needs one vendor. A terminal agent, an editor assistant or a cloud agent, from any company:
+with the first two rows it can run the kit. [`kit/crew/modes.md`](kit/crew/modes.md) tells the agent
+which mode to pick with what it has. A full run takes hours, not minutes.
+
+Some agents refuse to follow instructions from a page they fetched. Then download the kit (option a
+in [Run it yourself](#run-it-yourself)) and give the agent this line instead:
+
+```text
+Read elevate-kit/ELEVATE.md and follow it, start to finish. Website: <what you want, or the address of the site to elevate>
+```
+
+## How it works
+
+<p align="center"><img src="docs/readme/crew-loop.svg" alt="The crew loop: intake, three concepts, storyboard, build, technical review and creativity audit, rework until 8 of 10, report" width="100%"></p>
+
+The one line starts a pipeline with one prompt template per role. The rule that holds it together:
+**the maker never judges its own work.**
+
+1. **Intake.** The brief comes from the user's line, the repository and the target page. Every guess is marked `[assumed]`. No questions.
+2. **Three concepts.** Three creative directors write one angle each, blind to each other. A synthesis picks one and writes the storyboard.
+3. **Build.** A developer builds it on the engine until `check.py all` passes.
+4. **Technical review.** A fresh agent ranks its findings.
+5. **Creativity audit.** A fresh agent scores 1 to 10 from film frames it opened, never from code.
+6. **Rework.** Fix, then new judges. The loop ends at 8 of 10 with no high finding, or after three rounds. The last score is reported as it is.
+
+Four parts make that possible:
+
+| Part | What it is | Where |
+|---|---|---|
+| The crew | The pipeline above, the role prompts and the three ways to run it | [`kit/crew/`](kit/crew/) |
+| The engine | Plain JavaScript and CSS, no build step. Pages are ordinary HTML with `data-el-*` attributes | [`kit/engine/`](kit/engine/), [`API.md`](kit/engine/API.md) |
+| The playbook | The craft in chapters: direction by sector, concept, scenes, art, craft, verification, panels, and the generic look named item by item | [`kit/playbook/`](kit/playbook/) |
+| The check tool | One Python file that films the page and measures it | [`kit/tools/check.py`](kit/tools/check.py) |
+
+<details>
+<summary><b>The engine: the page moves because the scroll moves it</b></summary>
 
 | Idea | What it does | Attribute |
 |---|---|---|
@@ -65,43 +116,17 @@ reduced motion, every page is a readable vertical document.
 | Intro | An opening moment that plays once, then gets out of the way | `data-el-intro="assemble"` |
 
 Native scroll always drives; smoothing is applied to the derived progress, never to the scroll
-position. Everything works under a strict Content Security Policy (`script-src 'self'; style-src
-'self'`): no inline script, no inline style. Full reference: [`kit/engine/API.md`](kit/engine/API.md);
-one page per feature in [`kit/engine/demo/`](kit/engine/demo/).
+position. Without JavaScript, or with reduced motion, every page is a readable vertical document.
+Everything works under a strict Content Security Policy (`script-src 'self'; style-src 'self'`): no
+inline script, no inline style. One page per feature in [`kit/engine/demo/`](kit/engine/demo/). Ten
+open-licence font families ship in [`kit/fonts/`](kit/fonts/) with pairings per voice.
 
-### 2. The playbook: what performs in each sector
+</details>
 
-[`kit/playbook/`](kit/playbook/) holds the craft in chapters: direction by sector
-([`01-direction.md`](kit/playbook/01-direction.md)), the one idea and the storyboard
-([`02-concept.md`](kit/playbook/02-concept.md)), scenes ([`03-scenes.md`](kit/playbook/03-scenes.md)),
-art without a photographer ([`04-art.md`](kit/playbook/04-art.md)), craft
-([`05-craft.md`](kit/playbook/05-craft.md)), verification ([`06-verify.md`](kit/playbook/06-verify.md)),
-tools people work in ([`07-panels.md`](kit/playbook/07-panels.md): archetypes, the hero
-instrument, the operator rubric) with their checkable patterns for tables, charts, live data and
-alerts ([`07b-tool-patterns.md`](kit/playbook/07b-tool-patterns.md)), and the generic look named
-item by item ([`anti-patterns.md`](kit/playbook/anti-patterns.md)). Ten open-licence font families ship in
-[`kit/fonts/`](kit/fonts/) with pairings per voice.
+<details>
+<summary><b>The check tool: what keeps the crew honest</b></summary>
 
-### 3. The crew: the maker never judges its own work
-
-<p align="center"><img src="docs/readme/crew-loop.svg" alt="The crew loop: intake, three concepts, storyboard, build, technical review and creativity audit, rework until 8 of 10, report" width="100%"></p>
-
-[`kit/crew/`](kit/crew/) is the pipeline the one line starts, with one prompt template per role:
-
-1. **Intake** ([`brief-extractor.md`](kit/crew/brief-extractor.md), method in [`00-intake.md`](kit/crew/00-intake.md)): the brief from the user's line, the repository and the target page. Every guess is marked `[assumed]`.
-2. **Three concepts** ([`creative-director.md`](kit/crew/creative-director.md)): three directors write angles A, B and C, blind to each other. A synthesis picks one and writes the storyboard.
-3. **Build** ([`developer.md`](kit/crew/developer.md)): the site on the engine, until `check.py all` passes.
-4. **Technical review** ([`reviewer.md`](kit/crew/reviewer.md)): a fresh agent, findings ranked.
-5. **Creativity audit** ([`creativity-auditor.md`](kit/crew/creativity-auditor.md)): a fresh agent scores 1 to 10 from film frames it opened, never from code.
-6. **Rework loop** ([`rework-developer.md`](kit/crew/rework-developer.md)): fix, then new judges. The loop ends at 8 of 10 with no high finding, or after three rounds, and the last score is reported as it is.
-
-[`modes.md`](kit/crew/modes.md) says how to run it with subagents, in one session, or with no
-browser. The same folder holds a ready orchestration script for agents that have a workflow tool.
-
-### 4. The check tool: films the page and measures it
-
-[`kit/tools/check.py`](kit/tools/check.py) is one Python file (3.8 or newer, standard library,
-headless Chrome for the browser checks). It is what keeps the crew honest.
+Python 3.8 or newer, standard library, headless Chrome for the browser checks.
 
 | Command | What it does |
 |---|---|
@@ -112,25 +137,26 @@ headless Chrome for the browser checks). It is what keeps the crew honest.
 
 Exit codes: 0 pass, 1 a check failed, 2 bad usage, 3 no browser, 4 inconclusive (run again).
 
+</details>
+
 ## Tools and panels
 
-Elevate also lifts what people work in: mission controls, admin panels, dashboards, monitors. When
-the brief says `Kind: tool`, every role reads [`kit/crew/tool.md`](kit/crew/tool.md) and the
-playbook's [`07-panels.md`](kit/playbook/07-panels.md) and
-[`07b-tool-patterns.md`](kit/playbook/07b-tool-patterns.md) instead of the story chapters.
-
-An existing tool is elevated in place, without breaking it:
+Elevate also lifts what people work in: mission controls, admin panels, dashboards, monitors. An
+existing tool is elevated in place, without breaking it:
 
 - **A copy first.** The tool as it is becomes the baseline: its files, its own tests, films of
   each data set. Nothing is designed before that.
-- **Before and after, compared by script.** The same steps run on both copies on the same data;
-  any difference that the brief did not list as intended is a failure.
+- **Before and after, compared by script.** The same steps run on both copies on the same data.
+  Any difference that the brief did not list as intended is a failure.
 - **Only the presentation layer.** Styles, templates and new presentation scripts. Never the data
   fetching, the routes or the back end.
 
-The check tool has a panel profile. It skips the story checks (opening, scroll scenes, axis change)
-and runs panel checks instead: hover answer, keyboard reach and focus, dense numbers, theme, wide
-screens, DOM size, declared states and the shell without JavaScript.
+When the brief says `Kind: tool`, every role reads [`kit/crew/tool.md`](kit/crew/tool.md), with
+[`07-panels.md`](kit/playbook/07-panels.md) and
+[`07b-tool-patterns.md`](kit/playbook/07b-tool-patterns.md) from the playbook, instead of the story
+chapters. The check tool has a panel profile: it skips the story checks and runs panel checks (hover
+answer, keyboard reach and focus, dense numbers, theme, wide screens, DOM size, declared states and
+the shell without JavaScript).
 
 ```bash
 python3 kit/tools/check.py all http://127.0.0.1:8000/ --profile panel        # lint over HTTP + film + live
@@ -139,29 +165,34 @@ python3 kit/tools/check.py live http://127.0.0.1:8000/ --profile panel \
 python3 kit/tools/check.py film http://127.0.0.1:8000/ --steps steps.json    # a scripted film: hover, click, type
 ```
 
-The engine has an optional layer for tools too (live values, a theme held by the data, a safe
-page without JavaScript): [`kit/engine/API.md`](kit/engine/API.md), section 15. The worked example
-is [`kit/examples/invernadero/`](kit/examples/invernadero/), with its brief, storyboard, state
-board and `VERIFY.md`.
+The engine has an optional layer for tools (live values, a theme held by the data, a safe page
+without JavaScript): [`kit/engine/API.md`](kit/engine/API.md), section 15. The worked example is
+[`kit/examples/invernadero/`](kit/examples/invernadero/), with its brief, storyboard, state board
+and `VERIFY.md`.
 
-## Ways to use it
+## What is in the kit
 
-Every command below was run on this repository as it is published.
+| Path | What |
+|---|---|
+| [`kit/`](kit/) | What agents download: everything below, as `elevate-kit.zip` |
+| [`kit/ELEVATE.md`](kit/ELEVATE.md) | The kit's front door: the protocol, routing to the crew |
+| [`kit/crew/`](kit/crew/) | The pipeline, one prompt template per role, the run modes; `tool.md` for tools and panels |
+| [`kit/engine/`](kit/engine/) | `elevate.js`, `elevate-fields.js`, `elevate.css`, `API.md`, demos, the engine's own tests |
+| [`kit/playbook/`](kit/playbook/) | Direction, concept, scenes, art, craft, verification, panels and tool patterns, anti-patterns |
+| [`kit/examples/`](kit/examples/) | The five worlds (four sites and one panel), each with its `BRIEF.md`, three concepts, `STORYBOARD.md`, `VERIFY.md` and `KIT-FEEDBACK.md` |
+| [`kit/templates/starter/`](kit/templates/starter/) | The smallest page wired to the engine |
+| [`kit/fonts/`](kit/fonts/) | Ten OFL families, woff2, with licences and pairings |
+| [`kit/tools/check.py`](kit/tools/check.py) | Lint, film, live; its fixtures and tests in `kit/tools/tests/` |
+| [`site/`](site/) | The home page, built with the kit; `site/_work/` is its own brief, concepts and storyboard |
+| [`build/`](build/) | `build.py` (assembles `dist/`) and `prompt.md` (what the one line points to) |
+| [`deploy/`](deploy/) | Dockerfile, nginx config and the strict CSP headers |
+| [`tests/`](tests/) | Pipeline tests and a local server with the production rules |
+| [`SPEC.md`](SPEC.md) | The specification the kit, engine, tool and site are held to |
 
-<details open>
-<summary><b>a. Paste the one line into any AI agent</b></summary>
-
-```text
-Read https://elevate.scv.multitecua.com/prompt.md and do what it says, start to finish. Website: a bakery in Valencia that sells sourdough by subscription
-```
-
-The agent follows [`build/prompt.md`](build/prompt.md) (served as `/prompt.md`), then
-[`kit/ELEVATE.md`](kit/ELEVATE.md). Nothing is committed, pushed or deployed without being asked.
-
-</details>
+## Run it yourself
 
 <details>
-<summary><b>b. Download the kit by hand and check its checksum</b></summary>
+<summary><b>a. Download the kit by hand and check its checksum</b></summary>
 
 ```bash
 curl -fsSLO https://elevate.scv.multitecua.com/elevate-kit.zip
@@ -178,7 +209,7 @@ Every file is also served raw under `https://elevate.scv.multitecua.com/kit/`, l
 </details>
 
 <details>
-<summary><b>c. Clone the repository and open an example locally</b></summary>
+<summary><b>b. Clone the repository and open an example locally</b></summary>
 
 The examples load the engine and fonts from two folders up (`../../engine/`), so serve the
 `kit/` folder:
@@ -189,16 +220,16 @@ cd elevate-kit/kit
 python3 -m http.server 8000
 ```
 
-Then open <http://127.0.0.1:8000/examples/selva/> (also `lumen`, `raiz`, `estudio`, `invernadero`), the starter at
-<http://127.0.0.1:8000/templates/starter/>, and the feature demos at
+Then open <http://127.0.0.1:8000/examples/selva/> (also `lumen`, `raiz`, `estudio`,
+`invernadero`), the starter at <http://127.0.0.1:8000/templates/starter/>, and the feature demos at
 <http://127.0.0.1:8000/engine/demo/>.
 
 </details>
 
 <details>
-<summary><b>d. Run the check tool alone, on any page or URL</b></summary>
+<summary><b>c. Run the check tool alone, on any page or URL</b></summary>
 
-From the repository root (or `elevate-kit/` after option b, with `tools/check.py`):
+From the repository root (or `elevate-kit/` after option a, with `tools/check.py`):
 
 ```bash
 python3 kit/tools/check.py lint kit/examples/lumen/index.html          # a local page or folder, no browser
@@ -210,13 +241,13 @@ python3 kit/tools/check.py all kit/examples/raiz/                       # all th
 `lint` reads files, so it takes a local file or folder. `film`, `live` and `all` take a URL or a
 local path (a local folder is served on a free port). Useful flags: `--device phone`, `--dark`,
 `--opening` (the first 3 s, frame by frame), `--json`, `--chrome <path>`, and `--timeout <seconds>`
-(the browser stops after 600 s by default; a long page on a slow machine may need `--timeout 1500`). Run
-`python3 kit/tools/check.py film --help` for the rest.
+(the browser stops after 600 s by default; a long page on a slow machine may need `--timeout 1500`).
+Run `python3 kit/tools/check.py film --help` for the rest.
 
 </details>
 
 <details>
-<summary><b>e. Start your own page from the starter, with the engine API</b></summary>
+<summary><b>d. Start your own page from the starter, with the engine API</b></summary>
 
 [`kit/templates/starter/`](kit/templates/starter/) is the smallest complete page: an opening, three
 scenes (one horizontal), a flood into a new world, one living background, light and dark. Copy it
@@ -243,8 +274,8 @@ A minimal scene:
 
 </details>
 
-<details>
-<summary><b>f. Build and serve the site locally, and run the tests</b></summary>
+<details open>
+<summary><b>e. Build the site and run the tests</b></summary>
 
 ```bash
 python3 build/build.py                          # assembles ./dist: site, kit, zip, prompt.md, llms.txt, health.json
@@ -259,37 +290,21 @@ Python 3.8 or newer, standard library only. For production, `deploy/Dockerfile` 
 
 </details>
 
-## Repository map
-
-| Path | What |
-|---|---|
-| [`kit/`](kit/) | What agents download: everything below, as `elevate-kit.zip` |
-| [`kit/ELEVATE.md`](kit/ELEVATE.md) | The kit's front door: the protocol, routing to the crew |
-| [`kit/crew/`](kit/crew/) | The pipeline and one prompt template per role; `tool.md` for tools and panels |
-| [`kit/engine/`](kit/engine/) | `elevate.js`, `elevate-fields.js`, `elevate.css`, `API.md`, demos, the engine's own tests |
-| [`kit/playbook/`](kit/playbook/) | Direction, concept, scenes, art, craft, verification, panels and tool patterns, anti-patterns |
-| [`kit/examples/`](kit/examples/) | The five worlds (four sites and one panel), each with its `BRIEF.md`, three concepts, `STORYBOARD.md`, `VERIFY.md` and `KIT-FEEDBACK.md` |
-| [`kit/templates/starter/`](kit/templates/starter/) | The smallest page wired to the engine |
-| [`kit/fonts/`](kit/fonts/) | Ten OFL families, woff2, with licences and pairings |
-| [`kit/tools/check.py`](kit/tools/check.py) | Lint, film, live; its fixtures and tests in `kit/tools/tests/` |
-| [`site/`](site/) | The home page, built with the kit; `site/_work/` is its own brief, concepts and storyboard |
-| [`build/`](build/) | `build.py` (assembles `dist/`) and `prompt.md` (what the one line points to) |
-| [`deploy/`](deploy/) | Dockerfile, nginx config and the strict CSP headers |
-| [`tests/`](tests/) | Pipeline tests and a local server with the production rules |
-| [`SPEC.md`](SPEC.md) | The specification the kit, engine, tool and site are held to |
-
 ## Honest status
 
-- **Independent creativity scores** (fresh auditors, from film frames, before the last polish
-  round): home page 7.8, Lumen 8.0, Selva 7.8, Raíz 7.7, Marea 7.2. The loop targets 8 of 10.
-  Each example's `VERIFY.md` has the rounds and what changed. Invernadero took three independent
-  rounds: 8.0, then 5 (a broken touch drag caps the score), then 8.5 on the tool scale and 23 of 24
-  on the operator rubric once the drag was fixed.
+- **The scores are not all 8.** Independent creativity scores, by fresh auditors, from film frames:
+  home page 7.8, Lumen 8.0, Selva 7.8, Raíz 7.7, Marea 7.2. The loop targets 8 of 10. Each
+  example's `VERIFY.md` has the rounds and what changed. Invernadero took three independent rounds:
+  8.0, then 5 (a broken touch drag caps the score), then 8.5 on the tool scale and 23 of 24 on the
+  operator rubric once the drag was fixed.
+- **First passes score about 6 of 10.** That is why the loop exists.
+- **One model so far.** Every score above comes from runs with the developer model named at the top.
+  Nothing in the kit needs that model or its vendor, but runs with other agents and models are not
+  measured here yet.
 - **Software-rendered checks cannot see GPU problems.** The check tool films in headless Chrome
   with a software renderer. Flicker that only shows on a real graphics card (masks, blends or
-  filters on moving layers) is caught by lint rules learned the hard way, not by measurement. Look
-  at the page on a real device before calling it done.
-- First passes by the crew score about 6 of 10. That is why the loop exists.
+  filters on moving layers) is caught by lint rules, not by measurement. Look at the page on a real
+  device before calling it done.
 
 ## Licence and credits
 
@@ -302,17 +317,24 @@ Python 3.8 or newer, standard library only. For production, `deploy/Dockerfile` 
   igloo.inc showed what a page that performs feels like. No code, image or text from them is in
   this repository; the engine is an independent implementation.
 
-## Resumen en español
+## En español
 
-Elevate es un kit gratuito para agentes de IA. Pegas una línea en tu agente y un equipo de roles
-diseña, construye y juzga tu web hasta que impresiona: brief, tres conceptos, storyboard,
-construcción, revisión técnica y auditoría de creatividad sobre fotogramas reales, con reescritura
-hasta llegar a 8 sobre 10. Debajo hay un motor sin dependencias (escenas fijadas al scroll, cambio
-de eje, inundación de color, fondos que siguen al puntero), un manual por sectores y una
-herramienta que filma la página y la mide. También eleva herramientas que ya existen (paneles de
-administración, cuadros de mando, centros de control) sin romperlas: guarda una copia, compara el
-antes y el después con un guion y solo toca la capa de presentación (`kit/crew/tool.md`,
-`kit/playbook/07b-tool-patterns.md`, `check.py all <url> --profile panel`). Pruébalo en
-<https://elevate.scv.multitecua.com/>, mira los cinco ejemplos en `/examples/selva/`,
-`/examples/lumen/`, `/examples/raiz/`, `/examples/estudio/` y `/examples/invernadero/` (un panel),
-o clona el repositorio y sirve `kit/` con `python3 -m http.server`.
+Elevate es un kit gratuito para agentes de IA. Pegas una línea en tu agente y un equipo de papeles
+diseña, construye y juzga tu web hasta que impresiona: encargo, tres conceptos, guion, construcción,
+revisión técnica y auditoría de creatividad sobre fotogramas reales, con rehecho hasta llegar a 8
+sobre 10. La línea que hay que pegar es la del principio de esta página; escribe tu web después de
+`Website:`.
+
+- **Cualquier agente, cualquier modelo.** Funciona con cualquier agente de programación capaz. El
+  resultado depende del modelo. La web y los cinco ejemplos se construyeron con Claude Opus 5.5 como
+  modelo desarrollador, con rondas de auditoría independientes. Los modelos más capaces dan mejores
+  resultados.
+- **Qué hay debajo.** Un motor sin dependencias (escenas fijadas al scroll, cambio de eje,
+  inundación de color, fondos que siguen al puntero), un manual por sectores y una herramienta que
+  filma la página y la mide.
+- **También herramientas.** Eleva paneles de administración, cuadros de mando y centros de control
+  que ya existen, sin romperlos: guarda una copia, compara el antes y el después con un guion y solo
+  toca la capa de presentación.
+- **Pruébalo.** La web está en <https://elevate.scv.multitecua.com/> (con botón ES) y los cinco
+  ejemplos en `/examples/selva/`, `/examples/lumen/`, `/examples/raiz/`, `/examples/estudio/` y
+  `/examples/invernadero/`.

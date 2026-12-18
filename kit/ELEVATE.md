@@ -13,7 +13,8 @@ The user's order is the line that sent you here (or `prompt.md`). Carry it out t
    `[assumed]`. Decide the kind: a site people visit, or a tool people work in (`crew/tool.md`).
    The one question allowed: which website, when there is no subject at all.
 2. **Mode.** `crew/modes.md`: (a) separate agents, (b) one session with a hard context break before
-   each audit, (c) no browser (lint only; tell the user nobody looked at the page).
+   each audit, (c) no browser (lint only; tell the user nobody looked at the page). Any capable
+   coding agent can run it. The result depends on the model: name it in the report.
 3. **Crew.** `crew/README.md`: three concepts, storyboard, build, technical review, creativity audit
    on film frames, rework; loop until the audit gives 8 of 10 or three rounds have run.
 4. **Done.** The report of `crew/README.md` Stage 7, then stop. No commit, push or deploy unasked.
@@ -22,7 +23,7 @@ The user's order is the line that sent you here (or `prompt.md`). Carry it out t
 
 | Path | What | Read it |
 |---|---|---|
-| `crew/` | The process: intake, modes, tool mode, one prompt template per role, a Workflow script | Now: `README.md`; each role file at its stage |
+| `crew/` | The process: intake, modes, tool mode, one prompt template per role (and an optional script for one client) | Now: `README.md`; each role file at its stage |
 | `playbook/01-direction.md` .. `07-panels.md`, `anti-patterns.md` | Taste and method | At the phase named below |
 | `engine/elevate.css`, `elevate.js`, `elevate-fields.js` | The engine: copy these three files into the site (a site inside the kit references `../../engine/` instead) | Never; read `engine/API.md` |
 | `engine/API.md` | Every attribute and function. The cheat sheet at its top is enough to start | Phase 4 |

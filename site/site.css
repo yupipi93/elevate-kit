@@ -776,6 +776,7 @@ html.el-js .top:not(.is-lit) .win { opacity: 0; translate: 0 35%; filter: bright
 .top-end { position: relative; z-index: 1; width: min(100%, 72rem); margin: 0 auto; padding-top: 5vh; }
 .foot { position: relative; z-index: 1; width: min(100%, 72rem); margin: 0 auto; padding: 2.5rem 0 2.5rem; }
 .foot p { color: var(--el-muted); max-width: 44rem; font-size: 1rem; }
+.foot-model { margin-top: .7rem; }
 
 /* ------------------------------------------------------------------ phone */
 @media (max-width: 760px) {

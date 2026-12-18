@@ -1,6 +1,8 @@
 # Execution modes: run the crew with what the agent has
 
-Choose the first mode the agent can run. Say in the report which mode ran.
+Any capable coding agent can run the crew, whatever its vendor or model: it needs the things in this
+table and nothing else. Choose the first mode the agent can run. Say in the report which mode ran and
+which model did each role: the result depends on the model, and the user should know both.
 
 | Needs | (a) Subagents | (b) One session | (c) No browser |
 |---|---|---|---|
@@ -15,24 +17,31 @@ Check them in one go: `python3 --version`, then `python3 {KIT}/tools/check.py li
 (exit 0 proves the tool runs), then try a film of the starter with a 120 s timeout: exit 3 means no
 browser. `--chrome <path>` or `CHROME_PATH` points the tool at a browser it did not find.
 
+A model that cannot open images: the films can be made but nobody can look at them. Build and review
+as in (a) or (b), skip Stage 5 and report as in (c): an audit from code is not an audit.
+
 ## (a) Subagents available
 
-For agents that can start other agents: a Task or Agent tool, a Workflow tool, or a command that runs
-a headless session (for example `claude -p "<prompt>"` or `codex exec "<prompt>"`).
+For agents that can start other agents. Any of these counts: a subagent or task tool, a workflow
+tool, or a command that runs a second session of the agent without a window (most command-line
+agents have one, for example `claude -p "<prompt>"`, `codex exec "<prompt>"` or `gemini -p "<prompt>"`).
+None of them: use mode (b).
 
 - Run each role as its own agent with the prompt template of its file, placeholders filled
   (`{GATE}` from the table in `README.md`).
-- Models: auditors (creativity, and the concept directors) on the strongest model at the highest
-  reasoning effort; developers and the reviewer on a strong coding model at high effort.
+- Models: auditors (creativity, and the concept directors) on the strongest model the client offers,
+  at its highest reasoning effort; developers and the reviewer on a strong coding model at high
+  effort. With one model only, use it for every role: the separate agents still give independence.
 - At most three agents at once, but one Chrome at a time: reviewer, auditor, developer and a tool's
   `behaviour.py` share one browser lock (`tool.md` T11), so a third agent mostly waits. On a slow or
   shared machine (software rendering, a load above the core count, other agents running) run every
-  agent one at a time, the reviewer and the auditor included (`oneBrowser` in the Workflow script).
+  agent one at a time, the reviewer and the auditor included.
 - The lead (the session the user talks to) never builds and never audits. It runs the stages, reads
   the verdicts, decides the loop, writes `REPORT.md`.
 - A subagent returns JSON or a short text; the lead reads verdict files, not long transcripts.
 
-Orchestration recipe, for any agent with a spawn tool:
+Orchestration recipe, for any agent. `spawn(role)` means: start one new agent, by whatever means the
+client has, with the prompt template of that role's file:
 
 ```text
 1. brief    = spawn(brief-extractor)                      -> stop and ask only if case is "no-subject"
@@ -51,9 +60,11 @@ Orchestration recipe, for any agent with a spawn tool:
 7. the lead writes REPORT.md (README.md, Stage 7) and gives it to the user
 ```
 
-With a Workflow tool (Claude Code): run `claude-code-workflow.js` from this folder as the script,
-with args `{"request": "<the user's words>", "kit": "<abs path of elevate-kit>", "work": "<abs path of
-the work folder>", "repo": "<abs path of the project, if any>", "url": "<target address, if any>"}`.
+That recipe is all a run needs. **Optional, for one client only:** `claude-code-workflow.js` in this
+folder is the same recipe written as a script for the Workflow tool of Claude Code. Every other agent
+ignores that file. To use it, run it as the script with args `{"request": "<the user's words>",
+"kit": "<abs path of elevate-kit>", "work": "<abs path of the work folder>", "repo": "<abs path of the
+project, if any>", "url": "<target address, if any>"}`.
 Optional args: `auditorModel`, `developerModel` (model names your client accepts), `rounds` (default
 3), `oneBrowser` (true runs reviewer and auditor one after the other), `fixMediums` (false skips
 the fix-only pass for mediums left open after a passing round). It returns the brief, the
@@ -69,7 +80,8 @@ what each pass reads:
   audit pass reads only the filmed frames, `BRIEF.md`, `anti-patterns.md` and the rubric and brief in
   `06-verify.md`. It writes its verdict to `audit/creative-rN.json` (and the review to
   `audit/review-rN.json`) **before any code file is reopened**. If the client can start a fresh
-  session or clear the context (a new chat, `/clear`, a headless run), use it for the audit pass.
+  session or clear the context (a new chat, a clear-context command, a run without a window), use it
+  for the audit pass.
 - The rework pass then reads the verdicts and the code.
 - Report every audit as **provisional**: one mind wrote and judged it. Gate 3 of `06-verify.md` is not
   signed in this mode; say so in the report.
